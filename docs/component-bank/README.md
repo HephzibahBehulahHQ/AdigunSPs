@@ -23,6 +23,8 @@ Use the 10,000 distinct hardware target as an acquisition plan. Before counting 
 
 Rockwell Automation publication 1756-TD002T-EN-E lists the ControlLogix 1756 reference entries captured here, comprising 39 digital input and 32 digital output order codes. [Manufacturer technical data](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf)
 
+The Compact 5000 and POINT I/O sources add 25 digital input, 36 digital output, and two configurable input/output order codes. Safety I/O variants are included for lookup with reference-only readiness. [Compact 5000 specifications](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf) · [POINT I/O selection guide](https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf)
+
 The JSON field `hardwareByCatalogCategory` counts hardware references, references linked to an editable model for the exact manufacturer and order code, and those links with a verified terminal map. These are the catalog's categories. For digital I/O, `digitalIoBySignalGroup` counts input, output, mixed modules, and entries with insufficient direction metadata. Each record contributes once. A part listed in both source tables belongs to the mixed group. Unclassified entries remain outside the separate input and output tallies.
 
 ## First verified addition
