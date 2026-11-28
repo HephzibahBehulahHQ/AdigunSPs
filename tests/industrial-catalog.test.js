@@ -4,9 +4,9 @@ import { industrialProductCatalog, searchIndustrialCatalog, validateIndustrialCa
 
 const validation = validateIndustrialCatalog();
 assert.equal(validation.ok, true, validation.errors.join(", "));
-assert.equal(validation.count, 12020, "catalog has 12020 distinct provenance-backed product references");
+assert.equal(validation.count, 12205, "catalog has 12205 distinct provenance-backed product references");
 assert.equal(validation.unique, validation.count);
-assert.equal(new Set(industrialProductCatalog.map(({ manufacturer, identifier }) => `${manufacturer}|${identifier}`)).size, 12020);
+assert.equal(new Set(industrialProductCatalog.map(({ manufacturer, identifier }) => `${manufacturer}|${identifier}`)).size, 12205);
 assert.equal(searchIndustrialCatalog({ query: "E3Z-T61" }).items[0].identifier, "E3Z-T61");
 assert.equal(searchIndustrialCatalog({ manufacturer: "OMRON" }).total, 28);
 assert.equal(searchIndustrialCatalog({ category: "PLC controllers" }).total, 1006);
@@ -20,7 +20,7 @@ assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7214-1BH50-0
 assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7214-1HH50-0XB0").simulation.model, "siemensS71214CG2Relay");
 assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7212-1BG50-0XB0").simulation.model, "siemensS71212CG2AcRelay");
 assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7212-1AG50-0XB0").simulation.model, "siemensS71212CG2");
-assert.equal(searchIndustrialCatalog({ category: "Digital I/O modules" }).total, 300);
+assert.equal(searchIndustrialCatalog({ category: "Digital I/O modules" }).total, 485);
 assert.equal(searchIndustrialCatalog({ category: "Analog I/O modules" }).total, 307);
 const expansion = industrialProductCatalog.filter(({ source }) => /ordering-information\/signal-(boards-sbs|modules-sms)$/.test(source.url));
 assert.equal(expansion.length, 12);
@@ -45,7 +45,7 @@ assert.deepEqual(categoryCoverage["Terminal systems"], { references: 53, exactEd
 assert.equal(searchIndustrialCatalog({ query: "3209510" }).items[0].simulation.model, "phoenixPT25FeedThrough");
 assert.equal(searchIndustrialCatalog({ query: "3209536" }).items[0].simulation.model, "phoenixPT25PE");
 assert.equal(Object.values(categoryCoverage).reduce((total, category) => total + category.references, 0), inventory.totals.vendorHardwareReferences);
-assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 300, exactEditableModels: 5, verifiedTerminalMaps: 5 });
+assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 485, exactEditableModels: 5, verifiedTerminalMaps: 5 });
 assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 307, exactEditableModels: 3, verifiedTerminalMaps: 3 });
 assert.deepEqual(categoryCoverage["PLC controllers"], { references: 1006, exactEditableModels: 6, verifiedTerminalMaps: 6 });
 assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 9, verifiedTerminalMaps: 9 });
