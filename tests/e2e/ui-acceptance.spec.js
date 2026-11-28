@@ -2388,6 +2388,9 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["EP1859-0042", "Beckhoff", "www.beckhoff.com"],
     ["KL1124", "Beckhoff", "www.beckhoff.com"],
     ["KL2124", "Beckhoff", "www.beckhoff.com"],
+    ["NX-ID3317", "Omron", "www.ia.omron.com"],
+    ["NX-MD6256", "Omron", "www.ia.omron.com"],
+    ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
