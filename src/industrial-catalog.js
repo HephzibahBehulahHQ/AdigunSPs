@@ -1434,6 +1434,58 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const omronDigitalIoReferences = [
+  {
+    family:"NX", channelGroup:"input",
+    url:"https://www.ia.omron.com/products/family/3185/lineup.html",
+    identifiers:[
+      "NX-ID3317", "NX-ID3343", "NX-ID3344", "NX-ID3417", "NX-ID3443",
+      "NX-ID3444", "NX-ID4342", "NX-ID4442", "NX-ID5342", "NX-ID5442",
+      "NX-ID6342", "NX-ID6442", "NX-ID5142", "NX-ID6142", "NX-IA3117",
+    ],
+  },
+  {
+    family:"NX", channelGroup:"output",
+    url:"https://www.ia.omron.com/products/family/3185/lineup.html",
+    identifiers:[
+      "NX-OD2154", "NX-OD2258", "NX-OD3121", "NX-OD3153", "NX-OD3256",
+      "NX-OD3257", "NX-OD3268", "NX-OD4121", "NX-OD4256", "NX-OD5121",
+      "NX-OD5256", "NX-OD6121", "NX-OD6256", "NX-OC2633", "NX-OC2733",
+      "NX-OC4633",
+    ],
+  },
+  {
+    family:"NX", channelGroup:"mixed input/output",
+    url:"https://www.ia.omron.com/products/family/3185/lineup.html",
+    identifiers:[
+      "NX-MD6121", "NX-MD6256",
+    ],
+  },
+  {
+    family:"CJ", channelGroup:"input",
+    url:"https://www.ia.omron.com/products/family/2054/lineup.html",
+    identifiers:[
+      "CJ1W-ID201", "CJ1W-ID211", "CJ1W-ID212", "CJ1W-ID231", "CJ1W-ID232",
+      "CJ1W-ID233", "CJ1W-ID261", "CJ1W-ID262", "CJ1W-IA201", "CJ1W-IA111",
+    ],
+  },
+  {
+    family:"CJ", channelGroup:"output",
+    url:"https://www.ia.omron.com/products/family/2055/lineup.html",
+    identifiers:[
+      "CJ1W-OC201", "CJ1W-OC211", "CJ1W-OA201", "CJ1W-OA201-1", "CJ1W-OD201",
+      "CJ1W-OD203", "CJ1W-OD211", "CJ1W-OD213", "CJ1W-OD231", "CJ1W-OD233",
+      "CJ1W-OD234", "CJ1W-OD261", "CJ1W-OD263", "CJ1W-OD202", "CJ1W-OD204",
+      "CJ1W-OD212", "CJ1W-OD232", "CJ1W-OD262",
+    ],
+  },
+].flatMap(({ family, channelGroup, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Omron", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Omron ${family} digital ${channelGroup} unit`, catalogSignalGroup:channelGroup },
+  source:{ url, title:`Omron ${family} digital I/O lineup`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, and controller bus operation are outside this catalog entry." },
+})));
+
 const beckhoffFieldDigitalReferences = [
   {
     family:"EtherCAT Box", channelGroup:"input",
@@ -2208,6 +2260,7 @@ const industrialProductCatalog = Object.freeze([
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
   ...beckhoffFieldDigitalReferences,
+  ...omronDigitalIoReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,
