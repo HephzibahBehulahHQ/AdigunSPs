@@ -47,6 +47,11 @@ assert.equal(searchIndustrialCatalog({ query: "3209510" }).items[0].simulation.m
 assert.equal(searchIndustrialCatalog({ query: "3209536" }).items[0].simulation.model, "phoenixPT25PE");
 assert.equal(Object.values(categoryCoverage).reduce((total, category) => total + category.references, 0), inventory.totals.vendorHardwareReferences);
 assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 546, exactEditableModels: 6, verifiedTerminalMaps: 6 });
+assert.deepEqual(inventory.digitalIoBySignalGroup, { input:178, output:208, "mixed input/output":37, unclassified:123 });
+assert.equal(Object.values(inventory.digitalIoBySignalGroup).reduce((total, count) => total + count, 0), categoryCoverage["Digital I/O modules"].references);
+for (const query of ["KL1859", "EL1859", "EL1259"]) {
+  assert.equal(searchIndustrialCatalog({ query }).items.find(({ identifier }) => identifier === query).attributes.catalogSignalGroup, "mixed input/output");
+}
 assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 307, exactEditableModels: 3, verifiedTerminalMaps: 3 });
 assert.deepEqual(categoryCoverage["PLC controllers"], { references: 1006, exactEditableModels: 6, verifiedTerminalMaps: 6 });
 assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 9, verifiedTerminalMaps: 9 });
