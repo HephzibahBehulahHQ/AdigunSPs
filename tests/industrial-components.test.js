@@ -633,6 +633,42 @@ const toggleOff = circuit("toggleSwitchNO","buzzer",{closed:false});
   supplyB.nominalVoltageV = 12;
   assert.deepEqual(state(), [true,false], "an undervoltage group cannot borrow the other supply");
 }
+{
+  const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
+  const board = createElectricalComponent("siemensSB1231G2TC4", 1);
+  const supply = createElectricalComponent("supply24vdc", 1);
+  const temperature = { ...createElectricalComponent("thermocoupleTemperatureSource", 1), tag:"TemperatureRaw" };
+  const voltage = { ...createElectricalComponent("analogVoltageSource", 2), tag:"VoltageRaw" };
+  const electrical = { components:[cpu,board,supply,temperature,voltage], wires:[] };
+  const wire = (from, fromPin, to, toPin) => {
+    const result = connectElectricalTerminals(electrical, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
+    assert.equal(result.ok, true, result.error);
+    electrical.wires.push(result.wire);
+    return result.wire.id;
+  };
+  board.backplaneCpuId = cpu.id;
+  board.ioMap.AI1.tag = "TemperatureRaw";
+  board.ioMap.AI4.tag = "VoltageRaw";
+  board.analogInputRanges = ["K", "K", "K", "mV80"];
+  const cpuFeed = wire(supply, "+", cpu, "X80-1");
+  wire(supply, "−", cpu, "X80-5");
+  wire(temperature, "SIG+", board, "X19-1");
+  const temperatureReturn = wire(temperature, "SIG−", board, "X19-2");
+  wire(voltage, "SIG+", board, "X19-7");
+  wire(voltage, "SIG−", board, "X19-8");
+  assert.equal(board.terminals.includes("X19-9"), false);
+  const project = normalizeImportedProject(JSON.parse(JSON.stringify({ name:"Thermocouple and millivolt ranges", rungs:[], electrical })));
+  const run = (TemperatureRaw) => simulateElectricalDiagram(project.electrical, { TemperatureRaw, VoltageRaw:0.04 });
+  assert.deepEqual(run(25.3).inputs, { TemperatureRaw:253, VoltageRaw:13824 });
+  assert.equal(run(-25.3).inputs.TemperatureRaw, -253);
+  assert.equal(run(-271).inputs.TemperatureRaw, -32768);
+  assert.equal(run(1623).inputs.TemperatureRaw, 32767);
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== temperatureReturn);
+  assert.ok(run(25.3).faults.some(({ code, channel }) => code === "analog-wire-break" && channel === "AI1"));
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== cpuFeed);
+  assert.deepEqual(run(25.3).inputs, { TemperatureRaw:0, VoltageRaw:0 });
+}
+
 for (const { type, connector, channel, pinCount, address } of [
   { type:"siemensSM1231G2AI8", connector:"X11", channel:"AI8", pinCount:18, address:"IW14" },
   { type:"siemensSB1231G2AI4", connector:"X19", channel:"AI4", pinCount:10, address:"IW6" },

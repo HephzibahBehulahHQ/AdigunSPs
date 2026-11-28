@@ -2325,6 +2325,12 @@ test("electrical component search filters models and restores the full picker", 
   await expect(mixedSignalBoard.getByRole("button", { name:/X19-10.*Output return AQ 1M/ })).toBeEnabled();
   await expect(page.locator('#electricalProperties [name="analogInputRanges"]')).toHaveCount(2);
   await expect(page.locator('#electricalProperties [name="analogOutputRanges"]')).toHaveCount(2);
+  await search.fill("6ES7231-5QD50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const thermocoupleBoard = page.locator('#electricalBoard [data-component-type="siemensSB1231G2TC4"]');
+  await expect(thermocoupleBoard.getByRole("button", { name:/X19-8.*Thermocouple input AI 3/ })).toBeEnabled();
+  await expect(page.locator('#electricalProperties [name="analogInputRanges"]').first()).toHaveValue("K");
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();

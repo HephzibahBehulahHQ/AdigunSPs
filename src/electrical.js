@@ -16,6 +16,17 @@ const sm1221InputGroups = [
   { common:"X11-2", inputs:["X11-4","X11-6","X11-8","X11-10"] }
 ];
 const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }) => inputs).map((pin, index) => [`I${index + 1}`, pin]));
+const sb1231ThermocouplePins = Object.fromEntries([1,3,5,7].map((pin, index) => [
+  `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
+]));
+const sb1231ThermocoupleRanges = {
+  ...Object.fromEntries([
+    ["K",-270,1622], ["J",-210,1450], ["T",-270,540], ["E",-270,1200],
+    ["R",-50,2019], ["S",-50,2019], ["B",0,1820], ["N",-270,1550],
+    ["C",0,2500], ["TXK/XK(L)",-200,1050],
+  ].map(([type, minimum, maximum]) => [type, { label:`Type ${type} (°C)`, unit:"°C", minimum, maximum }])),
+  mV80:{ label:"±80 mV", unit:"V", minimum:-0.08, maximum:0.08 },
+};
 const sb1231AnalogPins = Object.fromEntries([3,5,7,9].map((pin, index) => [
   `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
 ]));
@@ -324,6 +335,27 @@ export const electricalComponentCatalog = Object.freeze({
     },
     simulationLimitations:"Two input common groups accept either DC polarity. The ideal normally open contacts need a powered assigned CPU and a nominal 24 V DC relay control supply on X11. The separate load connects through 1L. Contact ratings, switching delay, minimum load and current limits are outside the model.",
   },
+  siemensSB1231G2TC4: {
+    name:"Siemens S7-1200 G2 SB 1231 · 4 TC · 6ES7231-5QD50-0XB0",
+    category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
+    manufacturer:"Siemens", partNumber:"6ES7231-5QD50-0XB0",
+    terminalLayout:connectorPins("X19", 10), terminals:connectorPins("X19", 8),
+    channels:{ analogInputs:Object.keys(sb1231ThermocouplePins), analogInputPins:sb1231ThermocouplePins },
+    backplaneCpuTypes:g2CompatibleCpuTypes, analogInputRanges:sb1231ThermocoupleRanges,
+    analogRangeGroupSize:1, analogRawFullScale:27648,
+    source:{
+      title:"Siemens S7-1200 G2 SB 1231 AI 4xTC specifications",
+      url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_20/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/analog-signal-boards-sbs/sb-1231-ai-4xtc?contentId=935E8B_Yw_v0QkMiH_Rakg",
+      terminalMapSection:"Wiring diagram · X19",
+    },
+    terminalNotes:{
+      ...Object.fromEntries(Object.values(sb1231ThermocouplePins).flatMap(({ positive, negative }, index) => [
+        [positive,`Thermocouple input AI ${index}+`], [negative,`Thermocouple input AI ${index}−`],
+      ])),
+      "X19-9":"Unassigned · display only", "X19-10":"Unassigned · display only",
+    },
+    simulationLimitations:"The linked CPU supplies board power. The temperature source provides an already compensated Celsius value. The model encodes tenths of a degree and temperature range limits, or scales voltage within ±80 mV. It reports open thermocouple circuits. Cold-junction compensation, Fahrenheit configuration, thermocouple voltage curves, voltage overrange data words and acquisition timing are outside the model.",
+  },
   siemensSB1231G2AI4: {
     name:"Siemens S7-1200 G2 SB 1231 · 4 AI · 6ES7231-4HD50-0XB0",
     category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
@@ -482,6 +514,7 @@ export const electricalComponentCatalog = Object.freeze({
   temperatureSwitchNC: { name:"Temperature switch · NC simulation", category:"Sensors", prefix:"B", terminals:["21","22"], kind:"contact", normallyClosed:true },
   floatSwitchNO: { name:"Float switch · NO simulation", category:"Sensors", prefix:"B", terminals:["13","14"], kind:"contact", normallyClosed:false },
   analogSignalSource: { name:"analog signal source · scalar simulation", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"tag-scaled scalar; no voltage physics" },
+  thermocoupleTemperatureSource: { name:"Thermocouple temperature source · °C", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"Ideal compensated thermocouple temperature (°C)", analogSignalUnit:"°C" },
   analogVoltageSource: { name:"Differential voltage source · volts", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"Ideal differential voltage (V)", analogSignalUnit:"V" },
   analogCurrentSource: {
     name:"Four-wire current source · milliamps", category:"Sensors", prefix:"B", kind:"analog-signal-source",
@@ -761,7 +794,8 @@ export function electricalAnalogRangeId(component, index, property = "analogInpu
   const ranges = electricalComponentCatalog[component.type][property];
   const selected = component[property]?.[index] ??
     (property === "analogInputRanges" ? `V${component.analogVoltageRangesV?.[index] ?? 10}` : "V10");
-  return Object.hasOwn(ranges, selected) ? selected : "V10";
+  if (Object.hasOwn(ranges, selected)) return selected;
+  return Object.hasOwn(ranges, "V10") ? "V10" : Object.keys(ranges)[0];
 }
 
 export function createExampleElectricalDiagram(tags, io, initialState = {}, outputLoadTypes = {}, deviceDefaults = {}) {
@@ -1151,7 +1185,7 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
       const range = spec.analogInputRanges ? spec.analogInputRanges[electricalAnalogRangeId(controller,
         Math.floor(channelIndex / spec.analogRangeGroupSize))] : null;
       if (range && (!hasPoweredBackplane(controller, nets) ||
-          !coilPowered(nets, controller, positivePowerPin, negativePowerPin, spec.fieldSupply))) continue;
+          (spec.fieldSupply && !coilPowered(nets, controller, positivePowerPin, negativePowerPin, spec.fieldSupply)))) continue;
       const signals = all.filter((candidate) => {
         const source = electricalComponentCatalog[candidate.type];
         if (candidate.tag !== tag || source?.kind !== "analog-signal-source") return false;
@@ -1185,8 +1219,15 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
           message:`${controller.reference} ${channel}: 4–20 mA signal loop is open or below the wire-break threshold.` });
         continue;
       }
+      if (range?.unit === "°C" && signals.length === 0) {
+        analogFaults.push({ code:"analog-wire-break", componentId:controller.id, channel,
+          message:`${controller.reference} ${channel}: thermocouple circuit is open.` });
+        continue;
+      }
       if (!signal || !Number.isFinite(value)) continue;
-      if (range) {
+      if (range?.unit === "°C") {
+        analogInputs[tag] = value < range.minimum ? -32768 : value > range.maximum ? 32767 : Math.round(value * 10);
+      } else if (range) {
         const limited = Math.max(range.minimum, Math.min(range.maximum, value));
         const fraction = range.unit === "V" ? limited / range.maximum : (limited - range.minimum) / (range.maximum - range.minimum);
         analogInputs[tag] = Math.round(fraction * spec.analogRawFullScale);
