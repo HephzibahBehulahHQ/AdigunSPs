@@ -2299,7 +2299,7 @@ test("electrical component search filters models and restores the full picker", 
 });
 
 
-test("manufacturer reference lookup finds imported Finder and Doepke order codes", async ({ page }) => {
+test("manufacturer reference lookup finds exact order codes and source links", async ({ page }) => {
   await page.locator("#electricalTab").click();
   const form = page.locator("#industrialCatalogSearch");
   const catalog = page.locator("details").filter({ has: form });
@@ -2397,6 +2397,9 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["NX-ID3317", "Omron", "www.ia.omron.com"],
     ["NX-MD6256", "Omron", "www.ia.omron.com"],
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
+    ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["FX5-16EYT/ESS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
