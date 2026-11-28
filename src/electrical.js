@@ -16,6 +16,9 @@ const sm1221InputGroups = [
   { common:"X11-2", inputs:["X11-4","X11-6","X11-8","X11-10"] }
 ];
 const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }) => inputs).map((pin, index) => [`I${index + 1}`, pin]));
+const sb1231AnalogPins = Object.fromEntries([3,5,7,9].map((pin, index) => [
+  `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
+]));
 const sb1223InputPins = { I1:"X19-3", I2:"X19-5", I3:"X19-7", I4:"X19-9" };
 const sb1223OutputPins = { Q1:"X19-4", Q2:"X19-6", Q3:"X19-8", Q4:"X19-10" };
 const sb1222OutputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`Q${index + 1}`, `X19-${pin}`]));
@@ -317,6 +320,26 @@ export const electricalComponentCatalog = Object.freeze({
       ...Object.fromEntries(Object.values(sm1223RelayOutputPins).map((pin, index) => [pin, `Relay output DQ a.${index}`])),
     },
     simulationLimitations:"Two input common groups accept either DC polarity. The ideal normally open contacts need a powered assigned CPU and a nominal 24 V DC relay control supply on X11. The separate load connects through 1L. Contact ratings, switching delay, minimum load and current limits are outside the model.",
+  },
+  siemensSB1231G2AI4: {
+    name:"Siemens S7-1200 G2 SB 1231 · 4 AI · 6ES7231-4HD50-0XB0",
+    category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
+    manufacturer:"Siemens", partNumber:"6ES7231-4HD50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{ analogInputs:Object.keys(sb1231AnalogPins), analogInputPins:sb1231AnalogPins, powerPositivePin:"X19-1", powerNegativePin:"X19-2" },
+    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply,
+    analogVoltageRangesV:[10,5,2.5], analogInputRanges:g2AnalogInputRanges, analogRangeGroupSize:1, analogRawFullScale:27648,
+    source:{
+      title:"Siemens S7-1200 G2 SB 1231 AI 4x14bit specifications",
+      url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/analog-signal-boards-sbs/sb-1231-ai-4x14bit?contentId=FwZA4i3PYl2J7jNrlqYhRQ",
+      terminalMapSection:"Wiring diagram · X19",
+    },
+    terminalNotes:{
+      "X19-1":"Board supply L+", "X19-2":"Board supply M",
+      ...Object.fromEntries(Object.values(sb1231AnalogPins).flatMap(({ positive, negative }, index) => [
+        [positive,`Differential analog input AI ${index}+`], [negative,`Differential analog input AI ${index}−`],
+      ])),
+    },
+    simulationLimitations:"Ideal differential voltage/current and nominal PLC raw counts with 4–20 mA wire-break detection. Requires a powered linked CPU, in-range local supply and a wired signal pair. Overrange data words, timing and accuracy are outside the model.",
   },
   siemensSM1231G2AI8: {
     name:"Siemens S7-1200 G2 SM 1231 · 8 AI · 6ES7231-4HF50-0XB0", category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
