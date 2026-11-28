@@ -2366,6 +2366,10 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["AFPXHC30PD", "Panasonic Industry", "industry.panasonic.com"],
     ["AFP7CPS4RES", "Panasonic Industry", "industry.panasonic.com"],
     ["AFPE224305", "Panasonic Industry", "industry.panasonic.com"],
+    ["1761-L32AAA", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["1762-L24BXBR", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["1766-L32BXBA", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["1747-L553", "Rockwell Automation", "literature.rockwellautomation.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();

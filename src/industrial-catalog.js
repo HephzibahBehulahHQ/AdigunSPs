@@ -1366,6 +1366,50 @@ const phoenixTerminalBlockReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Conductor paths, ratings, disconnection and fuse behavior are outside this catalog entry." },
 }));
 
+const rockwellClassicControllerReferences = [
+  {
+    family:"MicroLogix 1000", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1761-um001_-en-p.pdf",
+    identifiers:[
+      "1761-L16BWA", "1761-L32BWA", "1761-L16AWA", "1761-L32AWA", "1761-L20AWA",
+      "1761-L10BWA", "1761-L20BWA", "1761-L10BWB", "1761-L16BWB", "1761-L20BWB",
+      "1761-L32BWB", "1761-L16BBB", "1761-L32BBB", "1761-L32AAA",
+    ],
+  },
+  {
+    family:"MicroLogix 1100", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1763-um001_-en-p.pdf",
+    identifiers:[
+      "1763-L16BBB", "1763-L16AWA", "1763-L16BWA", "1763-L16DWD",
+    ],
+  },
+  {
+    family:"MicroLogix 1200", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1762-um001_-en-p.pdf",
+    identifiers:[
+      "1762-L24BWA", "1762-L24BXB", "1762-L40BWA", "1762-L40BXB", "1762-L24BWAR",
+      "1762-L24BXBR", "1762-L40BWAR", "1762-L40BXBR", "1762-L24AWA", "1762-L24AWAR",
+      "1762-L40AWA", "1762-L40AWAR",
+    ],
+  },
+  {
+    family:"MicroLogix 1400", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1766-in001_-en-p.pdf",
+    identifiers:[
+      "1766-L32BWA", "1766-L32BWAA", "1766-L32BXB", "1766-L32BXBA", "1766-L32AWA",
+      "1766-L32AWAA",
+    ],
+  },
+  {
+    family:"SLC 500", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/ct/slc500-ct007_-en-e.pdf",
+    identifiers:[
+      "1747-L532", "1747-L533", "1747-L541", "1747-L542", "1747-L543",
+      "1747-L551", "1747-L552", "1747-L553",
+    ],
+  },
+].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Rockwell Automation", identifier, family, category:"PLC controllers",
+  attributes:{ description:`Allen-Bradley ${family} programmable controller` },
+  source:{ url, title:`Rockwell Automation ${family} controller documentation`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
+})));
+
 const rockwellControlLogixReferences = [
   ["ControlLogix 5590", [
     "1756-L902TS", "1756-L905TS", "1756-L908TS", "1756-L915TS", "1756-L925TS",
@@ -1837,6 +1881,7 @@ const industrialProductCatalog = Object.freeze([
   ...rockwellMicro800References,
   ...rockwellCompactLogixReferences,
   ...rockwellControlLogixReferences,
+  ...rockwellClassicControllerReferences,
   ...phoenixTerminalBlockReferences,
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
