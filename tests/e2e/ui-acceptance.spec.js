@@ -2356,6 +2356,9 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["TM241CEC24U", "Schneider Electric", "product-help.schneider-electric.com"],
     ["BMXP3420302H", "Schneider Electric", "download.se.com"],
     ["BMEH586040", "Schneider Electric", "download.se.com"],
+    ["FX3S-30MT/ESS-2AD", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["FX3GC-32MT/DSS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["FX3UC-96MT/DSS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();

@@ -808,6 +808,62 @@ const schneiderModiconControllerReferences = [
 
 const mitsubishiControllerReferences = [
   {
+    family:"MELSEC FX3S", url:"https://www.mitsubishielectric.com/fa/document/technews/plc_fx/fam-a-0115/fama0115a.pdf",
+    title:"Mitsubishi Electric technical bulletin FAM-A-0115 · FX3S main units",
+    identifiers:[
+      "FX3S-10MR/ES", "FX3S-10MT/ES", "FX3S-10MT/ESS", "FX3S-10MR/DS",
+      "FX3S-10MT/DS", "FX3S-10MT/DSS", "FX3S-14MR/ES", "FX3S-14MT/ES",
+      "FX3S-14MT/ESS", "FX3S-14MR/DS", "FX3S-14MT/DS", "FX3S-14MT/DSS",
+      "FX3S-20MR/ES", "FX3S-20MT/ES", "FX3S-20MT/ESS", "FX3S-20MR/DS",
+      "FX3S-20MT/DS", "FX3S-20MT/DSS", "FX3S-30MR/ES", "FX3S-30MT/ES",
+      "FX3S-30MT/ESS", "FX3S-30MR/DS", "FX3S-30MT/DS", "FX3S-30MT/DSS",
+      "FX3S-30MR/ES-2AD", "FX3S-30MT/ES-2AD", "FX3S-30MT/ESS-2AD",
+    ],
+  },
+  {
+    family:"MELSEC FX3G", url:"https://www.mitsubishielectric.com/fa/document/technews/plc_fx/fam-a-0091/fama0091c.pdf",
+    title:"Mitsubishi Electric technical bulletin FAM-A-0091 · FX3G and FX3GC main units",
+    identifiers:[
+      "FX3G-24MT/ESS", "FX3G-60MR/ES", "FX3G-14MR/ES", "FX3G-14MT/ES",
+      "FX3G-14MT/ESS", "FX3G-24MR/ES", "FX3G-24MT/ES", "FX3G-40MR/ES",
+      "FX3G-40MT/ES", "FX3G-40MT/ESS", "FX3G-60MT/ES", "FX3G-60MT/ESS",
+      "FX3G-14MR/DS", "FX3G-14MT/DS", "FX3G-14MT/DSS", "FX3G-24MR/DS",
+      "FX3G-24MT/DS", "FX3G-24MT/DSS", "FX3G-40MR/DS", "FX3G-40MT/DS",
+      "FX3G-40MT/DSS", "FX3G-60MR/DS", "FX3G-60MT/DS", "FX3G-60MT/DSS",
+    ],
+  },
+  {
+    family:"MELSEC FX3GC", url:"https://www.mitsubishielectric.com/fa/document/technews/plc_fx/fam-a-0091/fama0091c.pdf",
+    title:"Mitsubishi Electric technical bulletin FAM-A-0091 · FX3G and FX3GC main units",
+    identifiers:[
+      "FX3GC-32MT/D", "FX3GC-32MT/DSS",
+    ],
+  },
+  {
+    family:"MELSEC FX3U", url:"https://www.mitsubishielectric.com/fa/document/technews/plc_fx/fam-a-0116/fama0116b.pdf",
+    title:"Mitsubishi Electric technical bulletin FAM-A-0116 · FX3U and FX3UC main units",
+    identifiers:[
+      "FX3U-48MR/ES", "FX3U-16MR/ES", "FX3U-16MT/ES", "FX3U-16MT/ESS",
+      "FX3U-32MR/ES", "FX3U-32MT/ES", "FX3U-32MT/ESS", "FX3U-48MT/ES",
+      "FX3U-48MT/ESS", "FX3U-64MR/ES", "FX3U-64MT/ES", "FX3U-64MT/ESS",
+      "FX3U-80MR/ES", "FX3U-80MT/ES", "FX3U-80MT/ESS", "FX3U-128MR/ES",
+      "FX3U-128MT/ES", "FX3U-128MT/ESS", "FX3U-16MR/DS", "FX3U-16MT/DS",
+      "FX3U-16MT/DSS", "FX3U-32MR/DS", "FX3U-32MT/DS", "FX3U-32MT/DSS",
+      "FX3U-48MR/DS", "FX3U-48MT/DS", "FX3U-48MT/DSS", "FX3U-64MR/DS",
+      "FX3U-64MT/DS", "FX3U-64MT/DSS", "FX3U-80MR/DS", "FX3U-80MT/DS",
+      "FX3U-80MT/DSS", "FX3U-32MR/UA1", "FX3U-64MR/UA1",
+    ],
+  },
+  {
+    family:"MELSEC FX3UC", url:"https://www.mitsubishielectric.com/fa/document/technews/plc_fx/fam-a-0116/fama0116b.pdf",
+    title:"Mitsubishi Electric technical bulletin FAM-A-0116 · FX3U and FX3UC main units",
+    identifiers:[
+      "FX3UC-96MT/DSS", "FX3UC-16MR/D-T", "FX3UC-16MR/DS-T", "FX3UC-16MT/D",
+      "FX3UC-32MT/D", "FX3UC-64MT/D", "FX3UC-96MT/D", "FX3UC-16MT/DSS",
+      "FX3UC-32MT/DSS", "FX3UC-64MT/DSS",
+    ],
+  },
+  {
     family:"MELSEC iQ-F", url:"https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engp.pdf",
     identifiers:[
       "FX5U-32MR/ES", "FX5S-30MR/ES", "FX5S-30MT/ES", "FX5S-30MT/ESS", "FX5S-40MR/ES",
@@ -849,10 +905,10 @@ const mitsubishiControllerReferences = [
       "L26CPU-P", "L26CPU-BT", "L26CPU-PBT",
     ],
   },
-].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+].flatMap(({ family, url, title, identifiers }) => identifiers.map((identifier) => ({
   manufacturer:"Mitsubishi Electric", identifier, family, category:"PLC controllers",
   attributes:{ description:`${family} programmable controller CPU` },
-  source:{ url, title:`Mitsubishi Electric ${family} CPU specifications`, retrievedOn:"2026-11-28" },
+  source:{ url, title:title ?? `Mitsubishi Electric ${family} CPU specifications`, retrievedOn:"2026-11-28" },
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
 })));
 
