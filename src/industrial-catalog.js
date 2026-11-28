@@ -740,6 +740,55 @@ const unifiedComfortPanels = [
   simulation: { status: "reference-only", model: null, limitations: "Manufacturer order reference. Panel wiring, display hardware, and vendor HMI runtime are outside the simulation." },
 }));
 
+const panasonicControllerReferences = [
+  {
+    family:"FP0R", url:"https://industry.panasonic.com/ap/en/products/fasys/plc/plc/fp0r",
+    identifiers:[
+      "AFP0RC10CRM", "AFP0RC10RM", "AFP0RC14CRM", "AFP0RC14RM", "AFP0RC10RU",
+      "AFP0RC10RS", "AFP0RC10CRU", "AFP0RC10CRS", "AFP0RC10MRU", "AFP0RC10MRS",
+      "AFP0RC14RU", "AFP0RC14RS", "AFP0RC14CRU", "AFP0RC14CRS", "AFP0RC14MRU",
+      "AFP0RC14MRS", "AFP0RC16T", "AFP0RC16P", "AFP0RC16CT", "AFP0RC16CP",
+      "AFP0RC16MT", "AFP0RC16MP", "AFP0RC32T", "AFP0RC32P", "AFP0RC32CT",
+      "AFP0RC32CP", "AFP0RC32MT", "AFP0RC32MP", "AFP0RT32CT", "AFP0RT32CP",
+      "AFP0RT32MT", "AFP0RT32MP", "AFP0RF32CT", "AFP0RF32CP", "AFP0RF32MT",
+      "AFP0RF32MP",
+    ],
+  },
+  {
+    family:"FP-XH", url:"https://industry.panasonic.com/global/en/products/fasys/plc/plc/fp-xh",
+    identifiers:[
+      "AFPXHC14R", "AFPXHC14RD", "AFPXHC14T", "AFPXHC14TD", "AFPXHC14P",
+      "AFPXHC14PD", "AFPXHC30R", "AFPXHC30RD", "AFPXHC30T", "AFPXHC30TD",
+      "AFPXHC30P", "AFPXHC30PD", "AFPXHC60R", "AFPXHC60RD", "AFPXHC60T",
+      "AFPXHC60TD", "AFPXHC60P", "AFPXHC60PD",
+    ],
+  },
+  {
+    family:"FP7", url:"https://industry.panasonic.com/global/en/products/fasys/plc/plc/fp7",
+    identifiers:[
+      "AFP7CPS2R", "AFP7CPS4RE", "AFP7CPS3RE", "AFP7CPS3R", "AFP7CPS4RES",
+      "AFP7CPS3RES", "AFP7CPS3RS",
+    ],
+  },
+  {
+    family:"FP0H", url:"https://industry.panasonic.com/global/en/products/fasys/plc/plc/fp0h",
+    identifiers:[
+      "AFP0HC32T", "AFP0HC32P", "AFP0HC32ET", "AFP0HC32EP",
+    ],
+  },
+  {
+    family:"FP-e", url:"https://industry.panasonic.com/global/en/products/fasys/plc/plc/fp-e",
+    identifiers:[
+      "AFPE224300", "AFPE224302", "AFPE224305", "AFPE214325", "AFPE214322",
+    ],
+  },
+].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Panasonic Industry", identifier, family, category:"PLC controllers",
+  attributes:{ description:`Panasonic ${family} programmable controller` },
+  source:{ url, title:`Panasonic Industry ${family} controller lineup`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
+})));
+
 const deltaControllerReferences = [
   {
     family:"DVP", url:"https://filecenter.deltaww.com/Products/download/06/060303/Catalogue/DELTA_IA-PLC_DVP_TP_C_EN_20240814.pdf",
@@ -1784,6 +1833,7 @@ const industrialProductCatalog = Object.freeze([
   ...mitsubishiControllerReferences,
   ...schneiderModiconControllerReferences,
   ...deltaControllerReferences,
+  ...panasonicControllerReferences,
   ...rockwellMicro800References,
   ...rockwellCompactLogixReferences,
   ...rockwellControlLogixReferences,
