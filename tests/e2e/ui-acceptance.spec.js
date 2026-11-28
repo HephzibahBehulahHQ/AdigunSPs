@@ -2294,6 +2294,16 @@ test("electrical component search filters models and restores the full picker", 
   await inputCommon.selectOption("positive");
   await page.locator('#electricalProperties [type="submit"]').click();
   await expect(inputCommon).toHaveValue("positive");
+  await search.fill("6ES7223-7AF50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const fiveVoltBoard = page.locator('#electricalBoard [data-component-type="siemensSB1223G2DI4DQ4_5V"]');
+  await expect(fiveVoltBoard.getByRole("button", { name:/X19-10.*Push-pull output DQ c\.3/ })).toBeEnabled();
+  await expect(inputCommon).toHaveCount(0);
+  await search.fill("5 V DC supply");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  await expect(page.locator('#electricalBoard [data-component-type="supply5vdc"]')).toHaveCount(1);
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();

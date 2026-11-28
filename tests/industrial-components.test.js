@@ -245,15 +245,21 @@ for (const [type, positive, negative, ground] of [
   }
 }
 
-for (const inputCommonRail of ["negative", "positive"]) {
+for (const { inputCommonRail, lowVoltage } of [
+  { inputCommonRail:"negative", lowVoltage:false },
+  { inputCommonRail:"positive", lowVoltage:false },
+  { inputCommonRail:"positive", lowVoltage:true },
+]) {
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
-  const board = createElectricalComponent("siemensSB1223G2DI4DQ4", 1, 420, 120, [cpu]);
+  const board = createElectricalComponent(lowVoltage ? "siemensSB1223G2DI4DQ4_5V" : "siemensSB1223G2DI4DQ4", 1, 420, 120, [cpu]);
   const button = { ...createElectricalComponent("pushbuttonNO", 1), tag:"FieldButton" };
   const lamp = createElectricalComponent("pilotLamp", 1);
-  const [cpuSupply, fieldSupply] = [1,2].map(index => createElectricalComponent("supply24vdc", index));
+  const cpuSupply = createElectricalComponent("supply24vdc", 1);
+  const fieldSupply = createElectricalComponent(lowVoltage ? "supply5vdc" : "supply24vdc", 2);
   const positive = createElectricalComponent("dcPowerRail", 1);
   const negative = createElectricalComponent("neutralRail", 1);
-  Object.assign(board, { backplaneCpuId:cpu.id, inputCommonRail });
+  board.backplaneCpuId = cpu.id;
+  if (!lowVoltage) board.inputCommonRail = inputCommonRail;
   board.ioMap.I4.tag = "Start";
   board.ioMap.Q4.tag = "Command";
   const electrical = { components:[cpu,board,button,lamp,cpuSupply,fieldSupply,positive,negative], wires:[] };
@@ -281,7 +287,7 @@ for (const inputCommonRail of ["negative", "positive"]) {
     rungs:[{ id:"board-output", branches:[[{ tag:"Start", mode:"NO" }]], coil:"Command" }],
   })));
   const restored = project.electrical.components.find(({ id }) => id === board.id);
-  assert.equal(restored.inputCommonRail, inputCommonRail);
+  assert.equal(restored.inputCommonRail, lowVoltage ? undefined : inputCommonRail);
   assert.equal(restored.backplaneCpuId, cpu.id);
   const check = (FieldButton) => {
     const { inputs } = simulateElectricalDiagram(project.electrical, { FieldButton });
@@ -291,9 +297,16 @@ for (const inputCommonRail of ["negative", "positive"]) {
   };
   assert.deepEqual(check(false), [false,false,false]);
   assert.deepEqual(check(true), [true,true,true]);
-  restored.inputCommonRail = inputCommonRail === "positive" ? "negative" : "positive";
-  assert.deepEqual(check(true), [false,false,false], "the wrong common selection rejects the signal");
-  restored.inputCommonRail = inputCommonRail;
+  if (lowVoltage) {
+    const restoredSupply = project.electrical.components.find(({ id }) => id === fieldSupply.id);
+    restoredSupply.nominalVoltageV = 24;
+    assert.deepEqual(check(true), [false,false,false], "the 5 V board rejects a 24 V field supply");
+    restoredSupply.nominalVoltageV = 5;
+  } else {
+    restored.inputCommonRail = inputCommonRail === "positive" ? "negative" : "positive";
+    assert.deepEqual(check(true), [false,false,false], "the wrong common selection rejects the signal");
+    restored.inputCommonRail = inputCommonRail;
+  }
   for (const missingWire of [cpuPower, fieldReturn]) {
     project.electrical.wires = electrical.wires.filter(({ id }) => id !== missingWire);
     assert.deepEqual(check(true), [false,false,false]);

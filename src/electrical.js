@@ -101,7 +101,22 @@ const harmonySt6Panel = (partNumber) => ({
   simulationLimitations:"Displays ideal power presence through the DC supply pair. FG is a separate connection. Grounding performance, current draw, buffering, touch, communications, and panel runtime are outside the schematic model.",
 });
 
+const sb1223Shared = {
+  category:"PLC I/O modules", prefix:"DIO", kind:"digital-io-module",
+  manufacturer:"Siemens", terminals:connectorPins("X19", 10),
+  channels:{ inputs:Object.keys(sb1223InputPins), inputPins:sb1223InputPins,
+    outputs:Object.keys(sb1223OutputPins), outputPins:sb1223OutputPins },
+  pushPullOutputSupply:{ positive:"X19-1", negative:"X19-2" },
+  backplaneCpuTypes:g2CompatibleCpuTypes, ratedCurrentA:0.1,
+  terminalNotes:{
+    "X19-1":"Field supply L+", "X19-2":"Field return M",
+    ...Object.fromEntries(Object.values(sb1223InputPins).map((pin, index) => [pin, `Digital input DI c.${index}`])),
+    ...Object.fromEntries(Object.values(sb1223OutputPins).map((pin, index) => [pin, `Push-pull output DQ c.${index}`])),
+  },
+};
+
 export const electricalComponentCatalog = Object.freeze({
+  supply5vdc: { name:"5 V DC supply", category:"Power supplies", prefix:"PS", terminals:["+","−"], kind:"source", nominalVoltageV:5 },
   supply24vdc: { name:"24 V DC supply", category:"Power supplies", prefix:"PS", terminals:["+","−"], kind:"source", nominalVoltageV:24 },
   sitopPSU100C: { name:"Siemens SITOP PSU100C · 24 V / 2.5 A", category:"Power supplies", prefix:"PS", terminals:["L","N","PE","+","−A","−B"], terminalLabels:{"−A":"−","−B":"−"}, kind:"power-converter", manufacturer:"Siemens", partNumber:"6EP1332-5BA00", nominalVoltageV:24, ratedVoltageV:24, ratedCurrentA:2.5, source:{title:"SITOP PSU100C Operating Instructions",url:"https://support.industry.siemens.com/cs/attachments/65647808/PSU100C_Handbuch_englisch_en-US.pdf"}, terminalNotes:{L:"AC line",N:"AC neutral",PE:"Protective earth", "+":"24 V DC positive output","−A":"0 V DC output terminal (first of two)","−B":"0 V DC output terminal (second of two)"}, simulationLimitations:"Educational ideal converter: the 24 V DC output is enabled by wired single-phase line/neutral paths. AC waveform, regulation, overload/current limiting, startup behavior, isolation, protection and device faults are not simulated." },
   ifmPN2070: { name:"ifm PN2070 pressure sensor · M12 4-pin", category:"Sensors", prefix:"B", terminals:["1","2","4","3"], kind:"analog-signal-source", signalModel:"manual pressure scalar in bar; ideal analog pin behavior only",signalPins:{positive:"2",negative:"3"},signalPowerPins:{positive:"1",negative:"3",minimumVoltageV:18,maximumVoltageV:30}, manufacturer:"ifm", partNumber:"PN-400-SER14-MFRKG/USI /V", source:{title:"ifm PN2070 data sheet",url:"https://media.ifm.com/dam/10387d12-99eb-42a0-8cfe-db5fc607ec3d/Original/PN2070-02_DE-DE.pdf"}, terminalNotes:{"1":"Pin 1 · BN · sensor supply L+ · 18–30 V DC","2":"Pin 2 · WH · OUT2 · configurable analog output","4":"Pin 4 · BK · OUT1 switching output / IO-Link (not simulated)","3":"Pin 3 · BU · L− and analog output return"}, simulationLimitations:"The scalar pressure value is manually supplied by the project’s REAL input tag in bar and passes from pin 2 to an analog input only when pin 1/3 have modeled 18–30 V DC power. Analog mode/range configuration, 4–20 mA or 0–10 V electrical behavior, OUT1/IO-Link, pressure physics, accuracy, response and faults are not simulated." },
@@ -210,22 +225,22 @@ export const electricalComponentCatalog = Object.freeze({
     simulationLimitations:"Mapped outputs drive ideal L+ when true and M when false, with a powered linked CPU and valid field supply. Switching frequency, leakage, current limits, and behavior on actual hardware after loss of power are outside the model.",
   },
   siemensSB1223G2DI4DQ4: {
-    name:"Siemens S7-1200 G2 SB 1223 · 4 DI / 4 DQ · 6ES7223-7BF50-0XB0",
-    category:"PLC I/O modules", prefix:"DIO", kind:"digital-io-module",
-    manufacturer:"Siemens", partNumber:"6ES7223-7BF50-0XB0", terminals:connectorPins("X19", 10),
-    channels:{ inputs:Object.keys(sb1223InputPins), inputPins:sb1223InputPins,
-      outputs:Object.keys(sb1223OutputPins), outputPins:sb1223OutputPins },
-    pushPullOutputSupply:{ positive:"X19-1", negative:"X19-2" },
-    selectableInputCommon:true, inputSignalVoltage:{ minimumVoltageV:15, maximumVoltageV:30 },
-    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply,
-    ratedVoltageV:24, ratedCurrentA:0.1,
+    name:"Siemens S7-1200 G2 SB 1223 · 24 V · 4 DI / 4 DQ · 6ES7223-7BF50-0XB0",
+    ...sb1223Shared,
+    partNumber:"6ES7223-7BF50-0XB0", selectableInputCommon:true, inputSignalVoltage:{ minimumVoltageV:15, maximumVoltageV:30 },
+    fieldSupply:g2DcSupply,
+    ratedVoltageV:24,
     source:{ title:"Siemens S7-1200 G2 SB 1223 24 V DC wiring", url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_20/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/digital-signal-boards-sbs/sb-1223-di-4x24vdc/dq-4x24vdc?contentId=1tLJKGxVz1wU8d382uAhcQ", terminalMapSection:"Wiring diagram · X19" },
-    terminalNotes:{
-      "X19-1":"Field supply L+", "X19-2":"Field return M",
-      ...Object.fromEntries(Object.values(sb1223InputPins).map((pin, index) => [pin, `Digital input DI c.${index}`])),
-      ...Object.fromEntries(Object.values(sb1223OutputPins).map((pin, index) => [pin, `Push-pull output DQ c.${index}`])),
-    },
     simulationLimitations:"Static inputs use the selected common rail. M reads a positive signal and L+ reads a negative signal. The eight channels require valid field power and a powered linked CPU. Pulse timing, leakage, protection and switching limits are outside the model.",
+  },
+  siemensSB1223G2DI4DQ4_5V: {
+    ...sb1223Shared,
+    name:"Siemens S7-1200 G2 SB 1223 · 5 V · 4 DI / 4 DQ · 6ES7223-7AF50-0XB0",
+    partNumber:"6ES7223-7AF50-0XB0", ratedVoltageV:5,
+    fixedInputCommonRail:"positive", inputSignalVoltage:{ minimumVoltageV:2, maximumVoltageV:6 },
+    fieldSupply:{ minimumVoltageV:4.25, maximumVoltageV:6 },
+    source:{ title:"Siemens S7-1200 G2 SB 1223 5 V DC wiring", url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/digital-signal-boards-sbs/sb-1223-di-4x5vdc/dq-4x5vdc?contentId=YZtnn7o8mynbDs9tfhdEMw", terminalMapSection:"Wiring diagram · X19" },
+    simulationLimitations:"Source-type inputs read a static contact to M. Push-pull outputs switch to L+ or M. All channels require a powered linked CPU and valid 5 V field power. Analog thresholds under load and pulse timing are outside the model.",
   },
   siemensSM1222G2Relay16: {
     name:"Siemens S7-1200 G2 SM 1222 · 16 relay DO · 6ES7222-5HH50-0XB0", category:"PLC I/O modules", prefix:"DO", kind:"digital-output-module",
@@ -1030,15 +1045,15 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
     const hasReturn = nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.negative?.has(key(controller.id, negativePowerPin)) || poles.N?.has(key(controller.id, negativePowerPin))));
     const hasPositivePower = nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.positive || poles.L)?.has(key(controller.id, positivePowerPin)));
     const hasInputCommon = !spec.channels.inputCommonPins?.length || spec.channels.inputCommonPins.some((pin) => nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.negative || poles.N)?.has(key(controller.id, pin))));
-    const backplanePowered = (spec.inputGroups || spec.selectableInputCommon) && hasPoweredBackplane(controller, nets);
-    const boardSupply = spec.selectableInputCommon && spec.pushPullOutputSupply;
+    const boardSupply = (spec.selectableInputCommon || spec.fixedInputCommonRail) && spec.pushPullOutputSupply;
+    const backplanePowered = (spec.inputGroups || boardSupply) && hasPoweredBackplane(controller, nets);
     const boardPowered = boardSupply && backplanePowered &&
       coilPowered(nets, controller, boardSupply.positive, boardSupply.negative, spec.fieldSupply);
     for (const channel of spec.channels.inputs || []) {
       const tag = controller.ioMap?.[channel]?.tag, pin = physicalMap[channel] || channel;
       if (!tag) continue;
       if (boardSupply) {
-        const commonIsPositive = controller.inputCommonRail === "positive";
+        const commonIsPositive = (spec.fixedInputCommonRail || controller.inputCommonRail) === "positive";
         plcInputs[tag] = Boolean(boardPowered && coilPowered(nets, controller,
           commonIsPositive ? boardSupply.positive : pin,
           commonIsPositive ? pin : boardSupply.negative, spec.inputSignalVoltage));
