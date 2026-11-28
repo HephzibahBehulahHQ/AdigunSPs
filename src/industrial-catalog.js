@@ -2410,6 +2410,55 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
   source: doepkeSource, simulation: doepkeSimulation,
 })));
 
+const additionalAnalogIoReferences = [
+  {
+    manufacturer:"Rockwell Automation", family:"ControlLogix 1756",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/ap/logix-ap010_-en-p.pdf",
+    groups:[
+      ["output", ["1756-OF4", "1756-OF6CI", "1756-OF6VI", "1756-OF8", "1756-OF8H"]],
+    ],
+  },
+  {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC iQ-R",
+    url:"https://fa-faq.mitsubishielectric.com/fa/products/cnt/plcr/pmerit/analog/index.html",
+    groups:[
+      ["input", ["R60AD4", "R60ADV8", "R60ADI8", "R60ADH4", "R60ADI8-HA", "R60AD8-G", "R60AD16-G", "R60AD6-DG"]],
+      ["output", ["R60DA4", "R60DAV8", "R60DAI8", "R60DAH4", "R60DA8-G", "R60DA16-G"]],
+    ],
+  },
+  {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC Q",
+    url:"https://www.mitsubishielectric.com/fa/products/faspec/search.page?kisyu=%2Fplcq&radio=Analog&search=B&word=Analog",
+    groups:[
+      ["output", ["Q62DAN", "Q62DA", "Q64DAH", "Q64DAN", "Q64DA", "Q62DA-FG", "Q66DA-G", "Q68DAVN", "Q68DAV", "Q68DAIN", "Q68DAI"]],
+      ["mixed input/output", ["Q64AD2DA"]],
+    ],
+  },
+  {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC iQ-F",
+    url:"https://dl.mitsubishielectric.com/dl/fa/document/catalog/plcf/l08428eng/l08428eng-g.pdf",
+    groups:[
+      ["input", ["FX5-4AD-ADP", "FX5-8AD", "FX5-4AD"]],
+      ["output", ["FX5-4DA-ADP", "FX5-4DA"]],
+      ["mixed input/output", ["FX5-4A-ADP"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"NX",
+    url:"https://www.ia.omron.com/products/family/3705/lineup-html",
+    groups:[
+      ["output", ["NX-DA2603", "NX-DA2605", "NX-DA3603", "NX-DA3605", "NX-DA2203", "NX-DA2205", "NX-DA3203", "NX-DA3205"]],
+    ],
+  },
+].flatMap(({ manufacturer, family, url, groups }) =>
+  groups.flatMap(([catalogSignalGroup, identifiers]) => identifiers.map((identifier) => ({
+    manufacturer, identifier, family, category:"Analog I/O modules",
+    attributes:{ description:`${family} analog ${catalogSignalGroup} module`, catalogSignalGroup },
+    source:{ url, title:`${manufacturer} ${family} analog I/O catalog`, retrievedOn:"2026-11-28" },
+    simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, signal conversion and bus behavior are outside this entry." },
+  }))),
+);
+
 const beckhoffFurtherAnalogIoReferences = [
   {
     family:"KL4xxx / KM4xxx", url:"https://www.beckhoff.com/de-de/produkte/i-o/busklemmen/kl4xxx-analog-ausgang/tabellarische-produktuebersicht/",
@@ -2443,6 +2492,7 @@ function classifySiemensAnalogReference(record) {
 
 const industrialProductCatalog = Object.freeze([
   ...beckhoffFurtherAnalogIoReferences,
+  ...additionalAnalogIoReferences,
   ...siemensCpus,
   ...siemensModules,
   ...siemensPowerSupplies,
