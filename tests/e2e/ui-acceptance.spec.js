@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["753-553", "WAGO", "www.wago.com"],
+    ["2688527", "Phoenix Contact", "assets.phoenixcontact.com"],
     ["BX-4UT4DA-3", "AutomationDirect", "cdn.automationdirect.com"],
     ["P2-04DAL-1", "AutomationDirect", "www.automationdirect.com"],
     ["TM3AQ4G", "Schneider Electric", "product-help.schneider-electric.com"],
