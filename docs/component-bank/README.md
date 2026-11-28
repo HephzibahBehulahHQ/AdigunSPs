@@ -21,6 +21,8 @@ The JSON export lists ladder contact, coil, timer, counter, and MCR options alon
 
 Use the 10,000 distinct hardware target as an acquisition plan. Before counting a new part, record its exact order code and official evidence. Add a native schematic model only once the terminal topology is documented. Verify wiring, supported behavior, and project recovery before marking a simulation profile usable.
 
+Rockwell Automation publication 1756-TD002T-EN-E lists the ControlLogix 1756 reference entries captured here, comprising 39 digital input and 32 digital output order codes. [Manufacturer technical data](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf)
+
 The JSON field `hardwareByCatalogCategory` counts hardware references, references linked to an editable model for the exact manufacturer and order code, and those links with a verified terminal map. These are the catalog's categories. For digital I/O, `digitalIoBySignalGroup` counts input, output, mixed modules, and entries with insufficient direction metadata. Each record contributes once. A part listed in both source tables belongs to the mixed group. Unclassified entries remain outside the separate input and output tallies.
 
 ## First verified addition
