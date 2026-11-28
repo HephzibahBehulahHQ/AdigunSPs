@@ -1434,6 +1434,88 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const beckhoffFieldDigitalReferences = [
+  {
+    family:"EtherCAT Box", channelGroup:"input",
+    url:"https://www.beckhoff.com/en-us/products/i-o/ethercat-box/tabular-product-overview/",
+    identifiers:[
+      "EP1839-0022", "EP1839-0042", "EP1008-0001", "EP1008-0002", "EP1809-0021",
+      "EP1809-0022", "EP1008-0701", "EP1008-0022", "EP1809-0042", "EP1018-0001",
+      "EP1018-0002", "EP1819-0021", "EP1819-0022", "EP1018-4002", "EP1819-0005",
+      "EP1816-0003", "EP1816-0703", "EP1816-0008", "EP1816-3008", "EP1816-1008",
+      "EP1098-0001", "EP1258-0001", "EP1258-0002", "EP1258-0502", "EP1518-0002",
+      "EP1908-0002", "EP1918-0002", "EPX1058-0022",
+    ],
+  },
+  {
+    family:"EtherCAT Box", channelGroup:"output",
+    url:"https://www.beckhoff.com/en-us/products/i-o/ethercat-box/tabular-product-overview/",
+    identifiers:[
+      "EP2008-0001", "EP2008-0002", "EP2839-0022", "EP2008-0701", "EP2008-0022",
+      "EP2809-0021", "EP2809-0022", "EP2816-0003", "EP2816-0004", "EP2816-0008",
+      "EP2816-0010", "EP2817-0008", "EP2809-0042", "EP2839-0042", "EP2028-0001",
+      "EP2028-0002", "EP2038-0001", "EP2038-0002", "EP2028-0032", "EP2038-0042",
+      "EP2918-0032", "EP2624-0002", "EP2534-0002",
+    ],
+  },
+  {
+    family:"EtherCAT Box", channelGroup:"mixed input/output",
+    url:"https://www.beckhoff.com/en-us/products/i-o/ethercat-box/tabular-product-overview/",
+    identifiers:[
+      "EP1859-0042", "EP1957-0022", "EP2308-0001", "EP2308-0002", "EP2318-0001",
+      "EP2318-0002", "EP2316-0003", "EP2316-0008", "EP2328-0001", "EP2328-0002",
+      "EP2338-0001", "EP2338-0002", "EP2339-0021", "EP2339-0022", "EP2338-1001",
+      "EP2338-1002", "EP2339-0121", "EP2338-2002", "EP2349-0021", "EP2349-0022",
+      "EP2338-3002", "EP2339-0003", "EP2339-0703", "EP2339-0042",
+    ],
+  },
+  {
+    family:"Bus Terminal", channelGroup:"input",
+    url:"https://www.beckhoff.com/en-us/products/i-o/bus-terminals/kl1xxx-digital-input/tabular-product-overview/",
+    identifiers:[
+      "KL1124", "KL1002", "KL1104", "KL1804", "KL1808",
+      "KL1809", "KM1002", "KL1402", "KL1302", "KL1404",
+      "KL1304", "KL1408", "KM1004", "KL1052", "KL1154",
+      "KL1184", "KL1488", "KL1889", "KM1008", "KL1212",
+      "KL1362", "KL1862", "KL1862-0010", "KL1012",
+      "KL1412", "KL1114", "KL1814", "KL1418", "KL1819",
+      "KM1012", "KL1312", "KL1314", "KM1014", "KL1414",
+      "KL1434", "KM1018", "KL1164", "KL1194", "KL1498",
+      "KL1872", "KL1232", "KL1382", "KL1904", "KM1644",
+      "KL1501", "KL1512", "KL1032", "KL1712-0060", "KL1712",
+      "KL1702", "KL1722", "KL1704", "KL1352",
+    ],
+  },
+  {
+    family:"Bus Terminal", channelGroup:"output",
+    url:"https://www.beckhoff.com/en-us/products/i-o/bus-terminals/kl2xxx-digital-output/tabular-product-overview/",
+    identifiers:[
+      "KL2124", "KL2012", "KL2114", "KL2808", "KL2809",
+      "KM2002", "KL2032", "KL2134", "KM2004", "KL2404",
+      "KL2408", "KM2008", "KL2212", "KL2819", "KM2042",
+      "KL2184", "KL2488", "KL2889", "KL2872",
+      "KL2872-0010", "KL2022", "KL2424", "KL2828", "KL2432",
+      "KL2434", "KL2442", "KL2904", "KL2784", "KL2794",
+      "KL2798", "KL2701", "KL2702", "KL2641", "KL2602",
+      "KL2622", "KL2634", "KM2604", "KL2602-0010", "KL2622-0010",
+      "KM2614", "KL2652", "KM2642", "KL2631", "KL2612",
+      "KL2692", "KM2652", "KL2712", "KL2722", "KL2732",
+      "KL2502", "KL2512", "KL2535", "KL2545", "KL2521",
+      "KL2751", "KL2761",
+    ],
+  },
+  {
+    family:"Bus Terminal", channelGroup:"mixed input/output",
+    url:"https://www.beckhoff.com/en-us/products/i-o/bus-terminals/kl1xxx-digital-input/kl1859.html",
+    identifiers:["KL1859"],
+  },
+].flatMap(({ family, channelGroup, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Beckhoff", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Beckhoff ${family} digital ${channelGroup} module`, catalogSignalGroup:channelGroup },
+  source:{ url, title:`Beckhoff ${family} tabular product overview`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
+})));
+
 const beckhoffSignalTerminalReferences = [
   {
     category:"Digital I/O modules", signal:"digital input",
@@ -2125,6 +2207,7 @@ const industrialProductCatalog = Object.freeze([
   ...phoenixTerminalBlockReferences,
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
+  ...beckhoffFieldDigitalReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,

@@ -2383,6 +2383,11 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["HMIDT65X", "Schneider Electric", "productinfo.se.com"],
     ["DOP-107SV", "Delta Electronics", "filecenter.deltaww.com"],
     ["6PFT50.215C-10B", "B&R Industrial Automation", "www.br-automation.com"],
+    ["EP1839-0022", "Beckhoff", "www.beckhoff.com"],
+    ["EP2008-0001", "Beckhoff", "www.beckhoff.com"],
+    ["EP1859-0042", "Beckhoff", "www.beckhoff.com"],
+    ["KL1124", "Beckhoff", "www.beckhoff.com"],
+    ["KL2124", "Beckhoff", "www.beckhoff.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
