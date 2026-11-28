@@ -1103,6 +1103,93 @@ const omronControllerReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
 })));
 
+const brPowerPanelReferences = [
+  {
+    family:"Power Panel T50", url:"https://www.br-automation.com/en-us/products/hmi/power-panel-t-series-and-c-series/power-panel-t-series/power-panel-t50/",
+    identifiers:[
+      "6PPT50.0502-10A", "6PPT50.0502-10B", "6PPT50.0502-16A", "6PPT50.0502-16B",
+      "6PPT50.0702-10A", "6PPT50.0702-10B", "6PPT50.0702-16A", "6PPT50.0702-16B",
+      "6PPT50.101E-10A", "6PPT50.101E-10B", "6PPT50.101E-16A", "6PPT50.101E-16B",
+      "6PPT50.121E-10A", "6PPT50.121E-10B", "6PPT50.121E-16A", "6PPT50.121E-16B",
+      "6PPT50.156B-10A", "6PPT50.156B-10B", "6PPT50.156B-16A", "6PPT50.156B-16B",
+    ],
+  },
+  {
+    family:"Power Panel T80", url:"https://www.br-automation.com/en-us/products/hmi/power-panel-t-series-and-c-series/power-panel-t-series/power-panel-t80/",
+    identifiers:[
+      "6PPT80.0702-10A", "6PPT80.0702-10B", "6PPT80.0702-16A", "6PPT80.0702-16B",
+      "6PPT80.101E-10A", "6PPT80.101E-10B", "6PPT80.101E-16A", "6PPT80.101E-16B",
+      "6PPT80.121E-10A", "6PPT80.121E-10B", "6PPT80.121E-16A", "6PPT80.121E-16B",
+      "6PPT80.156B-10A", "6PPT80.156B-10B", "6PPT80.156B-16A", "6PPT80.156B-16B",
+    ],
+  },
+  {
+    family:"Power Panel T30", url:"https://www.br-automation.com/en-us/products/hmi/power-panel-t-series-and-c-series/power-panel-t-series/power-panel-t30/",
+    identifiers:[
+      "6PPT30.043F-20B", "6PPT30.043F-20W", "6PPT30.043K-20B", "6PPT30.043K-20W",
+      "6PPT30.0573-20B", "6PPT30.0573-20W", "6PPT30.057L-20B", "6PPT30.057L-20W",
+      "6PPT30.0702-20B", "6PPT30.0702-20W", "6PPT30.070M-20B", "6PPT30.070M-20W",
+      "6PPT30.101G-20B", "6PPT30.101G-20W", "6PPT30.101N-20B", "6PPT30.101N-20W",
+    ],
+  },
+  {
+    family:"Power Panel C50", url:"https://www.br-automation.com/en/products/hmi/power-panel-t-series-and-c-series/power-panel-c-series/power-panel-c50/",
+    identifiers:[
+      "4PPC50.0702-10A", "4PPC50.0702-10B", "4PPC50.0702-11A", "4PPC50.0702-11B",
+      "4PPC50.0702-12A", "4PPC50.0702-12B", "4PPC50.0702-13A", "4PPC50.0702-13B",
+      "4PPC50.101E-10A", "4PPC50.101E-10B", "4PPC50.101E-11A", "4PPC50.101E-11B",
+      "4PPC50.101E-12A", "4PPC50.101E-12B", "4PPC50.101E-13A", "4PPC50.101E-13B",
+      "4PPC50.121E-10A", "4PPC50.121E-10B", "4PPC50.121E-11A", "4PPC50.121E-11B",
+      "4PPC50.121E-12A", "4PPC50.121E-12B", "4PPC50.121E-13A", "4PPC50.121E-13B",
+      "4PPC50.156B-10A", "4PPC50.156B-10B", "4PPC50.156B-11A", "4PPC50.156B-11B",
+      "4PPC50.156B-12A", "4PPC50.156B-12B", "4PPC50.156B-13A", "4PPC50.156B-13B",
+    ],
+  },
+  {
+    family:"Power Panel C70", url:"https://www.br-automation.com/en/products/hmi/power-panel-t-series-and-c-series/power-panel-c-series/power-panel-c70/",
+    identifiers:[
+      "4PPC70.0573-20B", "4PPC70.0573-20W", "4PPC70.0573-21B", "4PPC70.0573-21W",
+      "4PPC70.0573-22B", "4PPC70.0573-22W", "4PPC70.0573-23B", "4PPC70.0573-23W",
+      "4PPC70.057L-20B", "4PPC70.057L-20W", "4PPC70.057L-21B", "4PPC70.057L-21W",
+      "4PPC70.057L-22B", "4PPC70.057L-22W", "4PPC70.057L-23B", "4PPC70.057L-23W",
+      "4PPC70.0702-20B", "4PPC70.0702-20W", "4PPC70.0702-21B", "4PPC70.0702-21W",
+      "4PPC70.0702-22B", "4PPC70.0702-22W", "4PPC70.0702-23B", "4PPC70.0702-23W",
+      "4PPC70.070M-20B", "4PPC70.070M-20W", "4PPC70.070M-21B", "4PPC70.070M-21W",
+      "4PPC70.070M-22B", "4PPC70.070M-22W", "4PPC70.070M-23B", "4PPC70.070M-23W",
+      "4PPC70.101G-20B", "4PPC70.101G-20W", "4PPC70.101G-21B", "4PPC70.101G-21W",
+      "4PPC70.101G-22B", "4PPC70.101G-22W", "4PPC70.101G-23B", "4PPC70.101G-23W",
+      "4PPC70.101N-20B", "4PPC70.101N-20W", "4PPC70.101N-21B", "4PPC70.101N-21W",
+      "4PPC70.101N-22B", "4PPC70.101N-22W", "4PPC70.101N-23B",
+    ],
+  },
+  {
+    family:"Power Panel C80", url:"https://www.br-automation.com/en/products/hmi/power-panel-t-series-and-c-series/power-panel-c-series/power-panel-c80/",
+    identifiers:[
+      "4PPC80.0573-10A", "4PPC80.0573-10B", "4PPC80.0573-11A", "4PPC80.0573-11B",
+      "4PPC80.0573-12A", "4PPC80.0573-12B", "4PPC80.0573-13A", "4PPC80.0573-13B",
+      "4PPC80.0702-10A", "4PPC80.0702-10B", "4PPC80.0702-11A", "4PPC80.0702-11B",
+      "4PPC80.0702-12A", "4PPC80.0702-12B", "4PPC80.0702-13A", "4PPC80.0702-13B",
+      "4PPC80.101E-10A", "4PPC80.101E-10B", "4PPC80.101E-11A", "4PPC80.101E-11B",
+      "4PPC80.101E-12A", "4PPC80.101E-12B", "4PPC80.101E-13A", "4PPC80.101E-13B",
+      "4PPC80.121E-10A", "4PPC80.121E-10B", "4PPC80.121E-11A", "4PPC80.121E-11B",
+      "4PPC80.121E-12A", "4PPC80.121E-12B", "4PPC80.121E-13A", "4PPC80.121E-13B",
+      "4PPC80.156B-10A", "4PPC80.156B-10B", "4PPC80.156B-11A", "4PPC80.156B-11B",
+      "4PPC80.156B-12A", "4PPC80.156B-12B", "4PPC80.156B-13A", "4PPC80.156B-13B",
+    ],
+  },
+  {
+    family:"Power Panel C650", url:"https://www.br-automation.com/en/products/hmi/power-panel-t-series-and-c-series/power-panel-c-series/power-panel-c650/",
+    identifiers:[
+      "4PPC650.0702-020", "4PPC650.101E-020",
+    ],
+  },
+].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"B&R Industrial Automation", identifier, family, category:"HMI devices",
+  attributes:{ description:`B&R ${family} operator panel` },
+  source:{ url, title:`B&R ${family} product lineup`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and panel or controller runtime are outside this catalog entry." },
+})));
+
 const omronWeintekPanelReferences = [
   {
     manufacturer:"Omron", family:"NA Series (-V2)", url:"https://www.ia.omron.com/products/family/3960/lineup.html",
@@ -1873,6 +1960,7 @@ const industrialProductCatalog = Object.freeze([
   ...rockwellPanelViewReferences,
   ...proFacePanelReferences,
   ...omronWeintekPanelReferences,
+  ...brPowerPanelReferences,
   ...omronControllerReferences,
   ...mitsubishiControllerReferences,
   ...schneiderModiconControllerReferences,

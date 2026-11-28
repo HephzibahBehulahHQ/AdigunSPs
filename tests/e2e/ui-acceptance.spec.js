@@ -2370,6 +2370,9 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["1762-L24BXBR", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["1766-L32BXBA", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["1747-L553", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["6PPT50.0502-10A", "B&R Industrial Automation", "www.br-automation.com"],
+    ["4PPC70.101N-23B", "B&R Industrial Automation", "www.br-automation.com"],
+    ["4PPC650.101E-020", "B&R Industrial Automation", "www.br-automation.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
