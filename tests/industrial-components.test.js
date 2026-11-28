@@ -669,6 +669,55 @@ const toggleOff = circuit("toggleSwitchNO","buzzer",{closed:false});
   assert.deepEqual(run(25.3).inputs, { TemperatureRaw:0, VoltageRaw:0 });
 }
 
+for (const leadCount of [2,3,4]) {
+  const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
+  const board = createElectricalComponent("siemensSB1231G2RTD2", 1);
+  const supply = createElectricalComponent("supply24vdc", 1);
+  const resistance = leadCount === 2;
+  const sensor = { ...createElectricalComponent(resistance ? "resistanceSource" : "rtdTemperatureSource", 1), tag:"SensorRaw" };
+  const teePositive = createElectricalComponent("junction", 1);
+  const teeNegative = createElectricalComponent("junction", 2);
+  board.backplaneCpuId = cpu.id;
+  board.ioMap.AI2.tag = "SensorRaw";
+  board.analogInputRanges = ["Pt100", resistance ? "Ohm300" : leadCount === 3 ? "Pt100Climatic" : "Pt100"];
+  const electrical = { components:[cpu,board,supply,sensor,teePositive,teeNegative], wires:[] };
+  const wire = (from, fromPin, to, toPin) => {
+    const result = connectElectricalTerminals(electrical, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
+    assert.equal(result.ok, true, result.error);
+    electrical.wires.push(result.wire);
+    return result.wire.id;
+  };
+  const cpuFeed = wire(supply, "+", cpu, "X80-1");
+  wire(supply, "−", cpu, "X80-5");
+  if (leadCount === 2) {
+    wire(sensor, "SIG+", teePositive, "1");
+    wire(teePositive, "2", board, "X19-6");
+    wire(teePositive, "3", board, "X19-2");
+  } else {
+    wire(sensor, "SIG+", board, "X19-6");
+    wire(sensor, "I+", board, "X19-2");
+  }
+  let excitationReturn;
+  if (leadCount <= 3) {
+    wire(sensor, "SIG−", teeNegative, "1");
+    wire(teeNegative, "2", board, "X19-8");
+    excitationReturn = wire(teeNegative, "3", board, "X19-4");
+  } else {
+    wire(sensor, "SIG−", board, "X19-8");
+    excitationReturn = wire(sensor, "I−", board, "X19-4");
+  }
+  const project = normalizeImportedProject(JSON.parse(JSON.stringify({ name:`RTD ${leadCount} wire`, rungs:[], electrical })));
+  const simulate = (SensorRaw) => simulateElectricalDiagram(project.electrical, { SensorRaw });
+  assert.equal(simulate(resistance ? 150 : 25.3).inputs.SensorRaw, resistance ? 13824 : leadCount === 3 ? 2530 : 253);
+  if (resistance) assert.equal(simulate(353).inputs.SensorRaw, 32767);
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== excitationReturn);
+  const open = simulate(25.3);
+  assert.equal(open.inputs.SensorRaw, 32767);
+  assert.ok(open.faults.some(({ code, channel }) => code === "analog-wire-break" && channel === "AI2"));
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== cpuFeed);
+  assert.equal(simulate(25.3).inputs.SensorRaw, 0);
+}
+
 for (const { type, connector, channel, pinCount, address } of [
   { type:"siemensSM1231G2AI8", connector:"X11", channel:"AI8", pinCount:18, address:"IW14" },
   { type:"siemensSB1231G2AI4", connector:"X19", channel:"AI4", pinCount:10, address:"IW6" },

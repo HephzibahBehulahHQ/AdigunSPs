@@ -2331,6 +2331,13 @@ test("electrical component search filters models and restores the full picker", 
   const thermocoupleBoard = page.locator('#electricalBoard [data-component-type="siemensSB1231G2TC4"]');
   await expect(thermocoupleBoard.getByRole("button", { name:/X19-8.*Thermocouple input AI 3/ })).toBeEnabled();
   await expect(page.locator('#electricalProperties [name="analogInputRanges"]').first()).toHaveValue("K");
+  await search.fill("6ES7231-5PB50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const rtdBoard = page.locator('#electricalBoard [data-component-type="siemensSB1231G2RTD2"]');
+  await expect(rtdBoard.getByRole("button", { name:/X19-2.*AI I1\+ excitation/ })).toBeEnabled();
+  await expect(rtdBoard.getByRole("button", { name:/X19-8.*AI M1− sense/ })).toBeEnabled();
+  await expect(page.locator('#electricalProperties [name="analogInputRanges"]').first()).toHaveValue("Pt100");
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();
@@ -2377,7 +2384,7 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["936100247", "Finder", "findernet.com"],
     ["09112601", "Doepke", "doepke.de"],
     ["6ES7231-5QD50-0XB0", "Siemens", "docs.tia.siemens.cloud", true],
-    ["6ES7231-5PB50-0XB0", "Siemens", "docs.tia.siemens.cloud"],
+    ["6ES7231-5PB50-0XB0", "Siemens", "docs.tia.siemens.cloud", true],
     ["6AV2128-3XB36-0AX0", "Siemens", "docs.tia.siemens.cloud"],
     ["6ES7317-7UL10-0AB0", "Siemens", "support.industry.siemens.com"],
     ["6ES7410-5HM08-0AB0", "Siemens", "support.industry.siemens.com"],

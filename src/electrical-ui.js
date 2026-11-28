@@ -155,6 +155,9 @@ export function electricalSymbolSvg(component) {
     case "siemensSM1223G2DI8Relay8":
       body=`<rect x="16" y="3" width="64" height="38" rx="2" ${common}/>${text(48,13,"SM 1223 Relay",8)}${text(48,24,"X10 · 8 DI",7)}${text(48,35,"X11 · 8 DQ / 1L",7)}`;
       break;
+    case "siemensSB1231G2RTD2":
+      body=`<rect x="18" y="5" width="60" height="34" rx="2" ${common}/>${text(48,15,"SB 1231",8)}${text(48,28,"X19 · 2 RTD",7)}`;
+      break;
     case "siemensSB1231G2TC4":
       body=`<rect x="18" y="5" width="60" height="34" rx="2" ${common}/>${text(48,15,"SB 1231",8)}${text(48,28,"X19 · 4 TC",7)}`;
       break;
@@ -177,7 +180,7 @@ export function electricalSymbolSvg(component) {
       body=`<rect x="16" y="3" width="64" height="38" rx="2" ${common}/>${text(48,12,"SM 1233 · AI/AQ",7)}<rect x="21" y="16" width="54" height="9" ${common}/><rect x="21" y="28" width="54" height="9" ${common}/>${text(48,23,"X10 · AI 0–3",6)}${text(48,35,"X11 · AQ 0–3",6)}`;
       break;
     case "digitalInputModule4":case "digitalOutputModule4":case "analogInputModule2":case "analogOutputModule2": {const title=component.type.startsWith("analog")?component.type.startsWith("analogInput")?"AI":"AO":component.type.startsWith("digitalInput")?"DI":"DO";body=`<rect x="20" y="5" width="56" height="32" rx="2" ${common}/>${text(48,20,title,10)}${text(48,30,component.type.startsWith("analog")?"2 CH":"4 CH",7)}${[0,1,2].map((i)=>line(5,12+i*9,20,12+i*9)).join("")}${[0,1,2].map((i)=>line(76,12+i*9,91,12+i*9)).join("")}`;break;}
-    case "thermocoupleTemperatureSource":case "analogSignalSource":case "analogVoltageSource":case "analogCurrentSource":case "analogLoopCurrentSource":body=`<circle cx="48" cy="22" r="13" ${common}/><path d="M40 22h5l4-7 5 14 4-7h5" ${common}/>${line(4,22,35,22)}${line(61,22,92,22)}`;break;
+    case "rtdTemperatureSource":case "resistanceSource":case "thermocoupleTemperatureSource":case "analogSignalSource":case "analogVoltageSource":case "analogCurrentSource":case "analogLoopCurrentSource":body=`<circle cx="48" cy="22" r="13" ${common}/><path d="M40 22h5l4-7 5 14 4-7h5" ${common}/>${line(4,22,35,22)}${line(61,22,92,22)}`;break;
     case "analogVoltageIndicator":case "analogCurrentIndicator":
     case "analogSignalIndicator":body=`<circle cx="58" cy="22" r="12" ${common}/>${text(58,25,electricalComponentCatalog[component.type].analogSignalUnit || "AI",8)}${line(4,22,46,22)}<path d="M37 16l9 6-9 6" ${common}/>${line(70,22,92,22)}`;break;
     case "contactor3P":body=`<rect x="36" y="8" width="24" height="26" ${common}/>${text(48,24,"KM",8)}${line(4,21,36,21)}${line(60,21,92,21)}${text(48,6,"A1",6)}${text(48,40,"A2",6)}`;break;

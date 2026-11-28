@@ -2316,7 +2316,7 @@ const siemensG2ExpansionReferences = [
   ["6ES7232-4HD50-0XB0", "SB 1232", "Analog", { analogOutputs: 4 }, "siemensSB1232G2AQ4"],
   ["6ES7233-4HD50-0XB0", "SB 1233", "Analog", { analogInputs: 2, analogOutputs: 2 }, "siemensSB1233G2AI2AQ2"],
   ["6ES7231-5QD50-0XB0", "SB 1231", "Analog", { analogInputs: 4, inputType: "Thermocouple" }, "siemensSB1231G2TC4"],
-  ["6ES7231-5PB50-0XB0", "SB 1231", "Analog", { analogInputs: 2, inputType: "RTD" }],
+  ["6ES7231-5PB50-0XB0", "SB 1231", "Analog", { analogInputs: 2, inputType: "RTD" }, "siemensSB1231G2RTD2"],
 ].map(([identifier, family, domain, attributes, model]) => {
   const sourceSection = family.startsWith("SB") ? "signal-boards-sbs" : "signal-modules-sms";
   const sourceUrl = ["RTD", "Thermocouple"].includes(attributes.inputType)
@@ -2330,7 +2330,7 @@ const siemensG2ExpansionReferences = [
       title: `Siemens SIMATIC S7-1200 G2 ${family} ordering information`, retrievedOn: "2026-11-24",
     },
     simulation: model
-      ? { status: "educational-model", model, limitations: attributes.inputType === "Thermocouple" ? "Ideal compensated Celsius encoding or nominal millivolt conversion with a powered linked CPU and wired differential input." : domain === "Digital" ? "Ideal digital channel behavior with a powered linked CPU and the required field wiring." : "Ideal differential input and voltage/current output behavior on a powered linked CPU and module." }
+      ? { status: "educational-model", model, limitations: attributes.inputType === "RTD" ? "Ideal platinum Celsius encoding or resistance conversion on wired sense and excitation paths with a powered linked CPU." : attributes.inputType === "Thermocouple" ? "Ideal compensated Celsius encoding or nominal millivolt conversion with a powered linked CPU and wired differential input." : domain === "Digital" ? "Ideal digital channel behavior with a powered linked CPU and the required field wiring." : "Ideal differential input and voltage/current output behavior on a powered linked CPU and module." }
       : { status: "reference-only", model: null, limitations: "Terminal mapping, channel bindings, and electrical behavior are outside the simulation." },
   };
 });
