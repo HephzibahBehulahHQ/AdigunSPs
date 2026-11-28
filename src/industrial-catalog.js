@@ -740,6 +740,72 @@ const unifiedComfortPanels = [
   simulation: { status: "reference-only", model: null, limitations: "Manufacturer order reference. Panel wiring, display hardware, and vendor HMI runtime are outside the simulation." },
 }));
 
+const schneiderModiconControllerReferences = [
+  {
+    family:"Modicon M221",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000000976&p_File_name=M221-UserGuide-EN-EIO0000000976-05.pdf",
+    title:"Schneider Electric M221 programming guide · product codes",
+    identifiers:[
+      "TM221M16R", "TM221ME16R", "TM221M16T", "TM221ME16T", "TM221M32TK",
+      "TM221ME32TK", "TM221C16R", "TM221CE16R", "TM221C16T", "TM221CE16T",
+      "TM221C16U", "TM221CE16U", "TM221C24R", "TM221C24T", "TM221CE24T",
+      "TM221C24U", "TM221CE24U", "TM221C40R", "TM221CE40R", "TM221C40T",
+      "TM221CE40T", "TM221C40U", "TM221CE40U",
+    ],
+  },
+  {
+    family:"Modicon M241",
+    url:"https://product-help.schneider-electric.com/Machine%20Expert/V2.1/fr/SoGloRef/SoGloRef/D-SE-0080416.html",
+    title:"Schneider Electric Machine Expert · M241 product offer",
+    identifiers:[
+      "TM241C24R", "TM241C24T", "TM241C24U", "TM241C40R", "TM241C40T",
+      "TM241C40U", "TM241CE24R", "TM241CE24T", "TM241CE24U", "TM241CE40R",
+      "TM241CE40T", "TM241CE40U", "TM241CEC24R", "TM241CEC24T", "TM241CEC24U",
+    ],
+  },
+  {
+    family:"Modicon M251",
+    url:"https://product-help.schneider-electric.com/Machine%20Expert/V2.1/fr/SoGloRef/SoGloRef/D-SE-0080416.html",
+    title:"Schneider Electric Machine Expert · M251 product offer",
+    identifiers:[
+      "TM251MESC", "TM251MESE",
+    ],
+  },
+  {
+    family:"Modicon M262",
+    url:"https://product-help.schneider-electric.com/Machine%20Expert/V2.1/fr/SoGloRef/SoGloRef/D-SE-0080416.html",
+    title:"Schneider Electric Machine Expert · M262 product offer",
+    identifiers:[
+      "TM262L10MESE8T", "TM262L20MESE8T", "TM262M05MESS8T", "TM262M15MESS8T", "TM262M25MESS8T",
+      "TM262M35MESS8T",
+    ],
+  },
+  {
+    family:"Modicon M340",
+    url:"https://download.se.com/files?p_Doc_Ref=UK_DOC_M340_M580_X80&p_File_Name=UK_DoC_M340_M580_May2022.docx.pdf&p_enDocType=Declaration+of+conformity",
+    title:"Schneider Electric M340 and M580 declaration · processor references",
+    identifiers:[
+      "BMXP341000", "BMXP341000H", "BMXP342000", "BMXP342010", "BMXP3420102",
+      "BMXP342020", "BMXP342020H", "BMXP342030", "BMXP3420302", "BMXP3420302H",
+    ],
+  },
+  {
+    family:"Modicon M580",
+    url:"https://download.se.com/files?p_Doc_Ref=UK_DOC_M340_M580_X80&p_File_Name=UK_DoC_M340_M580_May2022.docx.pdf&p_enDocType=Declaration+of+conformity",
+    title:"Schneider Electric M340 and M580 declaration · processor references",
+    identifiers:[
+      "BMEP581020", "BMEP582020", "BMEP582040", "BMEP583020", "BMEP583040",
+      "BMEP584020", "BMEP584040", "BMEP585040", "BMEP586040", "BMEH582040",
+      "BMEH584040", "BMEH586040",
+    ],
+  },
+].flatMap(({ family, url, title, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Schneider Electric", identifier, family, category:"PLC controllers",
+  attributes:{ description:`${family} programmable controller` },
+  source:{ url, title, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
+})));
+
 const mitsubishiControllerReferences = [
   {
     family:"MELSEC iQ-F", url:"https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engp.pdf",
@@ -1619,6 +1685,7 @@ const industrialProductCatalog = Object.freeze([
   ...omronWeintekPanelReferences,
   ...omronControllerReferences,
   ...mitsubishiControllerReferences,
+  ...schneiderModiconControllerReferences,
   ...rockwellMicro800References,
   ...rockwellCompactLogixReferences,
   ...rockwellControlLogixReferences,
