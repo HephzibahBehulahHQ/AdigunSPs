@@ -2283,6 +2283,17 @@ test("electrical component search filters models and restores the full picker", 
   await expect(outputBoard.getByRole("button", { name:/X19-1.*Output supply L\+/ })).toBeEnabled();
   await expect(outputBoard.getByRole("button", { name:/X19-2.*Output return M/ })).toBeEnabled();
   await expect(outputBoard.getByRole("button", { name:/X19-10.*Push-pull output DQ c\.7/ })).toBeEnabled();
+  await search.fill("6ES7223-7BF50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const mixedBoard = page.locator('#electricalBoard [data-component-type="siemensSB1223G2DI4DQ4"]');
+  await expect(mixedBoard.getByRole("button", { name:/X19-9.*Digital input DI c\.3/ })).toBeEnabled();
+  await expect(mixedBoard.getByRole("button", { name:/X19-10.*Push-pull output DQ c\.3/ })).toBeEnabled();
+  const inputCommon = page.locator('#electricalProperties [name="inputCommonRail"]');
+  await expect(inputCommon).toHaveValue("negative");
+  await inputCommon.selectOption("positive");
+  await page.locator('#electricalProperties [type="submit"]').click();
+  await expect(inputCommon).toHaveValue("positive");
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();
