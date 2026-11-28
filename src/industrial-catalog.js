@@ -1103,6 +1103,155 @@ const omronControllerReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
 })));
 
+const additionalOperatorPanelReferences = [
+  {
+    manufacturer:"Schneider Electric", family:"Harmony GTO",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA5ED2130616EN&p_File_name=DIA5ED2130616EN_v4.0.pdf",
+    identifiers:[
+      "HMIGTO4310", "HMIGTO5310", "HMIGTO6310", "HMIGTO2315", "HMIGTO5315",
+      "HMIGTO6315", "HMIGTO1300", "HMIGTO1310", "HMIGTO2300", "HMIGTO2310",
+      "HMIGTO3510",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony ST6",
+    url:"https://productinfo.se.com/harmony_st6/harmony-st6-user-manual/English/EIO0000003527-05.pdf",
+    identifiers:[
+      "HMIST6400", "HMIST6500", "HMIST6200", "HMIST6600", "HMIST6700",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony GTU",
+    url:"https://download.se.com/files?filename=Instruction+sheet&p_Doc_Ref=NHA68360",
+    identifiers:[
+      "HMIDT351", "HMIDT542", "HMIDT551", "HMIDT642", "HMIDT643",
+      "HMIDT651", "HMIDT732", "HMIDT752", "HMIDT952",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony STU",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA5ED2130607EN&p_File_Name=DIA5ED2130607EN.pdf&p_enDocType=Catalog",
+    identifiers:[
+      "HMISTU655", "HMISTU655W", "HMISTU855", "HMISTU855W",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony GXU",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000002073&p_File_Name=EIO0000002073.03.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "HMIGXU3512", "HMIGXU5512", "HMIGXU3500", "HMIGXU5500",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony STO",
+    url:"https://download.se.com/files?p_File_Name=DIA5ED2130607EN.pdf",
+    identifiers:[
+      "HMISTO715", "HMISTO735", "HMISTO705",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony STW6",
+    url:"https://productinfo.se.com/harmony_stw6/harmony-stw6-user-manual/English/EIO0000003790-05.pdf",
+    identifiers:[
+      "HMISTW6400", "HMISTW6500", "HMISTW6200", "HMISTW6600", "HMISTW6700",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony STM6",
+    url:"https://productinfo.se.com/harmony_stm6/harmony-stm6-user-manual-2/English/EIO0000004129-03.pdf",
+    identifiers:[
+      "HMISTM6200", "HMISTM6400",
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Harmony GTUX",
+    url:"https://productinfo.se.com/harmony_gtux/harmony-gtux-user-manual/English/EIO0000003565_05.pdf",
+    identifiers:[
+      "HMIDT35X", "HMIDT65X", "HMIDT75X",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-100",
+    url:"https://filecenter.deltaww.com/Products/download/06/060302/Manual/DELTA_IA-HMI_DOPSoft_UM_EN_20181101.pdf",
+    identifiers:[
+      "DOP-103BQ", "DOP-107BV", "DOP-110WS", "DOP-103WQ", "DOP-107CV",
+      "DOP-107EG", "DOP-107EV", "DOP-107WV", "DOP-110CS",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-100",
+    url:"https://filecenter.deltaww.com/Products/download/06/Catalogue/DELTA_IABG_C_EN_20210329_s.pdf",
+    identifiers:[
+      "DOP-112WX", "DOP-107IV", "DOP-108IG", "DOP-110IG", "DOP-110IS",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-B",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_ALL_OM_TC_20190802.pdf",
+    identifiers:[
+      "DOP-B07S415", "DOP-B07S515", "DOP-B08E515", "DOP-B08S515", "DOP-B10E515",
+      "DOP-B10S411", "DOP-B10S511", "DOP-B10S615", "DOP-B03E211", "DOP-B03S210",
+      "DOP-B03S211", "DOP-B05S111", "DOP-B07E415", "DOP-B07S410", "DOP-B07S411",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-B",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_ALL_OM_EN_20190815.pdf",
+    identifiers:[
+      "DOP-B10E615", "DOP-B07E515",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-W",
+    url:"https://filecenter.deltaww.com/Products/download/06/060302/Manual/DELTA_IA-HMI_DOP-W105B-W127B-W157B_Q_TC-EN-SC-TUR_20160714.pdf",
+    identifiers:[
+      "DOP-W105B", "DOP-W157B", "DOP-W127B",
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DOP-300S",
+    url:"https://filecenter.deltaww.com/Products/download/06/060302/Manual/DELTA_IA-HMI-DOP300_IoT_OM_EN_20241223.pdf",
+    identifiers:[
+      "DOP-107SV",
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Automation Panel multi-touch",
+    url:"https://www.br-automation.com/en-us/products/hmi/automation-panel-multi-touch/panels/",
+    identifiers:[
+      "5AP933.156B-00", "5AP933.185B-00", "5AP933.215C-00", "5AP933.240C-00",
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Automation Panel single-touch",
+    url:"https://www.br-automation.com/en-us/products/hmi/automation-panel-single-touch/panels/",
+    identifiers:[
+      "5AP920.1505-01", "5AP920.1906-01", "5AP980.1043-01", "5AP980.1505-01", "5AP981.1043-01",
+      "5AP982.1043-01", "5AP923.1215-00", "5AP923.1505-00", "5AP923.1505-I00", "5AP923.1505-I01",
+      "5AP923.1906-00",
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Power Panel FT50",
+    url:"https://www.br-automation.com/en/products/hmi/power-panel-t-series-and-c-series/power-panel-t-series/power-panel-ft50/",
+    identifiers:[
+      "6PFT50.0502-10B", "6PFT50.070G-10B", "6PFT50.101E-10B", "6PFT50.156B-10B", "6PFT50.215C-10B",
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Power Panel T50 mobile",
+    url:"https://www.br-automation.com/en/products/mobile-automation/power-panel-t50-mobile/",
+    identifiers:[
+      "6PMT50.0502-19B", "6PMT50.0702-19B", "6PMT50.101E-19B",
+    ],
+  },
+].flatMap(({ manufacturer, family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer, identifier, family, category:"HMI devices",
+  attributes:{ description:`${family} operator interface` },
+  source:{ url, title:`${manufacturer} ${family} product documentation`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
+})));
+
 const brPowerPanelReferences = [
   {
     family:"Power Panel T50", url:"https://www.br-automation.com/en-us/products/hmi/power-panel-t-series-and-c-series/power-panel-t-series/power-panel-t50/",
@@ -1961,6 +2110,7 @@ const industrialProductCatalog = Object.freeze([
   ...proFacePanelReferences,
   ...omronWeintekPanelReferences,
   ...brPowerPanelReferences,
+  ...additionalOperatorPanelReferences,
   ...omronControllerReferences,
   ...mitsubishiControllerReferences,
   ...schneiderModiconControllerReferences,
