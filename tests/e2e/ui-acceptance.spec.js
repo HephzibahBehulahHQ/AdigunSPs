@@ -2276,6 +2276,12 @@ test("electrical component search filters models and restores the full picker", 
   await add.click();
   const quattro = page.locator('#electricalBoard [data-component-type="phoenixPT25Quattro"]');
   await expect(quattro.getByRole("button", { name:/terminal 4/ })).toBeEnabled();
+  await search.fill("6ES7221-3BF50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const inputBoard = page.locator('#electricalBoard [data-component-type="siemensSB1221G2DI8"]');
+  await expect(inputBoard.getByRole("button", { name:/X19-2.*Field input common 1M/ })).toBeEnabled();
+  await expect(inputBoard.getByRole("button", { name:/X19-10.*Digital input DI c\.7/ })).toBeEnabled();
   await search.fill("HMIST6500");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();

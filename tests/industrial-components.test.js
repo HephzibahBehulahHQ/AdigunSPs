@@ -146,6 +146,53 @@ for (const [type, positive, negative, ground] of [
   assert.equal(powered(), false, "reversed supply polarity leaves the panel unpowered");
 }
 
+{
+  const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
+  const board = createElectricalComponent("siemensSB1221G2DI8", 1, 420, 120, [cpu]);
+  const button = { ...createElectricalComponent("pushbuttonNO", 1), tag:"FieldSwitch" };
+  const lamp = createElectricalComponent("pilotLamp", 1);
+  const [cpuSupply, fieldSupply, loadSupply] = [1,2,3].map(index => createElectricalComponent("supply24vdc", index));
+  board.backplaneCpuId = cpu.id;
+  board.ioMap.I8.tag = "Start";
+  cpu.ioMap.Q1.tag = "LampCommand";
+  const electrical = { components:[cpu,board,button,lamp,cpuSupply,fieldSupply,loadSupply], wires:[] };
+  const wire = (from, fromPin, to, toPin) => {
+    const result = connectElectricalTerminals(electrical, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
+    assert.equal(result.ok, true, result.error);
+    electrical.wires.push(result.wire);
+    return result.wire.id;
+  };
+  const cpuPower = wire(cpuSupply, "+", cpu, "X80-1");
+  wire(cpuSupply, "−", cpu, "X80-5");
+  wire(fieldSupply, "+", button, "13");
+  wire(button, "14", board, "X19-10");
+  const common = wire(fieldSupply, "−", board, "X19-2");
+  wire(loadSupply, "+", cpu, "X11-1");
+  wire(cpu, "X11-3", lamp, "X1");
+  wire(loadSupply, "−", lamp, "X2");
+  const project = normalizeImportedProject(JSON.parse(JSON.stringify({
+    name:"SB 1221 input to CPU relay output", electrical,
+    tags:[{ name:"Start", type:"BOOL", role:"input" }, { name:"LampCommand", type:"BOOL", role:"output" }],
+    io:{ inputs:["Start"], outputs:["LampCommand"] },
+    rungs:[{ id:"field-lamp", branches:[[{ tag:"Start", mode:"NO" }]], coil:"LampCommand" }],
+  })));
+  const restored = project.electrical.components.find(({ id }) => id === board.id);
+  assert.equal(restored.backplaneCpuId, cpu.id);
+  assert.equal(restored.ioMap.I8.address, "I1.7");
+  const check = (FieldSwitch) => {
+    const { inputs } = simulateElectricalDiagram(project.electrical, { FieldSwitch });
+    const { outputs } = scan(project, inputs);
+    const { energized } = simulateElectricalDiagram(project.electrical, { FieldSwitch }, outputs);
+    return [inputs.Start, outputs.LampCommand, energized[lamp.id]];
+  };
+  assert.deepEqual(check(false), [false,false,false]);
+  assert.deepEqual(check(true), [true,true,true], "the second 1M terminal completes the input path");
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== common);
+  assert.deepEqual(check(true), [false,false,false]);
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== cpuPower);
+  assert.deepEqual(check(true), [false,false,false]);
+}
+
 for (const type of ["siemensSM1223G2DI8DQ8", "siemensSM1223G2DI8Relay8"]) {
   const relay = type === "siemensSM1223G2DI8Relay8";
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);

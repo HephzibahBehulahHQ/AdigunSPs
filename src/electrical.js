@@ -16,6 +16,7 @@ const sm1221InputGroups = [
   { common:"X11-2", inputs:["X11-4","X11-6","X11-8","X11-10"] }
 ];
 const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }) => inputs).map((pin, index) => [`I${index + 1}`, pin]));
+const sb1221InputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`I${index + 1}`, `X19-${pin}`]));
 const sm1222RelayGroups = [
   { commonPins:["X10-1","X10-2"], outputs:["X10-3","X10-5","X10-7","X10-9","X10-4","X10-6","X10-8","X10-10"] },
   { commonPins:["X11-13","X11-14"], outputs:["X11-5","X11-7","X11-9","X11-11","X11-6","X11-8","X11-10","X11-12"] }
@@ -162,6 +163,20 @@ export const electricalComponentCatalog = Object.freeze({
     simulationLimitations:"Ideal single-phase AC-powered controller with separate DC field input power and externally supplied relay loads. Sensor-supply output, ratings, timing, and vendor firmware are outside the simulation.",
   },
   digitalInputModule4: { name:"digital input module · 4 channels", category:"PLC I/O modules", prefix:"DI", terminals:["M","I1","I2","I3","I4"], kind:"digital-input-module", channels:{inputs:["I1","I2","I3","I4"]} },
+  siemensSB1221G2DI8: {
+    name:"Siemens S7-1200 G2 SB 1221 · 8 DI · 6ES7221-3BF50-0XB0",
+    category:"PLC I/O modules", prefix:"DI", kind:"digital-input-module",
+    manufacturer:"Siemens", partNumber:"6ES7221-3BF50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{ inputs:Object.keys(sb1221InputPins), inputPins:sb1221InputPins },
+    inputGroups:[{ common:"X19-1", commonAliases:["X19-2"], inputs:Object.values(sb1221InputPins) }],
+    backplaneCpuTypes:g2CompatibleCpuTypes, inputSignalVoltage:{ minimumVoltageV:15, maximumVoltageV:30 },
+    source:{ title:"Siemens S7-1200 G2 SB 1221 DI 8x24VDC wiring", url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/digital-signal-boards-sbs/sb-1221-di-8x24vdc?contentId=PUoEqfBV5XI9g91c3kdqNQ", terminalMapSection:"Wiring diagram · X19" },
+    terminalNotes:{
+      "X19-1":"Field input common 1M", "X19-2":"Field input common 1M",
+      ...Object.fromEntries(Object.values(sb1221InputPins).map((pin, index) => [pin, `Digital input DI c.${index}`])),
+    },
+    simulationLimitations:"The X19 inputs share one 1M common. The educational model reads static 24 V-class inputs with either polarity while the linked CPU is powered. High-speed counting, filtering, signal-board slot restrictions and bus timing are outside the model.",
+  },
   siemensSM1221G2DI16: {
     name:"Siemens S7-1200 G2 SM 1221 · 16 DI · 6ES7221-1BH50-0XB0", category:"PLC I/O modules", prefix:"DI", kind:"digital-input-module",
     manufacturer:"Siemens", partNumber:"6ES7221-1BH50-0XB0", terminals:[...connectorPins("X10", 10), ...connectorPins("X11", 10)],
@@ -828,6 +843,9 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
       if (spec.channels?.inputPolarity === "sink-source") {
         const [first, second] = spec.channels.inputCommonPins;
         addEdge(key(component.id, first), key(component.id, second));
+      }
+      for (const { common, commonAliases = [] } of spec.inputGroups || []) {
+        for (const alias of commonAliases) addEdge(key(component.id, common), key(component.id, alias));
       }
       for (const { commonPins:[first, second] } of spec.relayOutputGroups || []) {
         addEdge(key(component.id, first), key(component.id, second));
