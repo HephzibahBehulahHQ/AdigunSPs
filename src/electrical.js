@@ -16,6 +16,8 @@ const sm1221InputGroups = [
   { common:"X11-2", inputs:["X11-4","X11-6","X11-8","X11-10"] }
 ];
 const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }) => inputs).map((pin, index) => [`I${index + 1}`, pin]));
+const sb1223InputPins = { I1:"X19-3", I2:"X19-5", I3:"X19-7", I4:"X19-9" };
+const sb1223OutputPins = { Q1:"X19-4", Q2:"X19-6", Q3:"X19-8", Q4:"X19-10" };
 const sb1222OutputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`Q${index + 1}`, `X19-${pin}`]));
 const sb1221InputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`I${index + 1}`, `X19-${pin}`]));
 const sm1222RelayGroups = [
@@ -206,6 +208,24 @@ export const electricalComponentCatalog = Object.freeze({
       ...Object.fromEntries(Object.values(sb1222OutputPins).map((pin, index) => [pin, `Push-pull output DQ c.${index}`])),
     },
     simulationLimitations:"Mapped outputs drive ideal L+ when true and M when false, with a powered linked CPU and valid field supply. Switching frequency, leakage, current limits, and behavior on actual hardware after loss of power are outside the model.",
+  },
+  siemensSB1223G2DI4DQ4: {
+    name:"Siemens S7-1200 G2 SB 1223 · 4 DI / 4 DQ · 6ES7223-7BF50-0XB0",
+    category:"PLC I/O modules", prefix:"DIO", kind:"digital-io-module",
+    manufacturer:"Siemens", partNumber:"6ES7223-7BF50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{ inputs:Object.keys(sb1223InputPins), inputPins:sb1223InputPins,
+      outputs:Object.keys(sb1223OutputPins), outputPins:sb1223OutputPins },
+    pushPullOutputSupply:{ positive:"X19-1", negative:"X19-2" },
+    selectableInputCommon:true, inputSignalVoltage:{ minimumVoltageV:15, maximumVoltageV:30 },
+    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply,
+    ratedVoltageV:24, ratedCurrentA:0.1,
+    source:{ title:"Siemens S7-1200 G2 SB 1223 24 V DC wiring", url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_20/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/digital-signal-boards-sbs/sb-1223-di-4x24vdc/dq-4x24vdc?contentId=1tLJKGxVz1wU8d382uAhcQ", terminalMapSection:"Wiring diagram · X19" },
+    terminalNotes:{
+      "X19-1":"Field supply L+", "X19-2":"Field return M",
+      ...Object.fromEntries(Object.values(sb1223InputPins).map((pin, index) => [pin, `Digital input DI c.${index}`])),
+      ...Object.fromEntries(Object.values(sb1223OutputPins).map((pin, index) => [pin, `Push-pull output DQ c.${index}`])),
+    },
+    simulationLimitations:"Static inputs use the selected common rail. M reads a positive signal and L+ reads a negative signal. The eight channels require valid field power and a powered linked CPU. Pulse timing, leakage, protection and switching limits are outside the model.",
   },
   siemensSM1222G2Relay16: {
     name:"Siemens S7-1200 G2 SM 1222 · 16 relay DO · 6ES7222-5HH50-0XB0", category:"PLC I/O modules", prefix:"DO", kind:"digital-output-module",
@@ -1010,11 +1030,19 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
     const hasReturn = nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.negative?.has(key(controller.id, negativePowerPin)) || poles.N?.has(key(controller.id, negativePowerPin))));
     const hasPositivePower = nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.positive || poles.L)?.has(key(controller.id, positivePowerPin)));
     const hasInputCommon = !spec.channels.inputCommonPins?.length || spec.channels.inputCommonPins.some((pin) => nets.some(({ nets: poles }) => !sourceHasShort(poles) && (poles.negative || poles.N)?.has(key(controller.id, pin))));
-    const backplanePowered = spec.inputGroups && hasPoweredBackplane(controller, nets);
+    const backplanePowered = (spec.inputGroups || spec.selectableInputCommon) && hasPoweredBackplane(controller, nets);
+    const boardSupply = spec.selectableInputCommon && spec.pushPullOutputSupply;
+    const boardPowered = boardSupply && backplanePowered &&
+      coilPowered(nets, controller, boardSupply.positive, boardSupply.negative, spec.fieldSupply);
     for (const channel of spec.channels.inputs || []) {
       const tag = controller.ioMap?.[channel]?.tag, pin = physicalMap[channel] || channel;
       if (!tag) continue;
-      if (spec.inputGroups) {
+      if (boardSupply) {
+        const commonIsPositive = controller.inputCommonRail === "positive";
+        plcInputs[tag] = Boolean(boardPowered && coilPowered(nets, controller,
+          commonIsPositive ? boardSupply.positive : pin,
+          commonIsPositive ? pin : boardSupply.negative, spec.inputSignalVoltage));
+      } else if (spec.inputGroups) {
         const group = spec.inputGroups.find(({ inputs }) => inputs.includes(pin));
         plcInputs[tag] = Boolean(backplanePowered && group && (coilPowered(nets, controller, pin, group.common, spec.inputSignalVoltage)
           || coilPowered(nets, controller, group.common, pin, spec.inputSignalVoltage)));
