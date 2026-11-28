@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["1769-OF8VK", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["6827324", "Turck", "www.turck.com"],
     ["1506930000", "Weidmüller", "assets.dam.weidmueller.com"],
     ["140ACO02000", "Schneider Electric", "download.se.com"],
     ["DVP04DA-S2", "Delta Electronics", "filecenter.deltaww.com"],
