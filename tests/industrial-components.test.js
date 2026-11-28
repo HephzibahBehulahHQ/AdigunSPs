@@ -193,6 +193,58 @@ for (const [type, positive, negative, ground] of [
   assert.deepEqual(check(true), [false,false,false]);
 }
 
+{
+  const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
+  const board = createElectricalComponent("siemensSB1222G2DQ8", 1, 420, 120, [cpu]);
+  const [cpuSupply, fieldSupply] = [1,2].map(index => createElectricalComponent("supply24vdc", index));
+  const positiveRail = createElectricalComponent("dcPowerRail", 1);
+  const negativeRail = createElectricalComponent("neutralRail", 1);
+  const junction = createElectricalComponent("groundCommon", 1);
+  const highLamp = createElectricalComponent("pilotLamp", 1);
+  const lowLamp = createElectricalComponent("pilotLamp", 2);
+  board.backplaneCpuId = cpu.id;
+  board.ioMap.Q8.tag = "Command";
+  const electrical = { components:[cpu,board,cpuSupply,fieldSupply,positiveRail,negativeRail,junction,highLamp,lowLamp], wires:[] };
+  const wire = (from, fromPin, to, toPin) => {
+    const result = connectElectricalTerminals(electrical, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
+    assert.equal(result.ok, true, result.error);
+    electrical.wires.push(result.wire);
+    return result.wire.id;
+  };
+  const cpuPower = wire(cpuSupply, "+", cpu, "X80-1");
+  wire(cpuSupply, "−", cpu, "X80-5");
+  wire(fieldSupply, "+", positiveRail, "1");
+  wire(fieldSupply, "−", negativeRail, "N1");
+  wire(positiveRail, "2", board, "X19-1");
+  const boardReturn = wire(negativeRail, "N2", board, "X19-2");
+  wire(board, "X19-10", junction, "COM1");
+  wire(junction, "COM2", highLamp, "X1");
+  wire(negativeRail, "N3", highLamp, "X2");
+  wire(positiveRail, "3", lowLamp, "X1");
+  wire(junction, "COM3", lowLamp, "X2");
+  const project = normalizeImportedProject(JSON.parse(JSON.stringify({
+    name:"SB 1222 push-pull pickup", electrical,
+    tags:[{ name:"Start", type:"BOOL", role:"input" }, { name:"Command", type:"BOOL", role:"output" }],
+    io:{ inputs:["Start"], outputs:["Command"] },
+    rungs:[{ id:"board-output", branches:[[{ tag:"Start", mode:"NO" }]], coil:"Command" }],
+  })));
+  const recovered = project.electrical.components.find(({ id }) => id === board.id);
+  assert.equal(recovered.backplaneCpuId, cpu.id);
+  assert.equal(recovered.ioMap.Q8.address, "Q1.5");
+  const lamps = (outputs) => {
+    const { energized } = simulateElectricalDiagram(project.electrical, {}, outputs);
+    return [energized[highLamp.id], energized[lowLamp.id]];
+  };
+  assert.deepEqual(lamps({}), [false,false], "missing scan output leaves the channel open");
+  assert.deepEqual(lamps(scan(project, { Start:true }).outputs), [true,false], "true drives L+");
+  assert.deepEqual(lamps(scan(project, { Start:false }).outputs), [false,true], "false drives M");
+  for (const missingWire of [cpuPower, boardReturn]) {
+    project.electrical.wires = electrical.wires.filter(({ id }) => id !== missingWire);
+    assert.deepEqual(lamps({ Command:true }), [false,false]);
+    assert.deepEqual(lamps({ Command:false }), [false,false]);
+  }
+}
+
 for (const type of ["siemensSM1223G2DI8DQ8", "siemensSM1223G2DI8Relay8"]) {
   const relay = type === "siemensSM1223G2DI8Relay8";
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
