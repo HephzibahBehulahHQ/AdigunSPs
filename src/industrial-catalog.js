@@ -2410,7 +2410,39 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
   source: doepkeSource, simulation: doepkeSimulation,
 })));
 
+const beckhoffFurtherAnalogIoReferences = [
+  {
+    family:"KL4xxx / KM4xxx", url:"https://www.beckhoff.com/de-de/produkte/i-o/busklemmen/kl4xxx-analog-ausgang/tabellarische-produktuebersicht/",
+    outputs:["KL4001","KL4002","KL4004","KM4602","KL4404","KL4408","KL4031","KL4032","KL4034","KL4132","KL4434","KL4438","KL4011","KL4012","KL4414","KL4418","KL4112","KL4021","KL4022","KL4424","KL4428"],
+    mixed:["KL4494"],
+  },
+  {
+    family:"EP4xxx", url:"https://www.beckhoff.com/en-en/products/i-o/ethercat-box/epxxxx-industrial-housing/ep4xxx-analog-output/tabular-product-overview/",
+    outputs:["EP4174-0002"], mixed:["EP4374-0002","EP4378-1022","EP4304-1002","EP4314-1002"],
+  },
+].flatMap(({ family, url, outputs, mixed }) => [
+  ["output", outputs], ["mixed input/output", mixed],
+].flatMap(([catalogSignalGroup, identifiers]) => identifiers.map((identifier) => ({
+  manufacturer:"Beckhoff", identifier, family, category:"Analog I/O modules",
+  attributes:{ description:`${family} analog ${catalogSignalGroup} device`, catalogSignalGroup },
+  source:{ url, title:`Beckhoff ${family} analog product overview`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, signal conversion and bus behavior are outside this catalog entry." },
+}))));
+
+function classifySiemensAnalogReference(record) {
+  const { manufacturer, category, identifier, attributes } = record;
+  if (manufacturer !== "Siemens" || category !== "Analog I/O modules" ||
+      attributes.catalogSignalGroup || attributes.analogInputs || attributes.analogOutputs) return record;
+  const description = attributes.officialDescription ?? attributes.description ?? "";
+  const input = /(?:^|[\s/,-])\d*\s*AI(?=\b|\d)|\banalog inputs?\b/i.test(description);
+  const output = /(?:^|[\s/,-])\d*\s*A[OQ](?=\b|\d)|\banalog outputs?\b/i.test(description);
+  const catalogSignalGroup = input && output ? "mixed input/output" : input ? "input" : output ? "output"
+    : ["6ES7238-5XA32-0XB0","6ES7231-5PA30-0XB0","6AG2231-5PD32-1XB0"].includes(identifier) ? "input" : null;
+  return catalogSignalGroup ? { ...record, attributes:{ ...attributes, catalogSignalGroup } } : record;
+}
+
 const industrialProductCatalog = Object.freeze([
+  ...beckhoffFurtherAnalogIoReferences,
   ...siemensCpus,
   ...siemensModules,
   ...siemensPowerSupplies,
@@ -2563,7 +2595,7 @@ const industrialProductCatalog = Object.freeze([
     source:{ url:"https://www.phoenixcontact.com/en-us/products/disconnect-terminal-block-pt-25-mt-og-3212316", title:"Phoenix Contact PT 2,5-MT OG product data", retrievedOn:"2026-11-24" },
     simulation:{ status:"educational-model", model:"phoenixPT25KnifeDisconnect", limitations:"Ideal switchable continuity. Physical load-breaking behavior and rating enforcement are outside the simulation." }
   }
-]);
+].map(classifySiemensAnalogReference));
 
 export function validateIndustrialCatalog(entries=industrialProductCatalog) {
   const errors=[],seen=new Set();
