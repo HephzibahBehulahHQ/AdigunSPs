@@ -2276,6 +2276,12 @@ test("electrical component search filters models and restores the full picker", 
   await add.click();
   const quattro = page.locator('#electricalBoard [data-component-type="phoenixPT25Quattro"]');
   await expect(quattro.getByRole("button", { name:/terminal 4/ })).toBeEnabled();
+  await search.fill("HMIST6500");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const harmony = page.locator('#electricalBoard [data-component-type="schneiderHMIST6500"]');
+  await expect(harmony.getByRole("button", { name:/FG.*Functional ground/ })).toBeEnabled();
+  await expect(harmony.getByRole("button", { name:/Panel return 0 V DC/ })).toBeEnabled();
   for (const [size, code] of [[400,"6AV2123-3DB32-0AW0"], [1200,"6AV2123-3MB32-0AW0"]]) {
     await search.fill(code);
     await expect(palette.locator("option")).toHaveCount(1);

@@ -87,6 +87,16 @@ const unifiedBasicPanel = (panelModel, partNumber) => ({
   simulationLimitations:"The panel displays ideal power presence from its documented X80 supply. The schematic model does not emulate WinCC runtime, touch input, network communication, USB, current draw, or buffering.",
 });
 
+const harmonySt6Panel = (partNumber) => ({
+  name:`Schneider Electric Harmony ST6 · ${partNumber}`, panelModel:partNumber, category:"HMI devices", prefix:"HMI",
+  terminals:["+","-","FG"], kind:"load", manufacturer:"Schneider Electric", partNumber,
+  ratedVoltageV:24, loadSupply:{ kind:"dc", minimumVoltageV:19.2, maximumVoltageV:28.8 },
+  source:{ title:"Schneider Electric Harmony ST6 · DC power connector", url:"https://productinfo.se.com/harmony_st6/harmony-st6-user-manual/English/BM_Aurora%20Magelis%20HMIST%20User%20Manual_57d08d23_T001969321.xml/%24/TPC_Connections_10_57d08d23_T001966728", terminalMapSection:"DC Power Supply Connector Specifications" },
+  sources:[{ title:"Schneider Electric Harmony ST6 · electrical specifications", url:"https://productinfo.se.com/harmony_st6/harmony-st6-user-manual/English/BM_Aurora%20Magelis%20HMIST%20User%20Manual_57d08d23_T001969321.xml/%24/TPC_AuroraElectricalSpecs_57d08d23_T001966710" }],
+  terminalNotes:{ "+":"Panel supply +24 V DC", "-":"Panel return 0 V DC", FG:"Functional ground" },
+  simulationLimitations:"Displays ideal power presence through the DC supply pair. FG is a separate connection. Grounding performance, current draw, buffering, touch, communications, and panel runtime are outside the schematic model.",
+});
+
 export const electricalComponentCatalog = Object.freeze({
   supply24vdc: { name:"24 V DC supply", category:"Power supplies", prefix:"PS", terminals:["+","−"], kind:"source", nominalVoltageV:24 },
   sitopPSU100C: { name:"Siemens SITOP PSU100C · 24 V / 2.5 A", category:"Power supplies", prefix:"PS", terminals:["L","N","PE","+","−A","−B"], terminalLabels:{"−A":"−","−B":"−"}, kind:"power-converter", manufacturer:"Siemens", partNumber:"6EP1332-5BA00", nominalVoltageV:24, ratedVoltageV:24, ratedCurrentA:2.5, source:{title:"SITOP PSU100C Operating Instructions",url:"https://support.industry.siemens.com/cs/attachments/65647808/PSU100C_Handbuch_englisch_en-US.pdf"}, terminalNotes:{L:"AC line",N:"AC neutral",PE:"Protective earth", "+":"24 V DC positive output","−A":"0 V DC output terminal (first of two)","−B":"0 V DC output terminal (second of two)"}, simulationLimitations:"Educational ideal converter: the 24 V DC output is enabled by wired single-phase line/neutral paths. AC waveform, regulation, overload/current limiting, startup behavior, isolation, protection and device faults are not simulated." },
@@ -374,6 +384,11 @@ export const electricalComponentCatalog = Object.freeze({
     simulationLimitations:"The two editor ports conduct through an ideal intact fuse. Manually blowing the fuse opens the circuit until replacement. The actual current rating depends on the installed fuse. Current-based tripping, breaking capacity, heating, and rating enforcement are outside the model.",
   },
   siemens3SU1152AmberIndicator: { name:"Siemens SIRIUS ACT 3SU1152-6AA00-1AA0 amber indicator · 24 V AC/DC", category:"Actuators and indicators", prefix:"H", terminals:["X1","X2"], kind:"load", manufacturer:"Siemens", partNumber:"3SU1152-6AA00-1AA0", ratedVoltageV:24, source:{title:"Siemens SIRIUS ACT 3SU1152-6AA00-1AA0 data sheet",url:"https://support.industry.siemens.com/teddatasheet/?caller=SIOS&format=pdf&language=en&mlfbs=3SU11526AA001AA0"}, terminalNotes:{X1:"Indicator lamp terminal X1",X2:"Indicator lamp terminal X2"}, simulationLimitations:"The complete amber LED indicator is specified for 24 V AC/DC and its data sheet identifies terminals X1 and X2. The educational circuit simulator models only ideal on/off connectivity in its DC topology; it does not model AC operation, LED polarity, current, brightness, photometry or protection." },
+  schneiderHMIST6200: harmonySt6Panel("HMIST6200"),
+  schneiderHMIST6400: harmonySt6Panel("HMIST6400"),
+  schneiderHMIST6500: harmonySt6Panel("HMIST6500"),
+  schneiderHMIST6600: harmonySt6Panel("HMIST6600"),
+  schneiderHMIST6700: harmonySt6Panel("HMIST6700"),
   siemensMtp400UnifiedBasic: unifiedBasicPanel("MTP400", "6AV2123-3DB32-0AW0"),
   siemensMtp700UnifiedBasic: unifiedBasicPanel("MTP700", "6AV2123-3GB32-0AW0"),
   siemensMtp1000UnifiedBasic: unifiedBasicPanel("MTP1000", "6AV2123-3KB32-0AW0"),
