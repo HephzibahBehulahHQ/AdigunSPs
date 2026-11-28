@@ -2412,6 +2412,50 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"WAGO", family:"I/O System 750",
+    url:"https://www.wago.com/wagoweb/documentation/navigate/nm0dy__e.htm",
+    groups:[["output", [
+      "750-550","750-552","750-553","750-554","750-555","750-556","750-557",
+      "750-559","750-560","750-562","750-563","750-564","750-585","750-597",
+    ]]],
+  },
+  ...[
+    ["753-550", "https://www.wago.com/global/i-o-systems/2-channel-analog-output/p/753-550"],
+    ["753-552", "https://www.wago.com/sg/io-systems/2-channel-analog-output/p/753-552"],
+    ["753-553", "https://www.wago.com/global/i-o-systems/4-channel-analog-output/p/753-553"],
+    ["753-554", "https://www.wago.com/global/i-o-systems/2-channel-analog-output/p/753-554"],
+    ["753-555", "https://www.wago.com/global/i-o-systems/4-channel-analog-output/p/753-555"],
+    ["753-556", "https://www.wago.com/global/i-o-systems/2-channel-analog-output/p/753-556"],
+    ["753-557", "https://www.wago.com/global/i-o-systems/4-channel-analog-output/p/753-557"],
+    ["753-559", "https://www.wago.com/global/i-o-systems/4-channel-analog-output/p/753-559"],
+  ].map(([identifier, url]) => ({
+    manufacturer:"WAGO", family:"I/O System 753", url, groups:[["output", [identifier]]],
+  })),
+  {
+    manufacturer:"Phoenix Contact", family:"Axioline F",
+    url:"https://assets.phoenixcontact.com/file/01f57b3c-c01a-4f93-b739-3af74450ee1a/media/original",
+    groups:[["output", ["2688527","2688080"]]],
+  },
+  {
+    manufacturer:"Phoenix Contact", family:"Inline",
+    url:"https://assets.phoenixcontact.com/file/76389dcb-120d-46a8-9607-fda4a2b631d2/media/original?Controller_for_building_infrastructure_1046900.pdf=",
+    groups:[["output", ["2861315","2700775","2861467","2863083","2702497","2702498","2878036"]]],
+  },
+  ...[
+    ["2701164", "en-us/products/io-component-ib-il-ao-48ubp-xc-pac"],
+    ["2878049", "en-pc/products/inline-terminal-ib-il-ao-4-8-u-bp"],
+    ["2878065", "en-dk/products/inline-terminal-ib-il-ao-4-8-u-bp-2mbd"],
+    ["2863957", "en-us/products/io-component-ib-il-ao-2ubp-me"],
+    ["2732732", "en-pc/products/inline-terminal-ib-il-ao-2-u-bp"],
+    ["2862806", "en-pc/products/inline-terminal-ib-il-ao-2-sf"],
+    ["2726298", "en-pc/products/inline-terminal-ib-il-ao-1-sf"],
+    ["2878052", "en-ie/products/io-component-ib-il-ao-48ubp-2mbd-pac"],
+    ["1098379", "en-nl/products/analog-module-ib-il-ao-4-u-sf-pac"],
+  ].map(([identifier, path]) => ({
+    manufacturer:"Phoenix Contact", family:"Inline", url:`https://www.phoenixcontact.com/${path}-${identifier}`,
+    groups:[["output", [identifier]]],
+  })),
+  {
     manufacturer:"AutomationDirect", family:"BRX",
     url:"https://cdn.automationdirect.com/static/manuals/brxuserm/ch8.pdf",
     groups:[
