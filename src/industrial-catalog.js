@@ -1434,6 +1434,51 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const rockwellDistributedDigitalIoReferences = [
+  {
+    family:"Compact 5000", publication:"5069-TD001P-EN-P",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf",
+    groups:[
+      ["input", [
+        "5069-IA16", "5069-IB16", "5069-IB16F", "5069-IB16K", "5069-IB32",
+        "5069-IB6F-3W", "5069-IB8S", "5069-IB8SK",
+      ]],
+      ["output", [
+        "5069-OA16", "5069-OB8", "5069-OB16", "5069-OB16F", "5069-OB32",
+        "5069-OB16K", "5069-OW4I", "5069-OW16", "5069-OX4I", "5069-OBV8S",
+        "5069-OBV8SK",
+      ]],
+    ],
+  },
+  {
+    family:"POINT I/O", publication:"1734-SG001J-EN-P",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf",
+    groups:[
+      ["input", [
+        "1734-IA2", "1734-IA4", "1734-IA4K", "1734-IM2", "1734-IM4",
+        "1734-IB2", "1734-IB4", "1734-IB4K", "1734-IB4D", "1734-IB8",
+        "1734-IB8K", "1734-IV2", "1734-IV4", "1734-IV8", "1734-IV8K",
+        "1734-IB8S", "1734-IB8SK",
+      ]],
+      ["output", [
+        "1734-OA2", "1734-OA4", "1734-OA4K", "1734-OB2", "1734-OB2E",
+        "1734-OB2EP", "1734-OB4", "1734-OB4K", "1734-OB4E", "1734-OB8",
+        "1734-OB8K", "1734-OB8E", "1734-OB8EK", "1734-OV2E", "1734-OV4E",
+        "1734-OV8E", "1734-OV8EK", "1734-OW2", "1734-OW4", "1734-OW4K",
+        "1734-OX2", "1734-OB8S", "1734-OB8SK", "1734-OBV2S", "1734-OBV2SK",
+      ]],
+      ["mixed input/output", [
+        "1734-8CFG", "1734-8CFGDLX",
+      ]],
+    ],
+  },
+].flatMap(({ family, publication, url, groups }) => groups.flatMap(([catalogSignalGroup, identifiers]) => identifiers.map((identifier) => ({
+  manufacturer:"Rockwell Automation", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`${family} digital ${catalogSignalGroup} module`, catalogSignalGroup },
+  source:{ url, title:`Rockwell Automation ${publication}, ${family} module specifications`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, and controller bus operation are outside this catalog entry." },
+}))));
+
 const rockwellControlLogixDigitalIoReferences = [
   ["input", [
     "1756-IA8D", "1756-IA8DK", "1756-IA16", "1756-IA16K", "1756-IA16I",
@@ -2381,6 +2426,7 @@ const industrialProductCatalog = Object.freeze([
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
   ...rockwellControlLogixDigitalIoReferences,
+  ...rockwellDistributedDigitalIoReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,
