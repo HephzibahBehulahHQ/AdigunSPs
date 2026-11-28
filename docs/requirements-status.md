@@ -22,7 +22,7 @@ Historical application release - 2026-11-12: `aba8095137003f460e8744f775916be483
 
 The verified public release `9cd5a4512c654f6c014d58bcaa27460ea6587c1e` serves **12,030 distinct hardware order codes, 93 editable educational models, and 27 verified terminal maps**. Its inventory contains 1,006 PLC controller references and 500 HMI references. Six controller models and nine HMI power-connector models are editable. Production smoke matched the CSV and JSON to the release checkout on GitHub Pages and Cloudflare. The JSON includes executable LD, ST and SFC evidence, 25 FBD block types, and six process model types. Other component category targets and simulator acceptance items remain open. [Released inventory](https://adigunsps.hephzibahbehulah.com/docs/component-bank/inventory.json) · [Production evidence](https://github.com/HephzibahBehulahHQ/AdigunSPs/actions/runs/46176068604)
 
-This checkout contains 12,502 distinct hardware order codes, 101 editable educational models, and thirty-four verified terminal maps. The component-bank guide records source evidence and simulation readiness, including reference-only catalog entries. [Component-bank guide](component-bank/README.md)
+This checkout contains 12,502 distinct hardware order codes, 103 editable educational models, and thirty-five verified terminal maps. The component-bank guide records source evidence and simulation readiness, including reference-only catalog entries. [Component-bank guide](component-bank/README.md)
 
 | Requirement area | Status | Evidence and remaining scope |
 |---|---|---|
