@@ -2311,6 +2311,12 @@ test("electrical component search filters models and restores the full picker", 
   await expect(analogBoard.getByRole("button", { name:/X19-1.*Board supply L\+/ })).toBeEnabled();
   await expect(analogBoard.getByRole("button", { name:/X19-10.*Differential analog input AI 3/ })).toBeEnabled();
   await expect(page.locator('#electricalProperties [name="analogInputRanges"]')).toHaveCount(4);
+  await search.fill("6ES7232-4HD50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const outputSignalBoard = page.locator('#electricalBoard [data-component-type="siemensSB1232G2AQ4"]');
+  await expect(outputSignalBoard.getByRole("button", { name:/X19-10.*Output return AQ 3M/ })).toBeEnabled();
+  await expect(page.locator('#electricalProperties [name="analogOutputRanges"]')).toHaveCount(4);
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();

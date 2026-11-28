@@ -161,6 +161,9 @@ export function electricalSymbolSvg(component) {
     case "siemensSM1231G2AI8":
       body=`<rect x="16" y="3" width="64" height="38" rx="2" ${common}/>${text(48,12,"SM 1231 · 8 AI",7)}<rect x="21" y="16" width="54" height="9" ${common}/><rect x="21" y="28" width="54" height="9" ${common}/>${text(48,23,"X10 · AI 0–3",6)}${text(48,35,"X11 · AI 4–7",6)}`;
       break;
+    case "siemensSB1232G2AQ4":
+      body=`<rect x="18" y="5" width="60" height="34" rx="2" ${common}/>${text(48,15,"SB 1232",8)}${text(48,28,"X19 · 4 AQ",7)}`;
+      break;
     case "siemensSM1232G2AQ8":
       body=`<rect x="16" y="3" width="64" height="38" rx="2" ${common}/>${text(48,12,"SM 1232 · 8 AQ",7)}<rect x="21" y="16" width="54" height="9" ${common}/><rect x="21" y="28" width="54" height="9" ${common}/>${text(48,23,"X10 · AQ 0–3",6)}${text(48,35,"X11 · AQ 4–7",6)}`;
       break;

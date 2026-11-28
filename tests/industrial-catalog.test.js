@@ -32,7 +32,8 @@ assert.equal(expansion.find(({ identifier }) => identifier === "6ES7222-5BF50-0X
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7223-7BF50-0XB0").simulation.model, "siemensSB1223G2DI4DQ4");
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7223-7AF50-0XB0").simulation.model, "siemensSB1223G2DI4DQ4_5V");
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7231-4HD50-0XB0").simulation.model, "siemensSB1231G2AI4");
-assert.equal(expansion.filter(({ simulation }) => simulation.status === "reference-only" && simulation.model === null).length, 4);
+assert.equal(expansion.find(({ identifier }) => identifier === "6ES7232-4HD50-0XB0").simulation.model, "siemensSB1232G2AQ4");
+assert.equal(expansion.filter(({ simulation }) => simulation.status === "reference-only" && simulation.model === null).length, 3);
 assert.equal(searchIndustrialCatalog({ category: "Communications modules" }).total, 84);
 assert.equal(searchIndustrialCatalog({ category: "Base units" }).total, 49);
 assert.equal(searchIndustrialCatalog({ category: "HMI devices" }).total, 500);
@@ -56,7 +57,7 @@ assert.equal(Object.values(inventory.digitalIoBySignalGroup).reduce((total, coun
 for (const query of ["KL1859", "EL1859", "EL1259"]) {
   assert.equal(searchIndustrialCatalog({ query }).items.find(({ identifier }) => identifier === query).attributes.catalogSignalGroup, "mixed input/output");
 }
-assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 307, exactEditableModels: 4, verifiedTerminalMaps: 4 });
+assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 307, exactEditableModels: 5, verifiedTerminalMaps: 5 });
 assert.deepEqual(categoryCoverage["PLC controllers"], { references: 1006, exactEditableModels: 6, verifiedTerminalMaps: 6 });
 assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 9, verifiedTerminalMaps: 9 });
 assert.equal(searchIndustrialCatalog({ query: "6AV2123-3DB32-0AW0" }).items[0].simulation.model, "siemensMtp400UnifiedBasic");

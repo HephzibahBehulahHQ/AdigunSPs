@@ -2313,7 +2313,7 @@ const siemensG2ExpansionReferences = [
   ["6ES7223-7BF50-0XB0", "SB 1223", "Digital", { digitalInputs: 4, digitalOutputs: 4, ratedVoltageV: 24, frequencyKHz: 100 }, "siemensSB1223G2DI4DQ4"],
   ["6ES7223-7AF50-0XB0", "SB 1223", "Digital", { digitalInputs: 4, digitalOutputs: 4, ratedVoltageV: 5, frequencyKHz: 200 }, "siemensSB1223G2DI4DQ4_5V"],
   ["6ES7231-4HD50-0XB0", "SB 1231", "Analog", { analogInputs: 4 }, "siemensSB1231G2AI4"],
-  ["6ES7232-4HD50-0XB0", "SB 1232", "Analog", { analogOutputs: 4 }],
+  ["6ES7232-4HD50-0XB0", "SB 1232", "Analog", { analogOutputs: 4 }, "siemensSB1232G2AQ4"],
   ["6ES7233-4HD50-0XB0", "SB 1233", "Analog", { analogInputs: 2, analogOutputs: 2 }],
   ["6ES7231-5QD50-0XB0", "SB 1231", "Analog", { analogInputs: 4, inputType: "Thermocouple" }],
   ["6ES7231-5PB50-0XB0", "SB 1231", "Analog", { analogInputs: 2, inputType: "RTD" }],
