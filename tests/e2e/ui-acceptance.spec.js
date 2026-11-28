@@ -2399,6 +2399,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["1756-IB16XT", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["1756-OB16IEFSK", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["FX5-16EYT/ESS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
   ]) {
     await form.locator("input").fill(orderCode);

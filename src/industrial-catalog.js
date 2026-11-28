@@ -1434,6 +1434,33 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const rockwellControlLogixDigitalIoReferences = [
+  ["input", [
+    "1756-IA8D", "1756-IA8DK", "1756-IA16", "1756-IA16K", "1756-IA16I",
+    "1756-IA16IK", "1756-IA32", "1756-IA32K", "1756-IM16I", "1756-IM16IK",
+    "1756-IN16", "1756-IN16K", "1756-IB16", "1756-IB16K", "1756-IB16XT",
+    "1756-IB16D", "1756-IB16DK", "1756-IB16I", "1756-IB16IK", "1756-IB16IF",
+    "1756-IB16IFK", "1756-IB16ISOE", "1756-IB16ISOEK", "1756-IB32", "1756-IB32K",
+    "1756-IB32XT", "1756-IC16", "1756-IG16", "1756-IG16K", "1756-IH16I",
+    "1756-IH16IK", "1756-IH16ISOE", "1756-IH16ISOEK", "1756-IV16", "1756-IV16K",
+    "1756-IV32", "1756-IV32K", "1756-IT16", "1756-IT16K",
+  ]],
+  ["output", [
+    "1756-OA8", "1756-OA8K", "1756-OA8D", "1756-OA8E", "1756-OA16",
+    "1756-OA16K", "1756-OA16I", "1756-OA16IK", "1756-ON8", "1756-ON8K",
+    "1756-OB8", "1756-OB8K", "1756-OB8EI", "1756-OB8EIK", "1756-OB16D",
+    "1756-OB16DK", "1756-OB16E", "1756-OB16EK", "1756-OB16I", "1756-OB16IK",
+    "1756-OB16IEF", "1756-OB16IEFK", "1756-OB16IEFS", "1756-OB16IEFSK", "1756-OB16IS",
+    "1756-OB32", "1756-OB32K", "1756-OB32XT", "1756-OC8", "1756-OC8K",
+    "1756-OG16", "1756-OG16K",
+  ]],
+].flatMap(([catalogSignalGroup, identifiers]) => identifiers.map((identifier) => ({
+  manufacturer:"Rockwell Automation", identifier, family:"ControlLogix 1756", category:"Digital I/O modules",
+  attributes:{ description:`ControlLogix 1756 digital ${catalogSignalGroup} module`, catalogSignalGroup },
+  source:{ url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf", title:"Rockwell Automation 1756-TD002T-EN-E, Available 1756 I/O Modules", retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, and controller bus operation are outside this catalog entry." },
+})));
+
 const mitsubishiDigitalIoReferences = [
   {
     family:"MELSEC iQ-R", channelGroup:"input",
@@ -2353,6 +2380,7 @@ const industrialProductCatalog = Object.freeze([
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
+  ...rockwellControlLogixDigitalIoReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,
