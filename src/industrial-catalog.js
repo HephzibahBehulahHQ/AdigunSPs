@@ -2411,6 +2411,57 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 })));
 
 const additionalAnalogIoReferences = [
+  ...[
+    ["AO810V2", "3BSE038415R1", "output"],
+    ["AO815", "3BSE052605R1", "output"],
+    ["AO820", "3BSE008546R1", "output"],
+    ["AO845A", "3BSE045584R1", "output"],
+    ["AO890", "3BSC690072R1", "output"],
+    ["AO895", "3BSC690087R1", "output"],
+    ["AO801", "3BSE020514R1", "output"],
+    ["AI810", "3BSE008516R1", "input"],
+    ["AI815", "3BSE052604R1", "input"],
+    ["AI820", "3BSE008544R1", "input"],
+    ["AI825", "3BSE036456R1", "input"],
+    ["AI830A", "3BSE040662R1", "input"],
+    ["AI835A", "3BSE051306R1", "input"],
+    ["AI843", "3BSE028925R1", "input"],
+    ["AI845", "3BSE023675R1", "input"],
+    ["AI890", "3BSC690071R1", "input"],
+    ["AI893", "3BSC690141R1", "input"],
+    ["AI895", "3BSC690086R1", "input"],
+  ].map(([model, identifier, direction]) => ({
+    manufacturer:"ABB", family:`S800 I/O ${model}`,
+    url:"https://library.e.abb.com/public/69ed5bfd7f8b4303a7095d25945f8892/7PAA010273%20en%20H%20System%20800xA%206.2%20Product%20Catalog.pdf?x-sign=FdoH8pgkISGqRp2JVjYGJwLXXRpezXpE5hMWg9yuayFCvohtke7nGpvaijRKS8Fh",
+    groups:[[direction, [identifier]]],
+  })),
+  {
+    manufacturer:"OMRON", family:"CJ1W", url:"https://www.ia.omron.com/products/family/1645/specification.html",
+    groups:[
+      ["output", ["CJ1W-DA021", "CJ1W-DA041", "CJ1W-DA08V", "CJ1W-DA08C", "CJ1W-DA042V"]],
+      ["input", ["CJ1W-AD041-V1", "CJ1W-AD081-V1", "CJ1W-AD042"]],
+      ["mixed input/output", ["CJ1W-MAD42"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"CS1W", url:"https://www.ia.omron.com/products/family/1667/lineup.html",
+    groups:[
+      ["output", ["CS1W-DA041", "CS1W-DA08V", "CS1W-DA08C"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"CS1W", url:"https://www.ia.omron.com/products/family/1670/specification.html",
+    groups:[
+      ["mixed input/output", ["CS1W-MAD44"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"CP1W", url:"https://www.ia.omron.com/products/family/3777/lineup.html",
+    groups:[
+      ["output", ["CP1W-DA021", "CP1W-DA041", "CP1W-DA042"]],
+      ["mixed input/output", ["CP1W-MAD11", "CP1W-MAD42", "CP1W-MAD44"]],
+    ],
+  },
   {
     manufacturer:"B&R Industrial Automation", family:"X20",
     url:"https://www.br-automation.com/en/products/io-systems/x20-system/analog-inputs/",
