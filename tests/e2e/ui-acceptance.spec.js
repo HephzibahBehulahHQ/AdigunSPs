@@ -2359,6 +2359,9 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["FX3S-30MT/ESS-2AD", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["FX3GC-32MT/DSS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["FX3UC-96MT/DSS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["DVP28SV311S", "Delta Electronics", "filecenter.deltaww.com"],
+    ["AS332T-A", "Delta Electronics", "filecenter.deltaww.com"],
+    ["AHCPU530-EN", "Delta Electronics", "filecenter.deltaww.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
