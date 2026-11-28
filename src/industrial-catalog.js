@@ -1434,6 +1434,27 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const rockwellDistributedAnalogIoReferences = [
+  ["Compact 5000", "5069-TD001P-EN-P", "td/5069-td001_-en-p.pdf",
+    ["5069-IF4IH","5069-IF8","5069-IY4","5069-IY4K"],
+    ["5069-OF4","5069-OF4K","5069-OF4IH","5069-OF8"]],
+  ["POINT I/O", "1734-SG001J-EN-P", "sg/1734-sg001_-en-p.pdf",
+    ["1734-IE2C","1734-IE2CK","1734-IE2V","1734-IE2VK","1734-IE4C","1734-IE4CK","1734-IE8C","1734-IE8CK"],
+    ["1734-OE2C","1734-OE2CK","1734-OE2V","1734-OE2VK","1734-OE4C","1734-OE4CK"]],
+].flatMap(([family, publication, document, inputs, outputs]) =>
+  [["input", inputs], ["output", outputs]].flatMap(([catalogSignalGroup, identifiers]) =>
+    identifiers.map((identifier) => ({
+      manufacturer:"Rockwell Automation", identifier, family, category:"Analog I/O modules",
+      attributes:{ description:`${family} analog ${catalogSignalGroup} module`, catalogSignalGroup },
+      simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Wiring, conversion and controller bus behavior are outside this entry." },
+      source:{
+        url:`https://literature.rockwellautomation.com/idc/groups/literature/documents/${document}`,
+        title:`Rockwell Automation ${publication}, ${family} analog I/O specifications`, retrievedOn:"2026-11-28",
+      },
+    })),
+  ),
+);
+
 const rockwellDistributedDigitalIoReferences = [
   {
     family:"Compact 5000", publication:"5069-TD001P-EN-P",
@@ -1786,7 +1807,7 @@ const beckhoffSignalTerminalReferences = [
 ].flatMap(({ category, signal, url, identifiers }) => identifiers.map((identifier) => ({
   manufacturer:"Beckhoff", identifier, family:identifier.replace(/(\d)\d{3}(?:-\d{4})?$/, "$1xxx"), category,
   attributes:{ description:`EtherCAT ${signal} terminal`,
-    ...(category === "Digital I/O modules" && { catalogSignalGroup:signal.slice("digital ".length) }) },
+    catalogSignalGroup:identifier === "EL4374" ? "mixed input/output" : signal.slice(signal.indexOf(" ") + 1) },
   source:{ url, title:`Beckhoff EtherCAT ${signal} terminal product overview`, retrievedOn:"2026-11-24" },
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, signal behavior and EtherCAT operation are outside this catalog entry." },
 })));
@@ -2427,6 +2448,7 @@ const industrialProductCatalog = Object.freeze([
   ...mitsubishiDigitalIoReferences,
   ...rockwellControlLogixDigitalIoReferences,
   ...rockwellDistributedDigitalIoReferences,
+  ...rockwellDistributedAnalogIoReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,

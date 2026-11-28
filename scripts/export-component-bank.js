@@ -173,6 +173,17 @@ for (const { function:category, properties } of referenceRecords) {
     : input && output ? "mixed input/output" : input ? "input" : output ? "output" : "unclassified";
   digitalIoBySignalGroup[signalGroup]++;
 }
+const analogIoBySignalGroup = { input:0, output:0, "mixed input/output":0, unclassified:0 };
+for (const { function:category, properties } of referenceRecords) {
+  if (category !== "Analog I/O modules") continue;
+  const { catalogSignalGroup, direction, analogInputs, analogOutputs } = properties;
+  const input = analogInputs > 0;
+  const output = analogOutputs > 0;
+  const explicitDirection = catalogSignalGroup ?? direction;
+  const group = Object.hasOwn(analogIoBySignalGroup, explicitDirection) ? explicitDirection
+    : input && output ? "mixed input/output" : input ? "input" : output ? "output" : "unclassified";
+  analogIoBySignalGroup[group]++;
+}
 const fields = ["id", "layer", "manufacturer", "orderCode", "modelDesignation", "family", "function", "terminalSchedule",
   "channelMapping", "commonGroups", "isolationGroups", "properties", "sourceEvidence", "readiness"];
 const cell = (value) => {
@@ -204,7 +215,7 @@ const softwareAndProcess = {
   sfcExample,
   processModelTypes: supportedProcessTypes,
 };
-const json = `{\n  "schema": "adigunsps-component-bank-v1",\n  "totals": ${JSON.stringify(totals)},\n  "hardwareByCatalogCategory": ${JSON.stringify(hardwareByCatalogCategory)},\n  "digitalIoBySignalGroup": ${JSON.stringify(digitalIoBySignalGroup)},\n  "softwareAndProcess": ${JSON.stringify(softwareAndProcess)},\n  "records": [\n${records.map((record) => `    ${JSON.stringify(record)}`).join(",\n")}\n  ]\n}\n`;
+const json = `{\n  "schema": "adigunsps-component-bank-v1",\n  "totals": ${JSON.stringify(totals)},\n  "hardwareByCatalogCategory": ${JSON.stringify(hardwareByCatalogCategory)},\n  "digitalIoBySignalGroup": ${JSON.stringify(digitalIoBySignalGroup)},\n  "analogIoBySignalGroup": ${JSON.stringify(analogIoBySignalGroup)},\n  "softwareAndProcess": ${JSON.stringify(softwareAndProcess)},\n  "records": [\n${records.map((record) => `    ${JSON.stringify(record)}`).join(",\n")}\n  ]\n}\n`;
 const csv = `${fields.join(",")}\n${records.map((record) => fields.map((field) => cell(record[field])).join(",")).join("\n")}\n`;
 const check = process.argv.includes("--check");
 if (!check) await mkdir(output, { recursive: true });

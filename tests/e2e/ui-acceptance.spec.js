@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["5069-OF4IH", "Rockwell Automation", "literature.rockwellautomation.com"],
+    ["1734-IE8CK", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["5069-IB6F-3W", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["1734-8CFGDLX", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["1734-OBV2SK", "Rockwell Automation", "literature.rockwellautomation.com"],
