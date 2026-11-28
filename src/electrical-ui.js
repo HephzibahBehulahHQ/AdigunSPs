@@ -125,6 +125,7 @@ export function electricalSymbolSvg(component) {
     case "siemensS71212CG2AcRelay":
     case "siemensS71212CG2Relay":
     case "siemensS71212CG2":body=`<rect x="15" y="3" width="66" height="38" rx="2" ${common}/>${text(48,12,component.type.startsWith("siemensS71214C") ? "CPU 1214C" : "CPU 1212C",7)}<rect x="20" y="16" width="16" height="19" rx="1" ${common}/><rect x="40" y="16" width="16" height="19" rx="1" ${common}/><rect x="60" y="16" width="16" height="19" rx="1" ${common}/>${text(28,28,"X80",6)}${text(48,28,"X10",6)}${text(68,28,"X11",6)}${text(28,40,component.type.endsWith("AcRelay") ? "AC" : "24V",5)}${text(48,40,"DI",5)}${text(68,40,component.type.endsWith("Relay") ? "RLY" : "DQ",5)}`;break;
+    case "supply5vdc":
     case "supply24vdc": body=`<circle cx="48" cy="21" r="16" ${common}/>${text(48,24,"DC",9)}${line(5,21,32,21)}${line(64,21,91,21)}${text(48,7,"+",7)}${text(48,39,"−",7)}`;break;
     case "singlePhaseSupply": body=`<circle cx="48" cy="21" r="16" ${common}/>${text(48,19,"1~",9)}${text(48,28,"AC",6)}${line(5,21,32,21)}${line(64,21,91,21)}${text(48,5,"L/N",6)}`;break;
     case "supply3phase": body=`<circle cx="48" cy="21" r="16" ${common}/>${text(48,19,"3~",9)}${text(48,28,"AC",6)}${line(5,21,32,21)}${line(64,21,91,21)}`;break;
@@ -138,6 +139,7 @@ export function electricalSymbolSvg(component) {
     case "siemensSB1222G2DQ8":
       body=`<rect x="18" y="5" width="60" height="34" rx="2" ${common}/>${text(48,15,"SB 1222",8)}${text(48,28,"X19 · 8 DQ",7)}`;
       break;
+    case "siemensSB1223G2DI4DQ4_5V":
     case "siemensSB1223G2DI4DQ4":
       body=`<rect x="18" y="5" width="60" height="34" rx="2" ${common}/>${text(48,15,"SB 1223",8)}${text(48,28,"X19 · 4 DI / 4 DQ",7)}`;
       break;

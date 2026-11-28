@@ -30,7 +30,8 @@ assert.equal(expansion.find(({ identifier }) => identifier === "6ES7223-5BH50-0X
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7233-4HF50-0XB0").simulation.model, "siemensSM1233G2AI4AQ4");
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7222-5BF50-0XB0").simulation.model, "siemensSB1222G2DQ8");
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7223-7BF50-0XB0").simulation.model, "siemensSB1223G2DI4DQ4");
-assert.equal(expansion.filter(({ simulation }) => simulation.status === "reference-only" && simulation.model === null).length, 6);
+assert.equal(expansion.find(({ identifier }) => identifier === "6ES7223-7AF50-0XB0").simulation.model, "siemensSB1223G2DI4DQ4_5V");
+assert.equal(expansion.filter(({ simulation }) => simulation.status === "reference-only" && simulation.model === null).length, 5);
 assert.equal(searchIndustrialCatalog({ category: "Communications modules" }).total, 84);
 assert.equal(searchIndustrialCatalog({ category: "Base units" }).total, 49);
 assert.equal(searchIndustrialCatalog({ category: "HMI devices" }).total, 500);
@@ -48,7 +49,7 @@ assert.deepEqual(categoryCoverage["Terminal systems"], { references: 53, exactEd
 assert.equal(searchIndustrialCatalog({ query: "3209510" }).items[0].simulation.model, "phoenixPT25FeedThrough");
 assert.equal(searchIndustrialCatalog({ query: "3209536" }).items[0].simulation.model, "phoenixPT25PE");
 assert.equal(Object.values(categoryCoverage).reduce((total, category) => total + category.references, 0), inventory.totals.vendorHardwareReferences);
-assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 772, exactEditableModels: 8, verifiedTerminalMaps: 8 });
+assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 772, exactEditableModels: 9, verifiedTerminalMaps: 9 });
 assert.deepEqual(inventory.digitalIoBySignalGroup, { input:284, output:313, "mixed input/output":52, unclassified:123 });
 assert.equal(Object.values(inventory.digitalIoBySignalGroup).reduce((total, count) => total + count, 0), categoryCoverage["Digital I/O modules"].references);
 for (const query of ["KL1859", "EL1859", "EL1259"]) {
