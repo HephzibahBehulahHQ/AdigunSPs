@@ -2412,6 +2412,67 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Weidmüller", family:"u-remote UR20",
+    url:"https://assets.dam.weidmueller.com/assets/api/33e50f96-985a-4229-98a0-977d4aca2409/original/1432780000_31_06-2025_MANU_UR20_de.pdf",
+    groups:[
+      ["output", ["2705630000", "2566100000", "2566970000", "1315680000", "2453880000", "1315730000", "2453870000", "1510690000", "1506930000"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Quantum",
+    url:"https://download.se.com/files?p_Doc_Ref=35013379K01000&p_File_Name=35013379_K01_000_05.pdf&p_enDocType=User+guide",
+    groups:[
+      ["output", ["140ACO02000", "140ACO13000", "140AVO02000"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Premium",
+    url:"https://download.se.com/files?p_Doc_Ref=1329378K02000&p_File_Name=W913293780402A_K02_000_05.pdf&p_enDocType=Quick+start+guide",
+    groups:[
+      ["output", ["TSXASY410", "TSXASY800"]],
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"AS",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Manual/DELTA_IA-PLC_AS_HOM_EN_20241025.pdf",
+    groups:[
+      ["output", ["AS04DA-A"]],
+      ["mixed input/output", ["AS06XA-A"]],
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DVP-S",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_DVP_TP_C_EN_20230103.pdf",
+    groups:[
+      ["output", ["DVP04DA-S"]],
+      ["mixed input/output", ["DVP06XA-S"]],
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DVP-S2",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Manual/DELTA_IA-PLC_DVP_MdM_EN_20240226.pdf",
+    groups:[
+      ["output", ["DVP04DA-S2"]],
+      ["mixed input/output", ["DVP06XA-S2"]],
+    ],
+  },
+  {
+    manufacturer:"Delta Electronics", family:"DVP-EH",
+    url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_DVP_TP_C_EN_20230103.pdf",
+    groups:[
+      ["output", ["DVP04DA-H2", "DVP04DA-H3"]],
+      ["mixed input/output", ["DVP06XA-H2", "DVP06XA-H3"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"CLICK",
+    url:"https://cdn.automationdirect.com/static/specs/clickio.pdf",
+    groups:[
+      ["output", ["C0-04DA-1", "C0-04DA-2"]],
+      ["mixed input/output", ["C0-4AD2DA-1", "C0-4AD2DA-2"]],
+    ],
+  },
+  {
     manufacturer:"WAGO", family:"I/O System 750",
     url:"https://www.wago.com/wagoweb/documentation/navigate/nm0dy__e.htm",
     groups:[["output", [
