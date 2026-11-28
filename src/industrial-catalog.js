@@ -2412,6 +2412,54 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Emerson", family:"VersaMax", url:"https://www.emerson.com/is/content/emerson/en/corporate/industries/shared-assets/documents/versamax-modular-io-and-control.pdf",
+    groups:[
+      ["input", ["IC200ALG230", "IC200ALG240", "IC200ALG260", "IC200ALG261", "IC200ALG262", "IC200ALG263", "IC200ALG264", "IC200ALG620", "IC200ALG630"]],
+      ["output", ["IC200ALG321", "IC200ALG322", "IC200ALG325", "IC200ALG326", "IC200ALG327", "IC200ALG331"]],
+      ["mixed input/output", ["IC200ALG430", "IC200ALG431", "IC200ALG432"]],
+    ],
+  },
+  {
+    manufacturer:"Emerson", family:"PACSystems RSTi-EP", url:"https://www.emerson.com/is/content/emerson/en/systems-and-software/shared-assets/documents/PACSystems-RSTi-EP-IO-Slice_Product_Data_Sheet.pdf",
+    groups:[
+      ["input", ["EP-3124", "EP-3164", "EP-3264", "EP-32A4", "EP-3368", "EP-3468", "EP-3664"]],
+      ["output", ["EP-4164", "EP-4264", "EP-42A2"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-5000", url:"https://buy.advantech.com/Buy-Online/bymodel-ADAM-5024.htm",
+    groups:[
+      ["output", ["ADAM-5024-A2E"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-6200", url:"https://buy.advantech.com/Buy-Online/bymodel-ADAM-6224.htm",
+    groups:[
+      ["output", ["ADAM-6224-B"]],
+    ],
+  },
+  {
+    manufacturer:"Turck", family:"TBEN-S2-4AO", url:"https://www.turck.com/de/en/shop/fieldbus-technology/i/o-modules/6814028",
+    groups:[
+      ["output", ["6814028"]],
+    ],
+  },
+  ...[
+    ["IC695ALG704", "output"],
+    ["IC695ALG708", "output"],
+    ["IC695ALG728", "output"],
+    ["IC695ALG808", "output"],
+    ["IC695ALG106", "input"],
+    ["IC695ALG600", "input"],
+    ["IC695ALG608", "input"],
+    ["IC695ALG626", "input"],
+    ["IC695ALG628", "input"],
+  ].map(([identifier, direction]) => ({
+    manufacturer:"Emerson", family:"PACSystems RX3i",
+    url:`https://discreteautomation.emerson.com/product/emerson-sku-${identifier.toLowerCase()}`,
+    groups:[[direction, [identifier]]],
+  })),
+  {
     manufacturer:"Schneider Electric", family:"Modicon TM5", url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
     groups:[
       ["input", ["TM5SAI2L", "TM5SAI2H", "TM5SAI4L", "TM5SAI4H"]],
