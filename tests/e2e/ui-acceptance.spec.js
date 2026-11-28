@@ -2373,10 +2373,10 @@ test("manufacturer reference lookup finds exact order codes and source links", a
   await expect(catalog.getByRole("status")).toContainText("Results 1–8");
   await form.getByLabel("Manufacturer", { exact:true }).selectOption("");
   await form.getByLabel("Category", { exact:true }).selectOption("");
-  for (const [orderCode, manufacturer, host] of [
+  for (const [orderCode, manufacturer, host, editable = false] of [
     ["936100247", "Finder", "findernet.com"],
     ["09112601", "Doepke", "doepke.de"],
-    ["6ES7231-5QD50-0XB0", "Siemens", "docs.tia.siemens.cloud"],
+    ["6ES7231-5QD50-0XB0", "Siemens", "docs.tia.siemens.cloud", true],
     ["6ES7231-5PB50-0XB0", "Siemens", "docs.tia.siemens.cloud"],
     ["6AV2128-3XB36-0AX0", "Siemens", "docs.tia.siemens.cloud"],
     ["6ES7317-7UL10-0AB0", "Siemens", "support.industry.siemens.com"],
@@ -2466,7 +2466,7 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     const result = catalog.locator("li").filter({ hasText: `${manufacturer} ${orderCode} ·` });
     await expect(result).toContainText(manufacturer);
     await expect(result.locator(`a[href*="${host}"]`)).toHaveCount(1);
-    await expect(result.getByRole("button", { name:"Find schematic model" })).toHaveCount(0);
+    await expect(result.getByRole("button", { name:"Find schematic model" })).toHaveCount(editable ? 1 : 0);
   }
   await form.locator("input").fill("6ES7212-1AG50-0XB0");
   await form.getByRole("button", { name:"Search", exact:true }).click();
