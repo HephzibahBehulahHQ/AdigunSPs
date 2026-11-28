@@ -2412,6 +2412,45 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"B&R Industrial Automation", family:"X20",
+    url:"https://www.br-automation.com/en/products/io-systems/x20-system/analog-inputs/",
+    groups:[["input", [
+      "X20AI2222", "X20AI2237", "X20AI2322", "X20AI2437", "X20AI2438",
+      "X20AI2622", "X20AI2632", "X20AI2636", "X20AI4222", "X20AI4322",
+      "X20AI4622", "X20AI4632", "X20AI4632-1", "X20AI4636", "X20AI8039",
+      "X20AI8221", "X20AI8321",
+    ]]],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X20",
+    url:"https://www.br-automation.com/en-ca/products/io-systems/x20-system/analog-outputs/",
+    groups:[["output", [
+      "X20AO2437", "X20AO2438", "X20AO2622", "X20AO2632", "X20AO4622",
+      "X20AO4632", "X20AO4632-1", "X20AO4635",
+    ]]],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Coated X20",
+    url:"https://www.br-automation.com/en-us/products/io-systems/coated-x20-systems/analog-outputs/",
+    groups:[["output", [
+      "X20cAO2437", "X20cAO2438", "X20cAO4622", "X20cAO4632",
+    ]]],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Coated X20",
+    url:"https://www.br-automation.com/en/products/io-systems/coated-x20-systems/analog-outputs/x20cao4632-1/",
+    groups:[["output", [
+      "X20cAO4632-1",
+    ]]],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X67",
+    url:"https://www.br-automation.com/en/products/io-systems/x67-system/analog-output-modules/",
+    groups:[["output", [
+      "X67AO1223", "X67AO1323",
+    ]]],
+  },
+  {
     manufacturer:"Rockwell Automation", family:"Compact I/O 1769",
     url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/5069-rm001_-en-p.pdf",
     groups:[["output", ["1769-OF2", "1769-OF2K", "1769-OF4", "1769-OF4K", "1769-OF4CI", "1769-OF4CIK", "1769-OF4VI", "1769-OF4VIK", "1769-OF8C", "1769-OF8CK", "1769-OF8V", "1769-OF8VK"]]],

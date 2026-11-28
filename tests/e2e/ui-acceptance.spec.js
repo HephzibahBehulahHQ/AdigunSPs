@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["X20cAO4632-1", "B&R Industrial Automation", "www.br-automation.com"],
+    ["X67AO1323", "B&R Industrial Automation", "www.br-automation.com"],
     ["1769-OF8VK", "Rockwell Automation", "literature.rockwellautomation.com"],
     ["6827324", "Turck", "www.turck.com"],
     ["1506930000", "Weidmüller", "assets.dam.weidmueller.com"],
