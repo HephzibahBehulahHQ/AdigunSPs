@@ -2276,6 +2276,13 @@ test("electrical component search filters models and restores the full picker", 
   await add.click();
   const quattro = page.locator('#electricalBoard [data-component-type="phoenixPT25Quattro"]');
   await expect(quattro.getByRole("button", { name:/terminal 4/ })).toBeEnabled();
+  await search.fill("6ES7222-5BF50-0XB0");
+  await expect(palette.locator("option")).toHaveCount(1);
+  await add.click();
+  const outputBoard = page.locator('#electricalBoard [data-component-type="siemensSB1222G2DQ8"]');
+  await expect(outputBoard.getByRole("button", { name:/X19-1.*Output supply L\+/ })).toBeEnabled();
+  await expect(outputBoard.getByRole("button", { name:/X19-2.*Output return M/ })).toBeEnabled();
+  await expect(outputBoard.getByRole("button", { name:/X19-10.*Push-pull output DQ c\.7/ })).toBeEnabled();
   await search.fill("6ES7221-3BF50-0XB0");
   await expect(palette.locator("option")).toHaveCount(1);
   await add.click();

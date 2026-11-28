@@ -16,6 +16,7 @@ const sm1221InputGroups = [
   { common:"X11-2", inputs:["X11-4","X11-6","X11-8","X11-10"] }
 ];
 const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }) => inputs).map((pin, index) => [`I${index + 1}`, pin]));
+const sb1222OutputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`Q${index + 1}`, `X19-${pin}`]));
 const sb1221InputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`I${index + 1}`, `X19-${pin}`]));
 const sm1222RelayGroups = [
   { commonPins:["X10-1","X10-2"], outputs:["X10-3","X10-5","X10-7","X10-9","X10-4","X10-6","X10-8","X10-10"] },
@@ -191,6 +192,21 @@ export const electricalComponentCatalog = Object.freeze({
     simulationLimitations:"Four isolated field common groups support either DC polarity. The module reads its mapped inputs only while the assigned compatible CPU has DC power. Slot routing, power budget, scan filtering, and bus timing are outside the simulation."
   },
   digitalOutputModule4: { name:"digital output module · 4 channels", category:"PLC I/O modules", prefix:"DO", terminals:["L+","M","Q1","Q2","Q3","Q4"], kind:"digital-output-module", channels:{outputs:["Q1","Q2","Q3","Q4"]} },
+  siemensSB1222G2DQ8: {
+    name:"Siemens S7-1200 G2 SB 1222 · 8 push-pull DQ · 6ES7222-5BF50-0XB0",
+    category:"PLC I/O modules", prefix:"DO", kind:"digital-output-module",
+    manufacturer:"Siemens", partNumber:"6ES7222-5BF50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{ outputs:Object.keys(sb1222OutputPins), outputPins:sb1222OutputPins },
+    pushPullOutputSupply:{ positive:"X19-1", negative:"X19-2" },
+    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply,
+    ratedVoltageV:24, ratedCurrentA:0.1,
+    source:{ title:"Siemens S7-1200 G2 SB 1222 DQ 8x24VDC wiring", url:"https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/digital-signal-boards-sbs/sb-1222-dq-8x24vdc", terminalMapSection:"Wiring diagram · X19" },
+    terminalNotes:{
+      "X19-1":"Output supply L+", "X19-2":"Output return M",
+      ...Object.fromEntries(Object.values(sb1222OutputPins).map((pin, index) => [pin, `Push-pull output DQ c.${index}`])),
+    },
+    simulationLimitations:"Mapped outputs drive ideal L+ when true and M when false, with a powered linked CPU and valid field supply. Switching frequency, leakage, current limits, and behavior on actual hardware after loss of power are outside the model.",
+  },
   siemensSM1222G2Relay16: {
     name:"Siemens S7-1200 G2 SM 1222 · 16 relay DO · 6ES7222-5HH50-0XB0", category:"PLC I/O modules", prefix:"DO", kind:"digital-output-module",
     manufacturer:"Siemens", partNumber:"6ES7222-5HH50-0XB0", terminalLayout:sm1222RelayLayout,
@@ -875,6 +891,16 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
     }
     for (const component of all) for (const channel of electricalComponentCatalog[component.type]?.channels?.outputs || []) {
       const spec = electricalComponentCatalog[component.type], tag = component.ioMap?.[channel]?.tag;
+      if (spec.pushPullOutputSupply) {
+        if (!tag || !Object.hasOwn(outputStates, tag)) continue;
+        const { positive, negative } = spec.pushPullOutputSupply;
+        const nets = sourceNets(nodes);
+        if (hasPoweredBackplane(component, nets) && coilPowered(nets, component, positive, negative, spec.fieldSupply)) {
+          const rail = outputStates[tag] ? positive : negative;
+          addEdge(key(component.id, rail), key(component.id, spec.channels.outputPins[channel]));
+        }
+        continue;
+      }
       if (!tag || !Boolean(outputStates[tag])) continue;
       if (spec.relayOutputGroups) {
         const { powerPositivePin, powerNegativePin, outputPins } = spec.channels;
