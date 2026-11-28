@@ -2412,6 +2412,48 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Rockwell Automation", family:"Compact I/O 1769",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/rm/5069-rm001_-en-p.pdf",
+    groups:[["output", ["1769-OF2", "1769-OF2K", "1769-OF4", "1769-OF4K", "1769-OF4CI", "1769-OF4CIK", "1769-OF4VI", "1769-OF4VIK", "1769-OF8C", "1769-OF8CK", "1769-OF8V", "1769-OF8VK"]]],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"Compact I/O 1769",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf",
+    groups:[["mixed input/output", ["1769-IF4XOF2", "1769-IF4XOF2K"]]],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"FLEX I/O 1794",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1794-um062_-en-p.pdf",
+    groups:[["output", ["1794-OE4", "1794-OE4XT", "1794-OE12"]], ["mixed input/output", ["1794-IE4XOE2", "1794-IE4XOE2XT", "1794-IE8XOE4"]]],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"FLEX 5000",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5094-td001_-en-p.pdf",
+    groups:[["output", ["5094-OF8", "5094-OF8XT"]]],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"Micro800 Plug-in",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/td/2080-td001_-en-p.pdf",
+    groups:[["output", ["2080-OF2"]]],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"Micro800 Expansion",
+    url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/2080-um003_-en-p.pdf",
+    groups:[["output", ["2085-OF4"]]],
+  },
+  ...[
+    ["6827034", "BL20-2AO-I(4...20MA)", "output"],
+    ["6827328", "BL20-E-4AO-U/I", "output"],
+    ["6827332", "BL20-2AOH-I", "output"],
+    ["6827179", "BL67-2AO-I", "output"],
+    ["6827180", "BL67-2AO-V", "output"],
+    ["6827333", "BL67-4AO-V", "output"],
+    ["6827324", "BL67-2AI2AO-V/I", "mixed input/output"],
+  ].map(([identifier, family, direction]) => ({
+    manufacturer:"Turck", family, url:`https://www.turck.com/de/en/shop/fieldbus-technology/i/o-systems/${identifier}`,
+    groups:[[direction, [identifier]]],
+  })),
+  {
     manufacturer:"Weidmüller", family:"u-remote UR20",
     url:"https://assets.dam.weidmueller.com/assets/api/33e50f96-985a-4229-98a0-977d4aca2409/original/1432780000_31_06-2025_MANU_UR20_de.pdf",
     groups:[
