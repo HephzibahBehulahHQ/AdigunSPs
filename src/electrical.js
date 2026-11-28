@@ -20,6 +20,8 @@ const sb1231AnalogPins = Object.fromEntries([3,5,7,9].map((pin, index) => [
   `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
 ]));
 const sb1232AnalogPins = Object.fromEntries(Object.values(sb1231AnalogPins).map((pins, index) => [`AQ${index + 1}`, pins]));
+const sb1233InputPins = { AI1:{positive:"X19-3",negative:"X19-5"}, AI2:{positive:"X19-7",negative:"X19-9"} };
+const sb1233OutputPins = { AQ1:{positive:"X19-4",negative:"X19-8"}, AQ2:{positive:"X19-6",negative:"X19-10"} };
 const sb1223InputPins = { I1:"X19-3", I2:"X19-5", I3:"X19-7", I4:"X19-9" };
 const sb1223OutputPins = { Q1:"X19-4", Q2:"X19-6", Q3:"X19-8", Q4:"X19-10" };
 const sb1222OutputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`Q${index + 1}`, `X19-${pin}`]));
@@ -403,6 +405,33 @@ export const electricalComponentCatalog = Object.freeze({
       ])),
     },
     simulationLimitations:"Powered ideal analog output converts nominal PLC raw counts into volts or milliamps at a matched, wired indicator. It requires an assigned powered CPU and local DC power. Load impedance, settling time, STOP behavior and hardware diagnostics are outside the simulation.",
+  },
+  siemensSB1233G2AI2AQ2: {
+    name:"Siemens S7-1200 G2 SB 1233 · 2 AI / 2 AQ · 6ES7233-4HD50-0XB0",
+    category:"PLC I/O modules", prefix:"AIO", kind:"analog-io-module",
+    manufacturer:"Siemens", partNumber:"6ES7233-4HD50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{
+      analogInputs:Object.keys(sb1233InputPins), analogInputPins:sb1233InputPins,
+      analogOutputs:Object.keys(sb1233OutputPins), analogOutputPins:sb1233OutputPins,
+      powerPositivePin:"X19-1", powerNegativePin:"X19-2",
+    },
+    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply, analogRawFullScale:27648,
+    analogRangeGroupSize:1, analogInputRanges:g2AnalogInputRanges, analogOutputRanges:g2AnalogOutputRanges,
+    source:{
+      title:"Siemens S7-1200 G2 SB 1233 AI 2x14bit / AQ 2x14bit specifications",
+      url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/analog-signal-boards-sbs/sb-1233-ai-2x14bit/aq-2x14bit?contentId=809z6BPjdlqJHMX6Kzlu7A",
+      terminalMapSection:"Wiring diagram · X19",
+    },
+    terminalNotes:{
+      "X19-1":"Board supply L+", "X19-2":"Board supply M",
+      ...Object.fromEntries(Object.values(sb1233InputPins).flatMap(({ positive, negative }, index) => [
+        [positive,`Differential analog input AI ${index}+`], [negative,`Differential analog input AI ${index}−`],
+      ])),
+      ...Object.fromEntries(Object.values(sb1233OutputPins).flatMap(({ positive, negative }, index) => [
+        [positive,`Analog output AQ ${index}`], [negative,`Output return AQ ${index}M`],
+      ])),
+    },
+    simulationLimitations:"Ideal voltage/current conversion uses nominal PLC raw counts and detects 4–20 mA input wire breaks. A powered CPU and local DC power are required. Load impedance, common-mode interference and converter timing are outside the model.",
   },
   siemensSM1233G2AI4AQ4: {
     name:"Siemens S7-1200 G2 SM 1233 · 4 AI / 4 AQ · 6ES7233-4HF50-0XB0", category:"PLC I/O modules", prefix:"AIO", kind:"analog-io-module",

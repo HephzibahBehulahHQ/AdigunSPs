@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { connectElectricalTerminals, createElectricalComponent, electricalComponentCatalog, simulateElectricalDiagram, updateElectricalComponentProperties, validateElectricalDiagram } from "../src/electrical.js";
 import { electricalSymbolSvg, renderElectricalWorkspace } from "../src/electrical-ui.js";
 import { scan } from "../src/engine.js";
+import { executeProgramUnit } from "../src/program-unit.js";
+import { compileStructuredText } from "../src/structured-text.js";
 import { createAlarm, evaluateAlarms } from "../src/hmi.js";
 import { normalizeImportedProject } from "../src/project-import.js";
 
@@ -766,6 +768,58 @@ for (const [model, input, output, signalPin, commonPin, relayPin] of [
   ac.nominalVoltageV = 80;
   assert.deepEqual(state(), [false,false]);
 }
+{
+  const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
+  const board = createElectricalComponent("siemensSB1233G2AI2AQ2", 1);
+  const cpuSupply = createElectricalComponent("supply24vdc", 1);
+  const boardSupply = createElectricalComponent("supply24vdc", 2);
+  const sensor = { ...createElectricalComponent("analogVoltageSource", 1), tag:"SensorRaw" };
+  const indicator = { ...createElectricalComponent("analogCurrentIndicator", 1), tag:"CommandRaw" };
+  const electrical = { components:[cpu,board,cpuSupply,boardSupply,sensor,indicator], wires:[] };
+  const wire = (from, fromPin, to, toPin) => {
+    const result = connectElectricalTerminals(electrical, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
+    assert.equal(result.ok, true, result.error);
+    electrical.wires.push(result.wire);
+    return result.wire.id;
+  };
+  board.backplaneCpuId = cpu.id;
+  board.ioMap.AI2.tag = "SensorRaw";
+  board.ioMap.AQ2.tag = "CommandRaw";
+  board.analogInputRanges = ["V10", "V5"];
+  board.analogOutputRanges = ["V10", "mA4-20"];
+  const cpuFeed = wire(cpuSupply, "+", cpu, "X80-1");
+  wire(cpuSupply, "−", cpu, "X80-5");
+  wire(boardSupply, "+", board, "X19-1");
+  const boardReturn = wire(boardSupply, "−", board, "X19-2");
+  wire(sensor, "SIG+", board, "X19-7");
+  wire(sensor, "SIG−", board, "X19-9");
+  wire(board, "X19-6", indicator, "SIG+");
+  const outputReturn = wire(board, "X19-10", indicator, "SIG−");
+  const project = normalizeImportedProject(JSON.parse(JSON.stringify({
+    name:"SB 1233 voltage-to-current conversion", electrical, rungs:[],
+    tags:[{ name:"SensorRaw", type:"INT", role:"input" }, { name:"CommandRaw", type:"INT", role:"output" }],
+    io:{ inputs:["SensorRaw"], outputs:["CommandRaw"] },
+  })));
+  const unit = {
+    language:"ST", outputs:["CommandRaw"],
+    compiled:compileStructuredText("CommandRaw := SensorRaw;", ["SensorRaw", "CommandRaw"]),
+  };
+  const check = (volts) => {
+    const { inputs } = simulateElectricalDiagram(project.electrical, { SensorRaw:volts });
+    const { writes } = executeProgramUnit(unit, inputs);
+    const { analogOutputs } = simulateElectricalDiagram(project.electrical, { SensorRaw:volts }, writes);
+    return [inputs.SensorRaw, writes.CommandRaw, analogOutputs.CommandRaw];
+  };
+  assert.deepEqual(check(2.5), [13824,13824,12]);
+  assert.deepEqual(check(5), [27648,27648,20]);
+  project.electrical.wires = electrical.wires.filter(({ id }) => id !== outputReturn);
+  assert.deepEqual(check(2.5), [13824,13824,undefined]);
+  for (const powerWire of [cpuFeed, boardReturn]) {
+    project.electrical.wires = electrical.wires.filter(({ id }) => id !== powerWire);
+    assert.deepEqual(check(2.5), [0,0,undefined]);
+  }
+}
+
 for (const model of ["siemensSM1232G2AQ8", "siemensSM1233G2AI4AQ4", "siemensSB1232G2AQ4"]) {
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
   const module = createElectricalComponent(model, 1);
