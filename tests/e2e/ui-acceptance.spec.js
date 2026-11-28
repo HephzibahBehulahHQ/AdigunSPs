@@ -2362,6 +2362,10 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["DVP28SV311S", "Delta Electronics", "filecenter.deltaww.com"],
     ["AS332T-A", "Delta Electronics", "filecenter.deltaww.com"],
     ["AHCPU530-EN", "Delta Electronics", "filecenter.deltaww.com"],
+    ["AFP0RC10CRM", "Panasonic Industry", "industry.panasonic.com"],
+    ["AFPXHC30PD", "Panasonic Industry", "industry.panasonic.com"],
+    ["AFP7CPS4RES", "Panasonic Industry", "industry.panasonic.com"],
+    ["AFPE224305", "Panasonic Industry", "industry.panasonic.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
