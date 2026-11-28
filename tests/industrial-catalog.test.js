@@ -48,7 +48,7 @@ assert.equal(Object.values(categoryCoverage).reduce((total, category) => total +
 assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 300, exactEditableModels: 5, verifiedTerminalMaps: 5 });
 assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 307, exactEditableModels: 3, verifiedTerminalMaps: 3 });
 assert.deepEqual(categoryCoverage["PLC controllers"], { references: 1006, exactEditableModels: 6, verifiedTerminalMaps: 6 });
-assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 4, verifiedTerminalMaps: 4 });
+assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 9, verifiedTerminalMaps: 9 });
 assert.equal(searchIndustrialCatalog({ query: "6AV2123-3DB32-0AW0" }).items[0].simulation.model, "siemensMtp400UnifiedBasic");
 for (const query of ["EL3062", "3044665", "3209578", "3211861", "5069-L320ERP", "2080-LC10-12AWA", "2711R-T4T"]) {
   const reference = searchIndustrialCatalog({ query }).items.find(({ identifier }) => identifier === query);

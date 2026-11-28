@@ -1114,7 +1114,7 @@ const additionalOperatorPanelReferences = [
     ],
   },
   {
-    manufacturer:"Schneider Electric", family:"Harmony ST6",
+    manufacturer:"Schneider Electric", family:"Harmony ST6", modelPrefix:"schneider",
     url:"https://productinfo.se.com/harmony_st6/harmony-st6-user-manual/English/EIO0000003527-05.pdf",
     identifiers:[
       "HMIST6400", "HMIST6500", "HMIST6200", "HMIST6600", "HMIST6700",
@@ -1245,11 +1245,13 @@ const additionalOperatorPanelReferences = [
       "6PMT50.0502-19B", "6PMT50.0702-19B", "6PMT50.101E-19B",
     ],
   },
-].flatMap(({ manufacturer, family, url, identifiers }) => identifiers.map((identifier) => ({
+].flatMap(({ manufacturer, family, url, identifiers, modelPrefix }) => identifiers.map((identifier) => ({
   manufacturer, identifier, family, category:"HMI devices",
   attributes:{ description:`${family} operator interface` },
   source:{ url, title:`${manufacturer} ${family} product documentation`, retrievedOn:"2026-11-28" },
-  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
+  simulation:modelPrefix
+    ? { status:"educational-model", model:`${modelPrefix}${identifier}`, limitations:"Ideal power-presence model for the documented three-terminal connector. Panel runtime is outside the model." }
+    : { status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
 const brPowerPanelReferences = [

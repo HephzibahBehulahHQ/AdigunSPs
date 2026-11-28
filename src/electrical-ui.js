@@ -180,6 +180,11 @@ export function electricalSymbolSvg(component) {
     case "siemensMtp700UnifiedBasic":
     case "siemensMtp1000UnifiedBasic":
     case "siemensMtp1200UnifiedBasic":
+    case "schneiderHMIST6200":
+    case "schneiderHMIST6400":
+    case "schneiderHMIST6500":
+    case "schneiderHMIST6600":
+    case "schneiderHMIST6700":
     case "siemensMtp400UnifiedBasic":body=`<rect x="18" y="5" width="60" height="33" rx="3" ${common}/><rect x="24" y="10" width="48" height="22" rx="1" ${common}/>${text(48,24,spec.panelModel,8)}`;break;
     case "buzzer":body=`${line(4,22,30,22)}<path d="M30 17h8l11-9v28l-11-9h-8z" ${common}/><path d="M56 15q12 7 0 14m5-19q17 12 0 24" ${common}/>${line(74,22,92,22)}`;break;
     case "heaterElement":body=`${line(4,22,24,22)}<rect x="24" y="9" width="48" height="26" ${common}/><path d="M29 27q5-16 10 0t10 0t10 0t10 0" ${common}/>${line(72,22,92,22)}`;break;

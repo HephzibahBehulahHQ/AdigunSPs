@@ -108,8 +108,15 @@ for (const type of types) {
   assert.deepEqual(run(true), [true,true,false], "an open coil return leaves the PLC command active but drops the load");
 }
 
-for (const size of [400, 700, 1000, 1200]) {
-  const panel = createElectricalComponent(`siemensMtp${size}UnifiedBasic`, 1);
+for (const [type, positive, negative, ground] of [
+  ...[400, 700, 1000, 1200].map(size => [`siemensMtp${size}UnifiedBasic`, "X80-1", "X80-2"]),
+  ["schneiderHMIST6200", "+", "-", "FG"],
+  ["schneiderHMIST6400", "+", "-", "FG"],
+  ["schneiderHMIST6500", "+", "-", "FG"],
+  ["schneiderHMIST6600", "+", "-", "FG"],
+  ["schneiderHMIST6700", "+", "-", "FG"],
+]) {
+  const panel = createElectricalComponent(type, 1);
   const supply = createElectricalComponent("supply24vdc", 1);
   const electrical = { components:[panel,supply], wires:[] };
   const wire = (sourcePin, panelPin) => {
@@ -118,10 +125,15 @@ for (const size of [400, 700, 1000, 1200]) {
     electrical.wires.push(result.wire);
   };
   const powered = (diagram = electrical) => simulateElectricalDiagram(diagram).energized[panel.id];
-  wire("+", "X80-1");
+  wire("+", positive);
   assert.equal(powered(), false);
-  wire("−", "X80-2");
-  const restored = normalizeImportedProject(JSON.parse(JSON.stringify({ name:`MTP${size} supply`, rungs:[], electrical }))).electrical;
+  if (ground) {
+    wire("−", ground);
+    assert.equal(powered(), false, "functional ground cannot power the input");
+    electrical.wires.pop();
+  }
+  wire("−", negative);
+  const restored = normalizeImportedProject(JSON.parse(JSON.stringify({ name:`${type} supply`, rungs:[], electrical }))).electrical;
   assert.equal(powered(restored), true);
   for (const voltage of [19.2,28.8,19.1,28.9]) {
     supply.nominalVoltageV = voltage;
@@ -129,8 +141,8 @@ for (const size of [400, 700, 1000, 1200]) {
   }
   supply.nominalVoltageV = 24;
   electrical.wires = [];
-  wire("−", "X80-1");
-  wire("+", "X80-2");
+  wire("−", positive);
+  wire("+", negative);
   assert.equal(powered(), false, "reversed supply polarity leaves the panel unpowered");
 }
 
