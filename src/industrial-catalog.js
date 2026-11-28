@@ -2412,6 +2412,77 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"AutomationDirect", family:"BRX",
+    url:"https://cdn.automationdirect.com/static/manuals/brxuserm/ch8.pdf",
+    groups:[
+      ["output", [
+        "BX-04DA-1", "BX-08DA-1", "BX-04DA-2B", "BX-08DA-2B", "BX-04DA-3",
+        "BX-08DA-3",
+      ]],
+      ["mixed input/output", [
+        "BX-2AD2DA-1", "BX-4AD2DA-1", "BX-2AD2DA-2B", "BX-4AD2DA-2B", "BX-2AD2DA-3",
+        "BX-4AD4DA-3", "BX-4RTD4DA-1", "BX-4THM4DA-1", "BX-4UT4DA-3",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"Productivity1000",
+    url:"https://cdn.automationdirect.com/static/manuals/p1userm/p1userm.html",
+    groups:[
+      ["output", [
+        "P1-04DAL-1", "P1-04DAL-2", "P1-08DAL-1", "P1-08DAL-2",
+      ]],
+      ["mixed input/output", [
+        "P1-4ADL2DAL-1", "P1-4ADL2DAL-2",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"Productivity2000",
+    url:"https://www.automationdirect.com/productivity/p2000/hardware/analog-outputs",
+    groups:[
+      ["output", [
+        "P2-04DA", "P2-04DA-1", "P2-04DA-2", "P2-04DAL-1", "P2-04DAL-2",
+        "P2-08DA-1", "P2-08DA-2", "P2-08DAL-1", "P2-08DAL-2", "P2-16DA-1",
+        "P2-16DA-2", "P2-16DAL-1", "P2-16DAL-2",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"Productivity3000",
+    url:"https://cdn.automationdirect.com/static/manuals/p3userm/p3userm.pdf",
+    groups:[
+      ["output", [
+        "P3-04DA", "P3-08DA-1", "P3-08DA-2", "P3-06DAS-1", "P3-06DAS-2",
+        "P3-16DA-1", "P3-16DA-2",
+      ]],
+      ["mixed input/output", [
+        "P3-8AD4DA-1", "P3-8AD4DA-2",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon TM3",
+    url:"https://product-help.schneider-electric.com/Machine%20Expert/V1.1/en/tm3aiohw/tm3aiohw/TM3_Analog_Output_Modules/TM3_Analog_Output_Modules.htm",
+    groups:[
+      ["output", [
+        "TM3AQ2", "TM3AQ2G", "TM3AQ4", "TM3AQ4G",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon X80",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA6ED2131203EN&p_File_Name=DIA6ED2131203EN.pdf&p_enDocType=Catalog",
+    groups:[
+      ["output", [
+        "BMXAMO0410", "BMXAMO0410H", "BMXAMO0802", "BMXAMO0802H",
+      ]],
+      ["mixed input/output", [
+        "BMXAMM0600", "BMXAMM0600H",
+      ]],
+    ],
+  },
+  {
     manufacturer:"Rockwell Automation", family:"ControlLogix 1756",
     url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/ap/logix-ap010_-en-p.pdf",
     groups:[
