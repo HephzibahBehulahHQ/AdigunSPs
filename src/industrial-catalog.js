@@ -1434,6 +1434,91 @@ const proFacePanelReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Panel wiring, physical interfaces, and operator-panel runtime are outside this catalog entry." },
 })));
 
+const mitsubishiDigitalIoReferences = [
+  {
+    family:"MELSEC iQ-R", channelGroup:"input",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcr/pmerit/io/spec.html",
+    identifiers:[
+      "RX40C7-TS", "RX40C7", "RX41C4-TS", "RX41C4", "RX42C4",
+      "RX70C4", "RX71C4", "RX72C4", "RX40PC6H", "RX40NC6H",
+      "RX41C6HS", "RX61C6HS", "RX40NC6B", "RX40NC6S-TS", "RX28",
+      "RX10-TS", "RX10",
+    ],
+  },
+  {
+    family:"MELSEC iQ-R", channelGroup:"output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcr/pmerit/io/spec.html",
+    identifiers:[
+      "RY40NT5P-TS", "RY40NT5P", "RY41NT2P-TS", "RY41NT2P", "RY42NT2P",
+      "RY40PT5P-TS", "RY40PT5P", "RY41PT1P-TS", "RY41PT1P", "RY42PT1P",
+      "RY41NT2H", "RY41PT2H", "RY40PT5B", "RY48PT20S-TS", "RY18R2A",
+      "RY10R2-TS", "RY10R2", "RY20S6",
+    ],
+  },
+  {
+    family:"MELSEC iQ-R", channelGroup:"mixed input/output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcr/pmerit/io/spec.html",
+    identifiers:[
+      "RH42C4NT2P",
+    ],
+  },
+  {
+    family:"MELSEC Q", channelGroup:"input",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcq/pmerit/io/index.html",
+    identifiers:[
+      "QX28", "QX70H", "QX70", "QX40", "QX40-TS",
+      "QX40-S1", "QX40H", "QX80", "QX80H", "QX80-TS",
+      "QX50", "QX10", "QX10-TS", "QX71", "QX41",
+      "QX41-S1", "QX41-S2", "QX81", "QX81-S2", "QX72",
+      "QX42", "QX42-S1", "QX82", "QX82-S1",
+    ],
+  },
+  {
+    family:"MELSEC Q", channelGroup:"output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcq/pmerit/io/index.html",
+    identifiers:[
+      "QY18A", "QY68A", "QY10", "QY10-TS", "QY22",
+      "QY40P", "QY40P-TS", "QY50", "QY80", "QY80-TS",
+      "QY71", "QY41H", "QY41P", "QY81P", "QY42P",
+      "QY82P",
+    ],
+  },
+  {
+    family:"MELSEC Q", channelGroup:"mixed input/output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcq/pmerit/io/index.html",
+    identifiers:[
+      "QX48Y57", "QH42P", "QX41Y41P",
+    ],
+  },
+  {
+    family:"MELSEC iQ-F", channelGroup:"input",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcf/pmerit/io/index.html",
+    identifiers:[
+      "FX5-16EX/ES",
+    ],
+  },
+  {
+    family:"MELSEC iQ-F", channelGroup:"output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcf/pmerit/io/index.html",
+    identifiers:[
+      "FX5-16EYR/ES", "FX5-16EYT/ES", "FX5-16EYT/ESS",
+    ],
+  },
+  {
+    family:"MELSEC iQ-F", channelGroup:"mixed input/output",
+    url:"https://www.mitsubishielectric.com/fa/products/cnt/plcf/pmerit/io/index.html",
+    identifiers:[
+      "FX5-32ER/ES", "FX5-32ET/ES", "FX5-32ET/ESS", "FX5-32ER/DS", "FX5-32ET/DS",
+      "FX5-32ET/DSS", "FX5-16ER/ES", "FX5-16ET/ES", "FX5-16ET/ESS",
+    ],
+  },
+].flatMap(({ family, channelGroup, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Mitsubishi Electric", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`${family} digital ${channelGroup} module`, catalogSignalGroup:channelGroup },
+  source:{ url, title:`Mitsubishi Electric ${family} digital I/O product lineup`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, and controller bus operation are outside this catalog entry." },
+})));
+
 const omronDigitalIoReferences = [
   {
     family:"NX", channelGroup:"input",
@@ -2267,6 +2352,7 @@ const industrialProductCatalog = Object.freeze([
   ...beckhoffSignalTerminalReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
+  ...mitsubishiDigitalIoReferences,
   ...siemensG2CpuReferences,
   ...legacySiemensCpuReferences,
   ...siemensG2ExpansionReferences,
