@@ -2373,6 +2373,10 @@ test("manufacturer reference lookup finds imported Finder and Doepke order codes
     ["6PPT50.0502-10A", "B&R Industrial Automation", "www.br-automation.com"],
     ["4PPC70.101N-23B", "B&R Industrial Automation", "www.br-automation.com"],
     ["4PPC650.101E-020", "B&R Industrial Automation", "www.br-automation.com"],
+    ["HMIGTO6315", "Schneider Electric", "download.se.com"],
+    ["HMIDT65X", "Schneider Electric", "productinfo.se.com"],
+    ["DOP-107SV", "Delta Electronics", "filecenter.deltaww.com"],
+    ["6PFT50.215C-10B", "B&R Industrial Automation", "www.br-automation.com"],
   ]) {
     await form.locator("input").fill(orderCode);
     await form.locator('button[type="submit"]').click();
