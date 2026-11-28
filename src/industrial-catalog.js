@@ -2411,6 +2411,47 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 })));
 
 const additionalAnalogIoReferences = [
+  {
+    manufacturer:"Schneider Electric", family:"Modicon TM5", url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
+    groups:[
+      ["input", ["TM5SAI2L", "TM5SAI2H", "TM5SAI4L", "TM5SAI4H"]],
+      ["output", ["TM5SAO2L", "TM5SAO2H", "TM5SAO4L", "TM5SAO4H"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon TM7", url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2140405EN",
+    groups:[
+      ["input", ["TM7BAI4VLA", "TM7BAI4CLA"]],
+      ["output", ["TM7BAO4VLA", "TM7BAO4CLA"]],
+      ["mixed input/output", ["TM7BAM4VLA", "TM7BAM4CLA"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Advantys STB", url:"https://www.se.com/fr/fr/faqs/FA222092/",
+    groups:[
+      ["output", ["STBAVO1250", "STBAVO1255", "STBAVO1265", "STBAVO0200", "STBACO0220", "STBACO8220", "STBACO1210", "STBACO1225", "STBACO0120"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Edge I/O NTS", url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2240601EN",
+    groups:[
+      ["input", ["NTSAMI0210", "NTSAMI0210H", "NTSAMI0400", "NTSAMI0420", "NTSAMI0800"]],
+      ["output", ["NTSAMO0210", "NTSAMO0210H", "NTSAMO0400", "NTSAMO0400H"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Edge I/O NTS", url:"https://download.se.com/files?p_Doc_Ref=EIO0000004794",
+    groups:[
+      ["output", ["NTSAHO0212H"]],
+    ],
+  },
+  ...[
+    ["750-552/025-000", "https://www.wago.com/global/i-o-systems/2-channel-analog-output/p/750-552_025-000"],
+    ["750-554/025-000", "https://www.wago.com/gb/io-systems/2-channel-analog-output/p/750-554_025-000"],
+    ["750-559/025-000", "https://www.wago.com/us/controllers-bus-couplers-i-o/4-channel-analog-output/p/750-559_025-000"],
+  ].map(([identifier, url]) => ({
+    manufacturer:"WAGO", family:"I/O System 750", url, groups:[["output", [identifier]]],
+  })),
   ...[
     ["AO810V2", "3BSE038415R1", "output"],
     ["AO815", "3BSE052605R1", "output"],
