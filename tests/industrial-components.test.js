@@ -766,10 +766,12 @@ for (const [model, input, output, signalPin, commonPin, relayPin] of [
   ac.nominalVoltageV = 80;
   assert.deepEqual(state(), [false,false]);
 }
-for (const model of ["siemensSM1232G2AQ8", "siemensSM1233G2AI4AQ4"]) {
+for (const model of ["siemensSM1232G2AQ8", "siemensSM1233G2AI4AQ4", "siemensSB1232G2AQ4"]) {
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
   const module = createElectricalComponent(model, 1);
   const mixed = model === "siemensSM1233G2AI4AQ4";
+  const signalBoard = model === "siemensSB1232G2AQ4";
+  const outputConnector = signalBoard ? "X19" : "X11";
   const cpuSupply = createElectricalComponent("supply24vdc", 1);
   const moduleSupply = createElectricalComponent("supply24vdc", 2);
   const voltage = { ...createElectricalComponent("analogVoltageIndicator", 1), tag:"VoltageRaw" };
@@ -781,14 +783,14 @@ for (const model of ["siemensSM1232G2AQ8", "siemensSM1233G2AI4AQ4"]) {
     diagram.wires.push(result.wire);
   };
   module.ioMap.AQ1.tag = "VoltageRaw";
-  module.ioMap[mixed ? "AQ4" : "AQ8"].tag = "CurrentRaw";
-  module.analogOutputRanges = [...Array(mixed ? 3 : 7).fill("V10"), "mA4-20"];
+  module.ioMap[mixed || signalBoard ? "AQ4" : "AQ8"].tag = "CurrentRaw";
+  module.analogOutputRanges = [...Array(mixed || signalBoard ? 3 : 7).fill("V10"), "mA4-20"];
   wire(cpuSupply, "+", cpu, "X80-1");
   wire(cpuSupply, "−", cpu, "X80-5");
-  wire(moduleSupply, "+", module, "X11-1");
-  wire(moduleSupply, "−", module, "X11-2");
-  wire(module, mixed ? "X11-3" : "X10-1", voltage, "SIG+");
-  wire(module, mixed ? "X11-4" : "X10-2", voltage, "SIG−");
+  wire(moduleSupply, "+", module, outputConnector + "-1");
+  wire(moduleSupply, "−", module, outputConnector + "-2");
+  wire(module, mixed || signalBoard ? outputConnector + "-3" : "X10-1", voltage, "SIG+");
+  wire(module, mixed || signalBoard ? outputConnector + "-4" : "X10-2", voltage, "SIG−");
   if (mixed) {
     const sensor = { ...createElectricalComponent("analogVoltageSource", 1), tag:"SensorRaw" };
     diagram.components.push(sensor);
@@ -797,8 +799,8 @@ for (const model of ["siemensSM1232G2AQ8", "siemensSM1233G2AI4AQ4"]) {
     wire(sensor, "SIG+", module, "X10-7");
     wire(sensor, "SIG−", module, "X10-8");
   }
-  wire(module, "X11-9", current, "SIG+");
-  wire(module, "X11-10", current, "SIG−");
+  wire(module, outputConnector + "-9", current, "SIG+");
+  wire(module, outputConnector + "-10", current, "SIG−");
   const simulate = (electrical = diagram) => simulateElectricalDiagram(electrical, { SensorRaw:2.5 }, { VoltageRaw:-13824, CurrentRaw:13824 });
   assert.deepEqual(simulate().analogOutputs, {}, "powered field wiring still needs an assigned CPU");
   module.backplaneCpuId = cpu.id;

@@ -19,6 +19,7 @@ const sm1221InputPins = Object.fromEntries(sm1221InputGroups.flatMap(({ inputs }
 const sb1231AnalogPins = Object.fromEntries([3,5,7,9].map((pin, index) => [
   `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
 ]));
+const sb1232AnalogPins = Object.fromEntries(Object.values(sb1231AnalogPins).map((pins, index) => [`AQ${index + 1}`, pins]));
 const sb1223InputPins = { I1:"X19-3", I2:"X19-5", I3:"X19-7", I4:"X19-9" };
 const sb1223OutputPins = { Q1:"X19-4", Q2:"X19-6", Q3:"X19-8", Q4:"X19-10" };
 const sb1222OutputPins = Object.fromEntries([3,5,7,9,4,6,8,10].map((pin, index) => [`Q${index + 1}`, `X19-${pin}`]));
@@ -362,6 +363,26 @@ export const electricalComponentCatalog = Object.freeze({
       ])),
     },
     simulationLimitations:"The model converts differential voltage or current to nominal PLC raw counts, with ideal two-wire and four-wire current sources and 4–20 mA wire-break detection. It requires a powered CPU, local DC supply and a complete signal circuit. Input filtering, transmitter compliance voltage and converter timing are outside the simulation.",
+  },
+  siemensSB1232G2AQ4: {
+    name:"Siemens S7-1200 G2 SB 1232 · 4 AQ · 6ES7232-4HD50-0XB0",
+    category:"PLC I/O modules", prefix:"AO", kind:"analog-output-module",
+    manufacturer:"Siemens", partNumber:"6ES7232-4HD50-0XB0", terminals:connectorPins("X19", 10),
+    channels:{ analogOutputs:Object.keys(sb1232AnalogPins), analogOutputPins:sb1232AnalogPins, powerPositivePin:"X19-1", powerNegativePin:"X19-2" },
+    backplaneCpuTypes:g2CompatibleCpuTypes, fieldSupply:g2DcSupply, analogRawFullScale:27648,
+    analogOutputRanges:g2AnalogOutputRanges,
+    source:{
+      title:"Siemens S7-1200 G2 SB 1232 AQ 4x14bit specifications",
+      url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/analog-signal-boards-sbs/sb-1232-aq-4x14bit?contentId=6Ob3JKhe1p~EBQUcEwg9Yg",
+      terminalMapSection:"Wiring diagram · X19",
+    },
+    terminalNotes:{
+      "X19-1":"Board supply L+", "X19-2":"Board supply M",
+      ...Object.fromEntries(Object.values(sb1232AnalogPins).flatMap(({ positive, negative }, index) => [
+        [positive,`Analog output AQ ${index}`], [negative,`Output return AQ ${index}M`],
+      ])),
+    },
+    simulationLimitations:"Ideal nominal PLC conversion drives a matching voltage or current indicator on a complete signal pair. A powered linked CPU and local DC supply are required. Load impedance, timing and device diagnostics are outside the model.",
   },
   siemensSM1232G2AQ8: {
     name:"Siemens S7-1200 G2 SM 1232 · 8 AQ · 6ES7232-4HF50-0XB0", category:"PLC I/O modules", prefix:"AO", kind:"analog-output-module",
