@@ -21,7 +21,7 @@ The JSON export lists ladder contact, coil, timer, counter, and MCR options alon
 
 Use the 10,000 distinct hardware target as an acquisition plan. Before counting a new part, record its exact order code and official evidence. Add a native schematic model only once the terminal topology is documented. Verify wiring, supported behavior, and project recovery before marking a simulation profile usable.
 
-The JSON field `hardwareByCatalogCategory` counts hardware references, references linked to an editable model for the exact manufacturer and order code, and those links with a verified terminal map. These are the catalog's categories. They include combined categories such as analog I/O, with acquisition targets for inputs and outputs tracked individually.
+The JSON field `hardwareByCatalogCategory` counts hardware references, references linked to an editable model for the exact manufacturer and order code, and those links with a verified terminal map. These are the catalog's categories. For digital I/O, `digitalIoBySignalGroup` counts input, output, mixed modules, and entries with insufficient direction metadata. Each record contributes once. A part listed in both source tables belongs to the mixed group. Unclassified entries remain outside the separate input and output tallies.
 
 ## First verified addition
 
