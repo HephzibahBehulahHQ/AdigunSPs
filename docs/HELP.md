@@ -60,7 +60,7 @@ In **Program Main**, choose LD, FBD, ST, or SFC. For a first ladder, add BOOL `S
 
 ## Components / Schematic
 
-Search, **Place component**, drag. Assign **Backplane CPU**. SB 1221 shares 1M. SB 1222/1223 drive L+/M (5/24V). 1214C loads use relay common 1L or transistor supply 2L+/2M. Set **Signal range** for SB 1231/1232/1233 channels and SM 1233 pairs/outputs. Readings use V/mA/°C. Use **Connect wire** to select endpoints and bends. Exit via **Select / Move**. **Replace** maps terminals. **Validate** checks wiring. **Closed** controls the knife. PLC-RSC switches 11–12/11–14. QUATTRO joins ports. PT 4-HESI models fuse trips. SM 1223 models sourcing/relay outputs. MTP/ST6 show power.
+Search, **Place component**, drag. Assign **Backplane CPU**. SB 1221 shares 1M. SB 1222/1223 drive L+/M (5/24V). 1214C loads use relay common 1L or transistor supply 2L+/2M. Set **Signal range** for SB 1231/1232/1233 channels and SM 1233 pairs/outputs. Readings use V/mA/°C/Ω. Use **Connect wire** to select endpoints and bends. Exit via **Select / Move**. **Replace** maps terminals. **Validate** checks wiring. **Closed** controls the knife. PLC-RSC switches 11–12/11–14. QUATTRO joins ports. PT 4-HESI models fuse trips. SM 1223 models sourcing/relay outputs. MTP/ST6 show power.
 
 ## HMI
 

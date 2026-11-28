@@ -27,6 +27,17 @@ const sb1231ThermocoupleRanges = {
   ].map(([type, minimum, maximum]) => [type, { label:`Type ${type} (°C)`, unit:"°C", minimum, maximum }])),
   mV80:{ label:"±80 mV", unit:"V", minimum:-0.08, maximum:0.08 },
 };
+const sb1231RtdRanges = {
+  ...Object.fromEntries([100,10,50,200,500,1000].map((ohms) => [
+    `Pt${ohms}`, { label:`Pt ${ohms} (°C)`, unit:"°C", minimum:-243, maximum:1000 },
+  ])),
+  Pt100Climatic:{ label:"Pt 100 climatic (°C)", unit:"°C", minimum:-145, maximum:155, countsPerDegree:100 },
+  ...Object.fromEntries([[150,176.383],[300,352.767],[600,705.534]].map(([maximum, overflowAbove]) => [
+    `Ohm${maximum}`, { label:`0–${maximum} Ω`, unit:"Ω", minimum:0, maximum, overflowAbove },
+  ])),
+};
+const rtdSensorTerminals = ["SIG+","SIG−","I+","I−"];
+const rtdSensorPairs = [["SIG+","I+"],["SIG−","I−"]];
 const sb1231AnalogPins = Object.fromEntries([3,5,7,9].map((pin, index) => [
   `AI${index + 1}`, { positive:`X19-${pin}`, negative:`X19-${pin + 1}` },
 ]));
@@ -335,6 +346,31 @@ export const electricalComponentCatalog = Object.freeze({
     },
     simulationLimitations:"Two input common groups accept either DC polarity. The ideal normally open contacts need a powered assigned CPU and a nominal 24 V DC relay control supply on X11. The separate load connects through 1L. Contact ratings, switching delay, minimum load and current limits are outside the model.",
   },
+  siemensSB1231G2RTD2: {
+    name:"Siemens S7-1200 G2 SB 1231 · 2 RTD · 6ES7231-5PB50-0XB0",
+    category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
+    manufacturer:"Siemens", partNumber:"6ES7231-5PB50-0XB0",
+    terminalLayout:connectorPins("X19", 10), terminals:connectorPins("X19", 8),
+    channels:{ analogInputs:["AI1","AI2"], analogInputPins:{
+      AI1:{ positive:"X19-5", negative:"X19-7", excitationPositive:"X19-1", excitationNegative:"X19-3" },
+      AI2:{ positive:"X19-6", negative:"X19-8", excitationPositive:"X19-2", excitationNegative:"X19-4" },
+    } },
+    backplaneCpuTypes:g2CompatibleCpuTypes, analogInputRanges:sb1231RtdRanges,
+    analogRangeGroupSize:1, analogRawFullScale:27648,
+    source:{
+      title:"Siemens S7-1200 G2 SB 1231 AI 2xRTD specifications",
+      url:"https://docs.tia.siemens.cloud/r/fail_safe_modules_manual_collection_enus_21/device-specific-information/s7-1200-fail-safe-modules/s7-1200-g2-programmable-logic-controller/technical-specifications/analog-signal-boards-sbs/sb-1231-ai-2xrtd?contentId=z28SMNr0h2xjITThaAiGWA",
+      terminalMapSection:"Wiring diagram · X19",
+    },
+    terminalNotes:{
+      "X19-1":"AI I0+ excitation", "X19-2":"AI I1+ excitation",
+      "X19-3":"AI I0− excitation", "X19-4":"AI I1− excitation",
+      "X19-5":"AI M0+ sense", "X19-6":"AI M1+ sense",
+      "X19-7":"AI M0− sense", "X19-8":"AI M1− sense",
+      "X19-9":"Unassigned · display only", "X19-10":"Unassigned · display only",
+    },
+    simulationLimitations:"CPU-powered model checks ideal sense and excitation paths to a simulated sensor. Supports IEC platinum Celsius ranges and 150, 300, and 600 ohm ranges. The source supplies the measured value. Lead resistance, sensor curves, excitation current, timing, other sensor families and Fahrenheit are outside the model.",
+  },
   siemensSB1231G2TC4: {
     name:"Siemens S7-1200 G2 SB 1231 · 4 TC · 6ES7231-5QD50-0XB0",
     category:"PLC I/O modules", prefix:"AI", kind:"analog-input-module",
@@ -514,6 +550,8 @@ export const electricalComponentCatalog = Object.freeze({
   temperatureSwitchNC: { name:"Temperature switch · NC simulation", category:"Sensors", prefix:"B", terminals:["21","22"], kind:"contact", normallyClosed:true },
   floatSwitchNO: { name:"Float switch · NO simulation", category:"Sensors", prefix:"B", terminals:["13","14"], kind:"contact", normallyClosed:false },
   analogSignalSource: { name:"analog signal source · scalar simulation", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"tag-scaled scalar; no voltage physics" },
+  rtdTemperatureSource: { name:"RTD temperature source · °C", category:"Sensors", prefix:"B", terminals:rtdSensorTerminals, sensorPairs:rtdSensorPairs, kind:"analog-signal-source", analogSignalUnit:"°C", signalModel:"Ideal RTD temperature (°C)" },
+  resistanceSource: { name:"Resistance source · ohms", category:"Sensors", prefix:"B", terminals:rtdSensorTerminals, sensorPairs:rtdSensorPairs, kind:"analog-signal-source", analogSignalUnit:"Ω", signalModel:"Ideal resistance (Ω)" },
   thermocoupleTemperatureSource: { name:"Thermocouple temperature source · °C", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"Ideal compensated thermocouple temperature (°C)", analogSignalUnit:"°C" },
   analogVoltageSource: { name:"Differential voltage source · volts", category:"Sensors", prefix:"B", terminals:["SIG+","SIG−"], kind:"analog-signal-source", signalModel:"Ideal differential voltage (V)", analogSignalUnit:"V" },
   analogCurrentSource: {
@@ -1008,6 +1046,7 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
       for (const { commonPins:[first, second] } of spec.relayOutputGroups || []) {
         addEdge(key(component.id, first), key(component.id, second));
       }
+      for (const [first, second] of spec.sensorPairs || []) addEdge(key(component.id, first), key(component.id, second));
       if (spec.kind === "junction") for (let i = 0; i < spec.terminals.length; i++) for (let j = i + 1; j < spec.terminals.length; j++) addEdge(key(component.id, spec.terminals[i]), key(component.id, spec.terminals[j]));
       else if (spec.kind === "power-converter") addEdge(key(component.id,"−A"),key(component.id,"−B"));
       else if (spec.kind === "pass-through") addEdge(key(component.id,spec.terminals[0]),key(component.id,spec.terminals[1]));
@@ -1180,7 +1219,7 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
     for (const [channelIndex, channel] of (spec.channels.analogInputs || []).entries()) {
       const tag = controller.ioMap?.[channel]?.tag;
       if (!tag) continue;
-      const { positive:positivePin, negative:negativePin } = spec.channels.analogInputPins?.[channel] ||
+      const { positive:positivePin, negative:negativePin, excitationPositive, excitationNegative } = spec.channels.analogInputPins?.[channel] ||
         { positive:`${channel}+`, negative:`${channel}−` };
       const range = spec.analogInputRanges ? spec.analogInputRanges[electricalAnalogRangeId(controller,
         Math.floor(channelIndex / spec.analogRangeGroupSize))] : null;
@@ -1189,6 +1228,8 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
       const signals = all.filter((candidate) => {
         const source = electricalComponentCatalog[candidate.type];
         if (candidate.tag !== tag || source?.kind !== "analog-signal-source") return false;
+        if (excitationPositive && (!source.sensorPairs ||
+            !pairedConnected(candidate, "I+", "I−", controller, excitationPositive, excitationNegative))) return false;
         if (source.signalLoop) {
           const { supplyPin, outputPin, minimumVoltageV, maximumVoltageV } = source.signalLoop;
           const transmitterOutput = key(candidate.id, outputPin);
@@ -1219,6 +1260,12 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
           message:`${controller.reference} ${channel}: 4–20 mA signal loop is open or below the wire-break threshold.` });
         continue;
       }
+      if (excitationPositive && !signal) {
+        analogInputs[tag] = 32767;
+        analogFaults.push({ code:"analog-wire-break", componentId:controller.id, channel,
+          message:`${controller.reference} ${channel}: RTD sense or excitation circuit is incomplete.` });
+        continue;
+      }
       if (range?.unit === "°C" && signals.length === 0) {
         analogFaults.push({ code:"analog-wire-break", componentId:controller.id, channel,
           message:`${controller.reference} ${channel}: thermocouple circuit is open.` });
@@ -1226,7 +1273,10 @@ export function simulateElectricalDiagram(diagram, inputStates = {}, outputState
       }
       if (!signal || !Number.isFinite(value)) continue;
       if (range?.unit === "°C") {
-        analogInputs[tag] = value < range.minimum ? -32768 : value > range.maximum ? 32767 : Math.round(value * 10);
+        analogInputs[tag] = value < range.minimum ? -32768 : value > range.maximum ? 32767 : Math.round(value * (range.countsPerDegree || 10));
+      } else if (range?.unit === "Ω") {
+        analogInputs[tag] = value > range.overflowAbove ? 32767 : Math.min(32511,
+          Math.round(Math.max(0, value) / range.maximum * spec.analogRawFullScale));
       } else if (range) {
         const limited = Math.max(range.minimum, Math.min(range.maximum, value));
         const fraction = range.unit === "V" ? limited / range.maximum : (limited - range.minimum) / (range.maximum - range.minimum);
