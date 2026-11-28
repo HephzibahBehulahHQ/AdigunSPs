@@ -740,6 +740,47 @@ const unifiedComfortPanels = [
   simulation: { status: "reference-only", model: null, limitations: "Manufacturer order reference. Panel wiring, display hardware, and vendor HMI runtime are outside the simulation." },
 }));
 
+const deltaControllerReferences = [
+  {
+    family:"DVP", url:"https://filecenter.deltaww.com/Products/download/06/060303/Catalogue/DELTA_IA-PLC_DVP_TP_C_EN_20240814.pdf",
+    identifiers:[
+      "DVP28SV11T2", "DVP14SS211R", "DVP28SV311T", "DVP28SV311R", "DVP28SV311S",
+      "DVP28SV11R2", "DVP28SV11S2", "DVP24SV11T2", "DVP28SS211R", "DVP28SS211T",
+      "DVP28SS211S", "DVP14SS211T", "DVP12SS211S", "DVP28SA211R", "DVP28SA211T",
+      "DVP28SA211S", "DVP12SA211R", "DVP12SA211T", "DVP20SX311T", "DVP20SX211R",
+      "DVP20SX211T", "DVP20SX211S", "DVP26SE11R", "DVP26SE11T", "DVP26SE11S",
+      "DVP12SE11R", "DVP12SE11T", "DVP80ES300T", "DVP32ES311T", "DVP32ES300T",
+      "DVP32ES300R", "DVP48ES300T", "DVP48ES300R", "DVP64ES300T", "DVP64ES300R",
+      "DVP80ES300R", "DVP16ES200R", "DVP16ES200T", "DVP24ES200R", "DVP24ES200T",
+      "DVP32ES200R", "DVP32ES200T", "DVP32ES211T", "DVP40ES200R", "DVP40ES200T",
+      "DVP60ES200R", "DVP60ES200T", "DVP80ES200R", "DVP80ES200T", "DVP22EX300T",
+      "DVP36EX300T", "DVP20EX200R", "DVP20EX200T", "DVP30EX200R", "DVP30EX200T",
+    ],
+  },
+  {
+    family:"AS", url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_AS_C_EN_20250107.pdf",
+    identifiers:[
+      "AS332T-A", "AS228T-A", "AS332P-A", "AS324MT-A", "AS320T-B",
+      "AS320P-B", "AS300N-A", "AS228P-A", "AS228R-A", "AS218TX-A",
+      "AS218PX-A", "AS218RX-A", "AS132T-A", "AS132P-A", "AS132R-A",
+      "AS148T-A", "AS148P-A", "AS148R-A", "AS164T-A", "AS164P-A",
+      "AS164R-A",
+    ],
+  },
+  {
+    family:"AH", url:"https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_ALL_OM_EN_20190815.pdf",
+    identifiers:[
+      "AHCPU500-EN", "AHCPU510-EN", "AHCPU511-EN", "AHCPU520-EN", "AHCPU521-EN",
+      "AHCPU530-EN",
+    ],
+  },
+].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Delta Electronics", identifier, family, category:"PLC controllers",
+  attributes:{ description:`Delta ${family} programmable controller` },
+  source:{ url, title:`Delta Electronics ${family} controller catalog`, retrievedOn:"2026-11-28" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, physical I/O, and controller runtime are outside this catalog entry." },
+})));
+
 const schneiderModiconControllerReferences = [
   {
     family:"Modicon M221",
@@ -1742,6 +1783,7 @@ const industrialProductCatalog = Object.freeze([
   ...omronControllerReferences,
   ...mitsubishiControllerReferences,
   ...schneiderModiconControllerReferences,
+  ...deltaControllerReferences,
   ...rockwellMicro800References,
   ...rockwellCompactLogixReferences,
   ...rockwellControlLogixReferences,
