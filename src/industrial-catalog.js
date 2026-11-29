@@ -1748,6 +1748,29 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon X80", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000002626",
+    identifiers:[
+      "BMXDAI1602H", "BMXDAI1603H", "BMXDAI1604H", "BMXDAI1614H", "BMXDAI1615H",
+      "BMXDDI1602H", "BMXDDI1603H", "BMXDDI3203H", "BMXDDI3232H", "BMXDDI3202KH",
+    ],
+  },
+  {
+    family:"Modicon X80", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000002626",
+    identifiers:[
+      "BMXDAO1615H", "BMXDDO3202H", "BMXDRA0805", "BMXDRA0805H", "BMXDRA0815H",
+      "BMXDRA1605H", "BMXDRC0805H",
+    ],
+  },
+  {
+    family:"Modicon X80", signal:"output",
+    url:"https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/0698V00000mTZV7QAO",
+    identifiers:[
+      "BMXDDO3202KC", "BMXDDO6402KC",
+    ],
+  },
+  {
     family:"Modicon Premium", signal:"input",
     url:"https://iportal.se.com/Contents/docs/SQD-TSXTLYEX_User%20guide.pdf",
     identifiers:[
