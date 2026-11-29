@@ -1748,6 +1748,50 @@ const beckhoffFieldDigitalReferences = [
 
 const siemensLegacyDigitalReferences = [
   {
+    family:"SIMATIC ET 200pro", signal:"input", title:"Siemens ET 200pro module ordering documentation",
+    url:"https://cache.industry.siemens.com/dl/files/852/21210852/att_857898/v1/et200pro_operating_instructions_en-US_en-US.pdf",
+    identifiers:[
+      "6ES7141-4BF00-0AA0", "6ES7141-4BF00-0AB0", "6ES7141-4BH00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200pro", signal:"output", title:"Siemens ET 200pro module ordering documentation",
+    url:"https://cache.industry.siemens.com/dl/files/852/21210852/att_857898/v1/et200pro_operating_instructions_en-US_en-US.pdf",
+    identifiers:[
+      "6ES7142-4BD00-0AA0", "6ES7142-4BD00-0AB0", "6ES7142-4BF00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200pro", signal:"mixed input/output", title:"Siemens ET 200pro module ordering documentation",
+    url:"https://cache.industry.siemens.com/dl/files/852/21210852/att_857898/v1/et200pro_operating_instructions_en-US_en-US.pdf",
+    identifiers:[
+      "6ES7143-4BF50-0AA0", "6ES7143-4BF00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200eco PN", signal:"input", title:"Siemens ET 200eco PN module ordering documentation",
+    url:"https://mall.industry.siemens.com/tst/Api/Catalog/ExportInformation?catalogItemId=ET200_ECOPN&lang=en",
+    identifiers:[
+      "6ES7141-6BF00-0AB0", "6ES7141-6BG00-0AB0", "6ES7141-6BG00-0BB0", "6ES7141-6BH00-0AB0",
+      "6ES7141-6BH00-0BB0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200eco PN", signal:"output", title:"Siemens ET 200eco PN module ordering documentation",
+    url:"https://mall.industry.siemens.com/tst/Api/Catalog/ExportInformation?catalogItemId=ET200_ECOPN&lang=en",
+    identifiers:[
+      "6ES7142-6BF00-0AB0", "6ES7142-6BF50-0AB0", "6ES7142-6BG00-0BB0", "6ES7142-6BG00-0AB0",
+      "6ES7142-6BH00-0AB0", "6ES7142-6BR00-0AB0", "6ES7142-6BR00-0BB0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200eco PN", signal:"mixed input/output", title:"Siemens ET 200eco PN module ordering documentation",
+    url:"https://mall.industry.siemens.com/tst/Api/Catalog/ExportInformation?catalogItemId=ET200_ECOPN&lang=en",
+    identifiers:[
+      "6ES7143-6BH00-0BB0",
+    ],
+  },
+  {
     family:"SIMATIC ET 200S", signal:"input", title:"Siemens ET 200S module ordering list",
     url:"https://support.industry.siemens.com/cs/attachments/63097785/EtherNet_IP_Modules_List_201200717.pdf",
     identifiers:[
