@@ -1748,6 +1748,33 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon Quantum", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=35010516K01000",
+    identifiers:[
+      "140DAI34000", "140DAI44000", "140DAI54000", "140DAI54300", "140DAI74000",
+      "140DDI84100", "140DDI67300", "140DAI35300", "140DAI45300", "140DAI55300",
+      "140DAI75300", "140DDI15310", "140DDI35300", "140DDI35310", "140DDI85300",
+      "140DSI35300", "140DII33000", "140SDI95300S",
+    ],
+  },
+  {
+    family:"Modicon Quantum", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=35010516K01000",
+    identifiers:[
+      "140DDO15310", "140DDO35300", "140DDO35301", "140DDO35310", "140DDO36400",
+      "140DDO84300", "140DDO88500", "140DAO84000", "140DAO84010", "140DAO84210",
+      "140DAO84220", "140DAO85300", "140DRA84000", "140DRC83000", "140DVO85300",
+      "140DIO33000", "140SDO95300S",
+    ],
+  },
+  {
+    family:"Modicon Quantum", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=35010516K01000",
+    identifiers:[
+      "140DDM39000", "140DDM69000", "140DAM59000",
+    ],
+  },
+  {
     family:"Modicon Momentum", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=31001697K01000&p_File_Name=31001697_K01_000_22.pdf&p_enDocType=User+guide",
     identifiers:[
