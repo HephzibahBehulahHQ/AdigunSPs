@@ -1748,6 +1748,35 @@ const beckhoffFieldDigitalReferences = [
 
 const siemensLegacyDigitalReferences = [
   {
+    family:"SIMATIC S7-200 SMART", signal:"input", title:"Siemens S7-200 SMART system manual",
+    url:"https://cache.industry.siemens.com/dl/files/610/109745610/att_1154700/v1/s7-200_SMART_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7288-2DE08-0AA0",
+      "6ES7288-2DE16-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 SMART", signal:"output", title:"Siemens S7-200 SMART system manual",
+    url:"https://cache.industry.siemens.com/dl/files/610/109745610/att_1154700/v1/s7-200_SMART_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7288-2DT08-0AA0",
+      "6ES7288-2DR08-0AA0",
+      "6ES7288-2QR16-0AA0",
+      "6ES7288-2QT16-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 SMART", signal:"mixed input/output", title:"Siemens S7-200 SMART system manual",
+    url:"https://cache.industry.siemens.com/dl/files/610/109745610/att_1154700/v1/s7-200_SMART_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7288-2DT16-0AA0",
+      "6ES7288-2DR16-0AA0",
+      "6ES7288-2DT32-0AA0",
+      "6ES7288-2DR32-0AA0",
+      "6ES7288-5DT04-0AA0",
+    ],
+  },
+  {
     family:"SIMATIC S7-200 EM 221", signal:"input", title:"Siemens S7-200 system manual ordering list",
     url:"https://cache.industry.siemens.com/dl/files/154/1109154/att_21074/v1/S7-200_e.pdf",
     identifiers:[
