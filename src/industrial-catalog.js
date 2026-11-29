@@ -1748,6 +1748,21 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon TM7", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2140405EN",
+    identifiers:["TM7BDI8B", "TM7BDI16B", "TM7BDI16A"],
+  },
+  {
+    family:"Modicon TM7", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2140405EN",
+    identifiers:["TM7BDO8TAB"],
+  },
+  {
+    family:"Modicon TM7", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2140405EN",
+    identifiers:["TM7BDM8B", "TM7BDM16A", "TM7BDM16B"],
+  },
+  {
     family:"Modicon TM5", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=EIO0000001058",
     identifiers:[
