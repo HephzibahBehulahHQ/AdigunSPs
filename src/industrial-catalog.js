@@ -2412,6 +2412,86 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"LS ELECTRIC", family:"MASTER-K K200S/K300S", url:"https://sol.ls-electric.com/uploads/document/17004633393950/Catalog%20for%20Master-K.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["G4F-DA1A", "G4F-DA2V", "G4F-DA3V", "G4F-DA2I", "G4F-DA3I", "G6F-DA2V", "G6F-DA2I"]],
+    ],
+  },
+  {
+    manufacturer:"LS ELECTRIC", family:"MASTER-K K1000S", url:"https://ssq.ls-electric.com/kr/ko/product/document/6542", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["G3F-DA3V", "G3F-DA3I"]],
+    ],
+  },
+  {
+    manufacturer:"LS ELECTRIC", family:"MASTER-K K80S/K120S", url:"https://sol.ls-electric.com/uploads/document/17004633393950/Catalog%20for%20Master-K.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["G7F-DA2I", "G7F-DA2V"]],
+      ["input", ["G7F-AD2A", "G7F-AD2B"]],
+      ["mixed input/output", ["G7F-ADHA", "G7F-ADHB", "G7F-ADHC"]],
+    ],
+  },
+  {
+    manufacturer:"LS ELECTRIC", family:"XGT", url:"https://ssq.ls-electric.com/kr/ko/dlcenter/document/11633", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["XGF-DA4S"]],
+    ],
+  },
+  {
+    manufacturer:"LS ELECTRIC", family:"XGT", url:"https://sol.ls-electric.com/uploads/document/17197971576250/XGF-DC4H_Manual_V1.4_202406_EN.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["XGF-DC4H"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Momentum", url:"https://download.se.com/files?p_Doc_Ref=DCE_MOMENTUM", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["170AAO12000"]],
+      ["input", ["170AAI03000", "170AAI14000"]],
+      ["mixed input/output", ["170AMM09000", "170AMM09001", "170AMM11030"]],
+    ],
+  },
+  {
+    manufacturer:"Schneider Electric", family:"Modicon Momentum", url:"https://download.se.com/files?p_Doc_Ref=31001697K01000&p_File_Name=31001697_K01_000_22.pdf&p_enDocType=User+guide", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["170AAO92100"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"GX", url:"https://www.ia.omron.com/data_pdf/cat/gx_ds_e_9_16_csm1003469.pdf?id=2953", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["GX-DA0271"]],
+      ["input", ["GX-AD0471"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"CRT1", url:"https://www.ia.omron.com/products/family/1825/specification.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["CRT1-DA02"]],
+      ["input", ["CRT1-AD04"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"CRT1", url:"https://www.ia.omron.com/products/family/2042/lineup.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["CRT1-VDA02ML", "CRT1-VDA02S"]],
+      ["input", ["CRT1-VAD04ML", "CRT1-VAD04S"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"DRT2", url:"https://www.ia.omron.com/products/family/147/lineup.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["DRT2-DA02"]],
+      ["input", ["DRT2-AD04", "DRT2-AD04H"]],
+    ],
+  },
+  {
+    manufacturer:"OMRON", family:"SmartSlice GRT1", url:"https://www.ia.omron.com/data_pdf/cat/crt1_crt1b_componet_p056-e1_17_21_csm2176.pdf?id=2626", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["GRT1-DA2C", "GRT1-DA2V"]],
+    ],
+  },
+  {
     manufacturer:"Siemens", family:"SIMATIC S7-300", url:"https://support.industry.siemens.com/cs/attachments/8859629/s7300_module_data_manual_en-US_en-US.pdf", retrievedOn:"2026-11-29",
     groups:[
       ["output", ["6ES7332-5HB01-0AB0", "6ES7332-5HD01-0AB0", "6ES7332-5HF00-0AB0", "6ES7332-8TF01-0AB0", "6ES7332-7ND02-0AB0"]],
