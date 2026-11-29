@@ -1746,7 +1746,26 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
-const siemensS7400DigitalReferences = [
+const siemensLegacyDigitalReferences = [
+  {
+    family:"SIMATIC ET 200S", signal:"input", title:"Siemens ET 200S module ordering list",
+    url:"https://support.industry.siemens.com/cs/attachments/63097785/EtherNet_IP_Modules_List_201200717.pdf",
+    identifiers:[
+      "6ES7131-4BB01-0AA0", "6ES7131-4BB01-0AB0", "6ES7131-4BD01-0AA0", "6ES7131-4BD01-0AB0",
+      "6ES7131-4BD51-0AA0", "6ES7131-4BF00-0AA0", "6ES7131-4CD02-0AB0", "6ES7131-4EB00-0AB0",
+      "6ES7131-4FB00-0AB0", "6ES7131-4RD00-0AB0",
+    ],
+  },
+  {
+    family:"SIMATIC ET 200S", signal:"output", title:"Siemens ET 200S module ordering list",
+    url:"https://support.industry.siemens.com/cs/attachments/63097785/EtherNet_IP_Modules_List_201200717.pdf",
+    identifiers:[
+      "6ES7132-4BB01-0AA0", "6ES7132-4BB01-0AB0", "6ES7132-4BB31-0AA0", "6ES7132-4BB31-0AB0",
+      "6ES7132-4BD00-0AB0", "6ES7132-4BD02-0AA0", "6ES7132-4BD30-0AB0", "6ES7132-4BD32-0AA0",
+      "6ES7132-4BD50-0AA0", "6ES7132-4BF00-0AA0", "6ES7132-4FB01-0AB0", "6ES7132-4HB01-0AB0",
+      "6ES7132-4HB12-0AB0", "6ES7132-4HB50-0AB0",
+    ],
+  },
   {
     family:"SIMATIC S7-400 SM 421", signal:"input", url:"https://cache.industry.siemens.com/dl/files/740/1117740/att_903877/v1/module_data_en_en-US.pdf",
     identifiers:[
@@ -1773,10 +1792,10 @@ const siemensS7400DigitalReferences = [
       "6ES7422-1FH00-0AB0",
     ],
   },
-].flatMap(({ family, signal, url, identifiers }) => identifiers.map((identifier) => ({
+].flatMap(({ family, signal, url, title = "SIMATIC S7-400 module documentation", identifiers }) => identifiers.map((identifier) => ({
   manufacturer:"Siemens", identifier, family, category:"Digital I/O modules",
   attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
-  source:{ url, title:"SIMATIC S7-400 module documentation", retrievedOn:"2026-11-29" },
+  source:{ url, title, retrievedOn:"2026-11-29" },
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
 })));
 
@@ -3839,7 +3858,7 @@ const industrialProductCatalog = Object.freeze([
   ...brDigitalIoReferences,
   ...siemensEt200spHaDigitalReferences,
   ...siemensS7300DigitalReferences,
-  ...siemensS7400DigitalReferences,
+  ...siemensLegacyDigitalReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
