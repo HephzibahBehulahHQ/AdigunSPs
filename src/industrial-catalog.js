@@ -1748,6 +1748,51 @@ const beckhoffFieldDigitalReferences = [
 
 const siemensLegacyDigitalReferences = [
   {
+    family:"SIMATIC S7-200 EM 221", signal:"input", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/154/1109154/att_21074/v1/S7-200_e.pdf",
+    identifiers:[
+      "6ES7221-1BF00-0XA0", "6ES7221-1EF00-0XA0", "6ES7221-1BF10-0XA0", "6ES7221-1JF00-0XA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 EM 222", signal:"output", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/154/1109154/att_21074/v1/S7-200_e.pdf",
+    identifiers:[
+      "6ES7222-1BF00-0XA0", "6ES7222-1HF00-0XA0", "6ES7222-1EF00-0XA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 EM 223", signal:"mixed input/output", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/154/1109154/att_21074/v1/S7-200_e.pdf",
+    identifiers:[
+      "6ES7223-1BF00-0XA0", "6ES7223-1HF00-0XA0", "6ES7223-1EF00-0XA0", "6ES7223-1PH00-0XA0",
+      "6ES7223-1BH00-0XA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 EM 221", signal:"input", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/582/1109582/att_22063/v1/s7200_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7221-1BF22-0XA0", "6ES7221-1EF22-0XA0", "6ES7221-1BH22-0XA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 EM 222", signal:"output", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/582/1109582/att_22063/v1/s7200_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7222-1BF22-0XA0", "6ES7222-1HF22-0XA0", "6ES7222-1EF22-0XA0", "6ES7222-1BD22-0XA0",
+      "6ES7222-1HD22-0XA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-200 EM 223", signal:"mixed input/output", title:"Siemens S7-200 system manual ordering list",
+    url:"https://cache.industry.siemens.com/dl/files/582/1109582/att_22063/v1/s7200_system_manual_en-US.pdf",
+    identifiers:[
+      "6ES7223-1BF22-0XA0", "6ES7223-1HF22-0XA0", "6ES7223-1BH22-0XA0", "6ES7223-1PH22-0XA0",
+      "6ES7223-1BL22-0XA0", "6ES7223-1PL22-0XA0", "6ES7223-1BM22-0XA0", "6ES7223-1PM22-0XA0",
+    ],
+  },
+  {
     family:"SIMATIC ET 200pro", signal:"input", title:"Siemens ET 200pro module ordering documentation",
     url:"https://cache.industry.siemens.com/dl/files/852/21210852/att_857898/v1/et200pro_operating_instructions_en-US_en-US.pdf",
     identifiers:[
