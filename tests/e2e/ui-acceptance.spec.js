@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["X67DI1371.L08", "B&R Industrial Automation", "www.br-automation.com"],
+    ["X67DM1321.L12-1", "B&R Industrial Automation", "www.br-automation.com"],
     ["X20DI9371", "B&R Industrial Automation", "www.br-automation.com"],
     ["X20cDO4332-1", "B&R Industrial Automation", "www.br-automation.com"],
     ["X20DMF320", "B&R Industrial Automation", "www.br-automation.com"],

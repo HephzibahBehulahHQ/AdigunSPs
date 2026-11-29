@@ -1748,6 +1748,25 @@ const beckhoffFieldDigitalReferences = [
 
 const brDigitalIoReferences = [
   {
+    family:"X67", url:"https://www.br-automation.com/en/products/io-systems/x67-system/digital-input-modules/", signal:"input",
+    identifiers:[
+      "X67DI1371", "X67DI1371.L08", "X67DI1371.L12", "X67DI1372",
+    ],
+  },
+  {
+    family:"X67", url:"https://www.br-automation.com/en-gb/products/io-systems/x67-system/digital-output-modules/", signal:"output",
+    identifiers:[
+      "X67DO1332", "X67DO9332.L12",
+    ],
+  },
+  {
+    family:"X67", url:"https://www.br-automation.com/en-gb/products/io-systems/x67-system/digital-output-modules/", signal:"mixed input/output",
+    identifiers:[
+      "X67DM1321", "X67DM1321.L08", "X67DM1321.L12", "X67DM1321.L12-1",
+      "X67DM9321", "X67DM9321.L12", "X67DM9331.L12", "X67DV1311.L08",
+    ],
+  },
+  {
     family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/digital-inputs/", signal:"input",
     identifiers:[
       "X20DI0471", "X20DI2371", "X20DI2372", "X20DI2377", "X20DI4371", "X20DI4372",
