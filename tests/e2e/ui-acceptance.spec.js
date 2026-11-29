@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["TWDDDO8UT", "Schneider Electric", "www.se.com"],
+    ["TWDDMM24DRF", "Schneider Electric", "www.se.com"],
     ["STBDDI3725KC", "Schneider Electric", "iportal.se.com"],
     ["STBDDO3705KS", "Schneider Electric", "iportal.se.com"],
     ["TM5C12D6T6L", "Schneider Electric", "download.se.com"],
