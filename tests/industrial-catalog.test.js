@@ -4,9 +4,9 @@ import { industrialProductCatalog, searchIndustrialCatalog, validateIndustrialCa
 
 const validation = validateIndustrialCatalog();
 assert.equal(validation.ok, true, validation.errors.join(", "));
-assert.equal(validation.count, 13442, "catalog has 13442 distinct provenance-backed product references");
+assert.equal(validation.count, 13480, "catalog has 13480 distinct provenance-backed product references");
 assert.equal(validation.unique, validation.count);
-assert.equal(new Set(industrialProductCatalog.map(({ manufacturer, identifier }) => `${manufacturer}|${identifier}`)).size, 13442);
+assert.equal(new Set(industrialProductCatalog.map(({ manufacturer, identifier }) => `${manufacturer}|${identifier}`)).size, 13480);
 assert.equal(searchIndustrialCatalog({ query: "E3Z-T61" }).items[0].identifier, "E3Z-T61");
 assert.equal(searchIndustrialCatalog({ manufacturer: "OMRON" }).total, 68);
 assert.equal(searchIndustrialCatalog({ category: "PLC controllers" }).total, 1006);
@@ -21,7 +21,7 @@ assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7214-1HH50-0
 assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7212-1BG50-0XB0").simulation.model, "siemensS71212CG2AcRelay");
 assert.equal(g2Ordering.find(({ identifier }) => identifier === "6ES7212-1AG50-0XB0").simulation.model, "siemensS71212CG2");
 assert.equal(searchIndustrialCatalog({ category: "Digital I/O modules" }).total, 772);
-assert.equal(searchIndustrialCatalog({ category: "Analog I/O modules" }).total, 1257);
+assert.equal(searchIndustrialCatalog({ category: "Analog I/O modules" }).total, 1295);
 const expansion = industrialProductCatalog.filter(({ source }) => /ordering-information\/signal-(boards-sbs|modules-sms)$/.test(source.url));
 assert.equal(expansion.length, 12);
 assert.equal(expansion.find(({ identifier }) => identifier === "6ES7221-3BF50-0XB0").simulation.model, "siemensSB1221G2DI8");
@@ -56,7 +56,7 @@ assert.equal(searchIndustrialCatalog({ query: "3209536" }).items[0].simulation.m
 assert.equal(Object.values(categoryCoverage).reduce((total, category) => total + category.references, 0), inventory.totals.vendorHardwareReferences);
 assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 772, exactEditableModels: 9, verifiedTerminalMaps: 9 });
 assert.deepEqual(inventory.digitalIoBySignalGroup, { input:284, output:313, "mixed input/output":52, unclassified:123 });
-assert.deepEqual(inventory.analogIoBySignalGroup, { input:662, output:500, "mixed input/output":93, unclassified:2 });
+assert.deepEqual(inventory.analogIoBySignalGroup, { input:700, output:500, "mixed input/output":93, unclassified:2 });
 assert.equal(Object.values(inventory.analogIoBySignalGroup).reduce((total, count) => total + count, 0), categoryCoverage["Analog I/O modules"].references);
 assert.equal(searchIndustrialCatalog({ query:"EL4374" }).items[0].attributes.catalogSignalGroup, "mixed input/output");
 for (const [query, direction] of [
@@ -69,7 +69,7 @@ assert.equal(Object.values(inventory.digitalIoBySignalGroup).reduce((total, coun
 for (const query of ["KL1859", "EL1859", "EL1259"]) {
   assert.equal(searchIndustrialCatalog({ query }).items.find(({ identifier }) => identifier === query).attributes.catalogSignalGroup, "mixed input/output");
 }
-assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 1257, exactEditableModels: 8, verifiedTerminalMaps: 8 });
+assert.deepEqual(categoryCoverage["Analog I/O modules"], { references: 1295, exactEditableModels: 8, verifiedTerminalMaps: 8 });
 assert.deepEqual(categoryCoverage["PLC controllers"], { references: 1006, exactEditableModels: 6, verifiedTerminalMaps: 6 });
 assert.deepEqual(categoryCoverage["HMI devices"], { references: 500, exactEditableModels: 9, verifiedTerminalMaps: 9 });
 assert.equal(searchIndustrialCatalog({ query: "6AV2123-3DB32-0AW0" }).items[0].simulation.model, "siemensMtp400UnifiedBasic");

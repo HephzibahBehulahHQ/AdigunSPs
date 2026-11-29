@@ -2412,6 +2412,54 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/961en-962en-ethernet-analog-input-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", ["961EN-4006", "961EN-6006", "962EN-4006", "962EN-6006"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/967en-ethernet-analog-input-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", ["967EN-4C08", "967EN-4008"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/968en-ethernet-analog-input-module/", retrievedOn:"2026-11-29",
+    groups:[["input", ["968EN-4C08", "968EN-4008"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-temperature-input/965en-ethernet-temperature-input-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", ["965EN-4004", "965EN-4006", "965EN-6004", "965EN-6006"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-temperature-input/966en-ethernet-temperature-input-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", ["966EN-4004", "966EN-4006", "966EN-6004", "966EN-6006"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900MB", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/modbus-rtu-io-modules/924mb-thermocouple-millivolt-modbus-rtu-input-module-with-limit-alarms/", retrievedOn:"2026-11-29",
+    groups:[["input", ["924MB-0900"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900MB", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/modbus-rtu-io-modules/913mb-914mb-dc-current-voltage-modbus-rtu-input-module-with-limit-alarms/", retrievedOn:"2026-11-29",
+    groups:[["input", ["913MB-0900", "914MB-0900"]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks 900MB", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/modbus-rtu-io-modules/modbus-rtu-analog-i-o/932mb-934mb-rtd-resistance-modbus-rtu-input-modules-with-limit-alarms-or-discrete-outputs/", retrievedOn:"2026-11-29",
+    groups:[["input", ["932MB-0900", "934MB-0900"]]],
+  },
+  {
+    manufacturer:"ICP DAS", family:"tM", url:"https://www.icpdas.com/web/product/download/io_and_unit/rs-485/tm/document/manual/tm-series_user_manual_en.pdf", retrievedOn:"2026-11-29",
+    groups:[["input", ["tM-AD2", "tM-AD5", "tM-AD5C", "tM-AD8", "tM-AD8C", "tM-TH8", "tM-AD4P2C2"]]],
+  },
+  {
+    manufacturer:"ICP DAS", family:"tET and tPET", url:"https://www.icpdas.com/web/product/download/io_and_unit/ethernet/tet_tpet/document/data_sheet/tET-AD2_tPET-AD2_en.pdf", retrievedOn:"2026-11-29",
+    groups:[["input", ["tET-AD2", "tPET-AD2"]]],
+  },
+  {
+    manufacturer:"ICP DAS", family:"PET-7000", url:"https://www.icpdas.com/root/support/catalog/pdf/Catalog/remote_io/Ch3%20Ethernet_%20IO_Products.pdf", retrievedOn:"2026-11-29",
+    groups:[["input", ["PET-7005-48V", "PET-7015-48V", "PET-7017-48V", "PET-7017-10-48V", "PET-7018Z-48V", "PET-7002-48V"]]],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X20", url:"https://www.br-automation.com/en/products/safety-technology/x20-system/analog-input-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", ["X20SA4430", "X20ST4492"]]],
+  },
+  {
     manufacturer:"WAGO", family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm", retrievedOn:"2026-11-29",
     groups:[["input", [
       "753-452", "753-453", "753-454", "753-455", "753-456", "753-457", "753-459",
