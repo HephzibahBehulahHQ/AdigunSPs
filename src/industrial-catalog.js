@@ -1748,6 +1748,51 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon Momentum", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=31001697K01000&p_File_Name=31001697_K01_000_22.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "170ADI34000", "170ADI35000", "170ADI54050", "170ADI74050",
+    ],
+  },
+  {
+    family:"Modicon Momentum", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=31001697K01000&p_File_Name=31001697_K01_000_22.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "170ADO34000", "170ADO35000", "170ADO53050", "170ADO54050", "170ADO73050",
+      "170ADO74050", "170ADO83030",
+    ],
+  },
+  {
+    family:"Modicon Momentum", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=31001697K01000&p_File_Name=31001697_K01_000_22.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "170ADM35010", "170ADM35011", "170ADM35015", "170ADM37010", "170ADM39010",
+      "170ADM39030", "170ADM39031", "170ADM54080", "170ADM69050", "170ADM69051",
+      "170ADM85010", "170ARM37030",
+    ],
+  },
+  {
+    family:"Modicon Momentum", signal:"input",
+    url:"https://www.se.com/no/no/faqs/FA198167/",
+    identifiers:[
+      "170ADI35000C",
+    ],
+  },
+  {
+    family:"Modicon Momentum", signal:"output",
+    url:"https://www.se.com/no/no/faqs/FA198167/",
+    identifiers:[
+      "170ADO34000C",
+    ],
+  },
+  {
+    family:"Modicon Momentum", signal:"mixed input/output",
+    url:"https://www.se.com/no/no/faqs/FA198167/",
+    identifiers:[
+      "170ADM35010C", "170ADM39030C",
+    ],
+  },
+  {
     family:"Modicon X80", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=DIA6ED2131203EN&p_File_Name=DIA6ED2131203EN.pdf&p_enDocType=Catalog",
     identifiers:[
