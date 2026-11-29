@@ -2412,6 +2412,40 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC CC-Link IE", url:"https://fa-faq.mitsubishielectric.com/fa/id_en/products/cnt/plcnet/pmerit/cclink_ie/lineup/block_type.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["NZ2GN2S-60AD4", "NZ2GN2B-60AD4", "NZ2GF2BN-60AD4", "NZ2GFCE-60ADV8", "NZ2GFCE-60ADI8", "NZ2GF2B-60TCTT4", "NZ2GF2B-60TCRT4"]],
+      ["output", ["NZ2GN2S-60DA4", "NZ2GN2B-60DA4", "NZ2GF2BN-60DA4", "NZ2GFCE-60DAV8", "NZ2GFCE-60DAI8"]],
+    ],
+  },
+  {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC CC-Link", url:"https://dl.mitsubishielectric.com/dl/fa/document/catalog/plcnet/l08038e/l08038ei.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["AJ65SBT-64AD", "AJ65SBT2B-64AD", "AJ65BT-64AD", "AJ65SBT2B-64TD", "AJ65SBT2B-64RD3", "AJ65BT-68TD", "AJ65BT-64RD3", "AJ65BT-64RD4"]],
+      ["output", ["AJ65SBT-62DA", "AJ65SBT2B-64DA", "AJ65BT-64DAV", "AJ65BT-64DAI"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"I-8K and I-87K PAC I/O", url:"https://www.icpdas.com/en/product/guide%2BRemote__I_O__Module__and__Unit%2BPAC__I_O__Modules%2BI-8K_I-87K__Series__%28High__Profile%29", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["I-8014CW", "I-8014W"]],
+      ["output", ["I-8024W", "I-87022W", "I-87024DW", "I-87024W", "I-87024RW", "I-8024UW", "I-87024UW", "I-8028UW", "I-87028UW", "I-87024CW", "I-87028CW", "I-87028CDW", "I-87028VW", "I-87028VW-20V"]],
+      ["mixed input/output", ["I-8026W", "I-87026PW"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"I-7000 and M-7000", url:"https://www.icpdas.com/web/product/download/io_and_unit/rs-485/document/data_sheet/I-7024%28R%29_M-7024%28R%29_M-7024L_en.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["I-7024", "I-7024-G", "I-7024R-G", "M-7024-G", "M-7024R-G", "M-7024L-G"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"ET-7000 and ET-7200", url:"https://www.icpdas.com/web/product/download/io_and_unit/ethernet/et7000_et7200/document/data_sheet/ET-7x24_PET-7x24_en.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["ET-7024", "PET-7024", "ET-7224", "PET-7224"]],
+    ],
+  },
+  {
     manufacturer:"Schneider Electric", family:"Modicon TM2", url:"https://product-help.se.com/docs/Machine%20Expert/V1.1/en/SoGloRef/SoGloRef/Expansion_Modules/Expansion_Modules-4.htm", retrievedOn:"2026-11-29",
     groups:[
       ["input", ["TM2AMI2HT", "TM2AMI2LT", "TM2AMI4LT", "TM2AMI8HT", "TM2ARI8HT", "TM2ARI8LRJ", "TM2ARI8LT"]],
