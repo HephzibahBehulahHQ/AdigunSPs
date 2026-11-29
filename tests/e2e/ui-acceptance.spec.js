@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["972EN-6006", "Acromag", "www.acromag.com"],
+    ["ECAT-2028C", "ICP DAS", "www.icpdas.com"],
     ["AJ65SBT2B-64DA", "Mitsubishi Electric", "dl.mitsubishielectric.com"],
     ["I-87028VW-20V", "ICP DAS", "www.icpdas.com"],
     ["PET-7224", "ICP DAS", "www.icpdas.com"],

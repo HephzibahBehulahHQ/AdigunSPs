@@ -2412,6 +2412,62 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/972en-973en-ethernet-analog-output-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["972EN-4004", "972EN-4006", "972EN-6004", "972EN-6006", "973EN-4004", "973EN-4006", "973EN-6004", "973EN-6006"]],
+    ],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1530-analog-output-digital-i-o-ethernet-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["XT1531-000", "XT1532-000", "XT1533-000"]],
+    ],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1540-analog-output-digital-i-o-ethernet-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["XT1541-000", "XT1542-000", "XT1543-000"]],
+    ],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/nt2310-ethernet-analog-output-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["NTE2311-1111", "NTX2311-0011"]],
+    ],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/nt2320-ethernet-analog-output-modules-with-8-process-voltage-outputs/", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["NTE2321-1111", "NTX2321-0011"]],
+    ],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-multi-function-i-o/nt2510-and-nt2530-ethernet-multi-function-i-o-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["NTE2512-1111", "NTX2512-0011", "NTE2532-1111", "NTX2532-0011"]],
+      ["mixed input/output", ["NTE2511-1111", "NTX2511-0011", "NTE2531-1111", "NTX2531-0011"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"I-7000 and M-7000", url:"https://www.icpdas.com/root/product/solutions/remote_io/rs-485/i-7000_m-7000/i-7000_m-7000_selection.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["I-7021", "I-7021P", "I-7022", "M-7022"]],
+      ["mixed input/output", ["M-7026"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"M-7000", url:"https://www.icpdas.com/root/product/solutions/remote_io/rs-485/i-7000_m-7000/m-7028.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["M-7028-G", "M-7028D-G"]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"ECAT-2000", url:"https://www.icpdas.com/en/product/guide%2BIndustrial__Communication%2BEtherCAT%2BIO", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["ECAT-2024", "ECAT-2028", "ECAT-2028C"]],
+    ],
+  },
+  {
     manufacturer:"Mitsubishi Electric", family:"MELSEC CC-Link IE", url:"https://fa-faq.mitsubishielectric.com/fa/id_en/products/cnt/plcnet/pmerit/cclink_ie/lineup/block_type.html", retrievedOn:"2026-11-29",
     groups:[
       ["input", ["NZ2GN2S-60AD4", "NZ2GN2B-60AD4", "NZ2GF2BN-60AD4", "NZ2GFCE-60ADV8", "NZ2GFCE-60ADI8", "NZ2GF2B-60TCTT4", "NZ2GF2B-60TCRT4"]],
