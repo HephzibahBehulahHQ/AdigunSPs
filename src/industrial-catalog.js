@@ -1748,6 +1748,32 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon X80", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA6ED2131203EN&p_File_Name=DIA6ED2131203EN.pdf&p_enDocType=Catalog",
+    identifiers:[
+      "BMXDAI0805", "BMXDAI0814", "BMXDDI1602", "BMXDDI1603", "BMXDDI1604T",
+      "BMXDAI1602", "BMXDAI1603", "BMXDAI1604", "BMXDAI1614", "BMXDAI16142",
+      "BMXDAI1615", "BMXDDI6402K", "BMXDDI6402KH", "BMXDDI3203", "BMXDDI3232",
+      "BMXDDI3202K",
+    ],
+  },
+  {
+    family:"Modicon X80", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA6ED2131203EN&p_File_Name=DIA6ED2131203EN.pdf&p_enDocType=Catalog",
+    identifiers:[
+      "BMXDDO1602", "BMXDDO1602H", "BMXDDO1612", "BMXDDO1612H", "BMXDDO3202",
+      "BMXDAO1605", "BMXDAO1615", "BMXDDO3202K", "BMXDDO6402K", "BMXDRA0804T",
+      "BMXDRA0815", "BMXDRC0805", "BMXDRA1605",
+    ],
+  },
+  {
+    family:"Modicon X80", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA6ED2131203EN&p_File_Name=DIA6ED2131203EN.pdf&p_enDocType=Catalog",
+    identifiers:[
+      "BMXDDM16022", "BMXDDM16025", "BMXDDM3202K", "BMXDDM16022H", "BMXDDM16025H",
+    ],
+  },
+  {
     family:"Modicon TM2", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2160102EN",
     identifiers:[
