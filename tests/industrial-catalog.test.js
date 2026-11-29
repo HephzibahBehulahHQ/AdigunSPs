@@ -104,6 +104,17 @@ assert.equal(transistorCpu.orderCode, "6ES7212-1AG50-0XB0");
 assert.equal(relayCpu.orderCode, "6ES7212-1HG50-0XB0");
 const relayEvidence = relayCpu.readiness.simulation.workflowEvidence;
 assert.equal(relayEvidence.scope, "educational simulation");
+for (const [model, input, output] of [
+  ["siemensS71212CG2AcRelay", "I1", "Q1"],
+  ["siemensS71214CG2AcRelay", "I14", "Q10"]
+]) {
+  const record = inventory.records.find(({ id }) => id === "model:" + model);
+  const evidence = record.readiness.simulation.workflowEvidence;
+  assert.equal(evidence.input.channel, input);
+  assert.equal(evidence.output.channel, output);
+  assert.ok(record.channelMapping.inputPins[input]);
+  assert.ok(record.channelMapping.outputPins[output]);
+}
 assert.equal(relayEvidence.input.channels, Object.keys(relayCpu.channelMapping.inputPins).length);
 assert.deepEqual(relayEvidence.input.commonTerminals, relayCpu.commonGroups.inputCommonPins);
 assert.equal(relayEvidence.input.cases, relayEvidence.input.channels * relayEvidence.input.commonTerminals.length * relayEvidence.input.commonPolarities.length);

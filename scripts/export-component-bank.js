@@ -138,6 +138,19 @@ const relayCpuWorkflowEvidence = {
   }
 };
 
+const acRelayWorkflowEvidence = (input, output) => ({
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  power: "The modeled AC CPU gates the DC field input and independently supplied relay load. An 80 V AC supply leaves both inactive.",
+  input: { channel: input, commonPolarity: "negative" },
+  output: { channel: output, command: "simulated output tag" }
+});
+const workflowEvidenceByModel = new Map([
+  ["siemensS71212CG2Relay", relayCpuWorkflowEvidence],
+  ["siemensS71212CG2AcRelay", acRelayWorkflowEvidence("I1", "Q1")],
+  ["siemensS71214CG2AcRelay", acRelayWorkflowEvidence("I14", "Q10")]
+]);
+
 const modelRecords = Object.entries(electricalComponentCatalog).map(([type, model]) => {
   const { terminals, terminalLayout, terminalLabels, terminalNotes, channels, commonGroups, inputGroups, relayOutputGroups, sourcingOutputGroups, manufacturer, partNumber,
     source, simulationLimitations, ...properties } = model;
@@ -159,7 +172,7 @@ const modelRecords = Object.entries(electricalComponentCatalog).map(([type, mode
     isolationGroups: inputGroups ?? relayOutputGroups ?? sourcingOutputGroups ?? null, properties, sourceEvidence: source ?? null,
     readiness: { placeable: true, terminalMap: source?.terminalMapPages || source?.terminalMapSection ? "verified-topology" : source ? "source-linked-model" : "educational-model",
       simulation: { status: "educational", model: type, limitations: simulationLimitations ?? null,
-        ...(type === "siemensS71212CG2Relay" && { workflowEvidence: relayCpuWorkflowEvidence }) } }
+        ...(workflowEvidenceByModel.has(type) && { workflowEvidence: workflowEvidenceByModel.get(type) }) } }
   };
 });
 
