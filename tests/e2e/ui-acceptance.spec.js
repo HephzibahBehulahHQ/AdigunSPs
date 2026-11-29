@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["6ES7421-1BL01-0AA0", "Siemens", "cache.industry.siemens.com"],
+    ["6ES7422-1FH00-0AB0", "Siemens", "cache.industry.siemens.com"],
     ["6ES7321-1BH50-0AA0", "Siemens", "cache.industry.siemens.com"],
     ["6ES7323-1BL00-0AA0", "Siemens", "cache.industry.siemens.com"],
     ["6DL1132-6BF20-0PK0", "Siemens", "cache.industry.siemens.com"],
