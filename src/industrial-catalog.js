@@ -2412,6 +2412,69 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Siemens", family:"SIMATIC S7-300", url:"https://support.industry.siemens.com/cs/attachments/8859629/s7300_module_data_manual_en-US_en-US.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7332-5HB01-0AB0", "6ES7332-5HD01-0AB0", "6ES7332-5HF00-0AB0", "6ES7332-8TF01-0AB0", "6ES7332-7ND02-0AB0"]],
+      ["input", ["6ES7331-7KB02-0AB0", "6ES7331-1KF02-0AB0", "6ES7331-7KF02-0AB0", "6ES7331-7NF00-0AB0", "6ES7331-7NF10-0AB0", "6ES7331-7PF11-0AB0", "6ES7331-7RD00-0AB0", "6ES7331-7SF00-0AB0", "6ES7331-7TB00-0AB0", "6ES7331-7TF01-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIPLUS S7-300", url:"https://support.industry.siemens.com/cs/attachments/8859629/s7300_module_data_manual_en-US_en-US.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6AG1332-5HB01-2AB0", "6AG1332-5HD01-7AB0", "6AG1332-5HF00-2AB0", "6AG1332-8TF01-2AB0", "6AG1332-7ND02-4AB0"]],
+      ["input", ["6AG1331-7KB02-2AB0", "6AG1331-1KF02-4AB0", "6AG1331-1KF02-7AB0", "6AG1331-7KF02-2AB0", "6AG1331-7NF00-2AB0", "6AG1331-7NF10-2AB0", "6AG1331-7PF11-4AB0", "6AG1331-7PF01-4AB0", "6AG1331-7RD00-2AB0", "6AG1331-7SF00-4AB0", "6AG1331-7TB00-7AB0", "6AG1331-7TF01-7AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC S7-300", url:"https://support.industry.siemens.com/cs/attachments/23060726/23060726_S7-300_Kabel_und_Zubehoer_Zuordnung_Stecker_Baugruppe_e.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7332-8TF00-0AB0", "6ES7332-5RD00-0AB0", "6ES7332-5TB00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC S7-300", url:"https://sieportal.siemens.com/en-si/products-services/detail/6ES7332-5HD00-0AB0", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7332-5HD00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC S7-300", url:"https://sieportal.siemens.com/de-ch/products-services/detail/6ES7334-0KE00-0AB0", retrievedOn:"2026-11-29",
+    groups:[
+      ["mixed input/output", ["6ES7334-0KE00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC S7-400", url:"https://support.industry.siemens.com/cs/attachments/109761165/Khe_01_2016_03_S7-400.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["6ES7431-0HH00-0AB0", "6ES7431-1KF00-0AB0", "6ES7431-1KF10-0AB0", "6ES7431-1KF20-0AB0", "6ES7431-7KF00-0AB0", "6ES7431-7KF10-0AB0", "6ES7431-7QH00-0AB0"]],
+      ["output", ["6ES7432-1HF00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIPLUS ET 200SP", url:"https://sieportal.siemens.com/es-hn/products-services/10170373", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6AG1135-6GB00-7BA1", "6AG1135-6HD00-7BA1", "6AG1135-6HB00-2DA1", "6AG1135-6HB00-7CA1", "6AG1135-6TD00-2CA1"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200S", url:"https://cache.industry.siemens.com/dl/files/040/25546040/att_54202/v1/et200s_2ao_u_st_manual_en-US.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7135-4FB01-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200S", url:"https://cache.industry.siemens.com/dl/files/054/25546054/att_78377/v1/et200s_2ao_i_st_manual_en-US.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7135-4GB01-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200S", url:"https://cache.industry.siemens.com/dl/files/047/25546047/att_68335/v1/et200s_2ao_u_hf_manual_en-US.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7135-4LB02-0AB0"]],
+    ],
+  },
+  {
     manufacturer:"LS ELECTRIC", family:"XGT", url:"https://sol.ls-electric.com/uploads/document/17736255881250/KR_Certification%20for%20XGT_%20XGB%202031.pdf",
     groups:[
       ["input", ["XGF-AV8A", "XGF-AC8A", "XGF-AD8A", "XGF-AD4S", "XGF-AD16A", "XGF-AW4S"]],
@@ -2952,11 +3015,11 @@ const additionalAnalogIoReferences = [
       ["output", ["NX-DA2603", "NX-DA2605", "NX-DA3603", "NX-DA3605", "NX-DA2203", "NX-DA2205", "NX-DA3203", "NX-DA3205"]],
     ],
   },
-].flatMap(({ manufacturer, family, url, groups }) =>
+].flatMap(({ manufacturer, family, url, groups, retrievedOn = "2026-11-28" }) =>
   groups.flatMap(([catalogSignalGroup, identifiers]) => identifiers.map((identifier) => ({
     manufacturer, identifier, family, category:"Analog I/O modules",
     attributes:{ description:`${family} analog ${catalogSignalGroup} module`, catalogSignalGroup },
-    source:{ url, title:`${manufacturer} ${family} analog I/O catalog`, retrievedOn:"2026-11-28" },
+    source:{ url, title:`${manufacturer} ${family} analog I/O catalog`, retrievedOn },
     simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, signal conversion and bus behavior are outside this entry." },
   }))),
 );
