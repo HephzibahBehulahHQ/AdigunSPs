@@ -35,6 +35,8 @@ The B&R X67 lineups add 14 lookup entries for digital I/O, including four inputs
 
 The coated X20 lineup adds seven digital input lookup entries, bringing the digital input count to 426. [B&R coated X20 digital inputs](https://www.br-automation.com/en/products/io-systems/coated-x20-systems/digital-inputs/)
 
+Siemens S7-1200 ordering descriptions classify 42 existing records by signal direction: five inputs, 22 outputs and 15 mixed modules. [Siemens product overview](https://mall.industry.siemens.com/tstcloud/Api/Catalog/ExportInformation?catalogItemId=S7_1200&lang=en)
+
 Rockwell Automation publication 1756-TD002T-EN-E lists the ControlLogix 1756 reference entries captured here, comprising 39 digital input and 32 digital output order codes. [Manufacturer technical data](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf)
 
 The Compact 5000 and POINT I/O sources add 25 digital input, 36 digital output, and two configurable input/output order codes. Safety I/O variants are included for lookup with reference-only readiness. [Compact 5000 specifications](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf) · [POINT I/O selection guide](https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf)
