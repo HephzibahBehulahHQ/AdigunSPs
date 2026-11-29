@@ -2412,6 +2412,64 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"AutomationDirect", family:"DirectLOGIC DL05/06", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
+    groups:[
+      ["output", ["F0-04DAH-1", "F0-04DAH-2", "F0-08DAH-1", "F0-08DAH-2"]],
+      ["mixed input/output", ["F0-2AD2DA-2", "F0-4AD2DA-1", "F0-4AD2DA-2"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"DirectLOGIC DL205", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
+    groups:[
+      ["output", ["F2-02DAS-1", "F2-02DAS-2", "F2-08DA-1", "F2-02DA-2", "F2-08DA-2"]],
+      ["mixed input/output", ["F2-8AD4DA-1", "F2-8AD4DA-2"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"DirectLOGIC DL205", url:"https://cdn.automationdirect.com/static/specs/cutsheet/F2-02DA-1_cutsheet.pdf",
+    groups:[
+      ["output", ["F2-02DA-1"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"DirectLOGIC DL305", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
+    groups:[
+      ["output", ["F3-04DAS"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"DirectLOGIC DL405", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
+    groups:[
+      ["output", ["F4-04DAS-1", "F4-04DAS-2", "F4-08DA-2", "F4-16DA-2"]],
+    ],
+  },
+  {
+    manufacturer:"AutomationDirect", family:"Terminator I/O", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
+    groups:[
+      ["output", ["T1F-08DA-2", "T1F-16DA-2"]],
+      ["mixed input/output", ["T1F-8AD4DA-1", "T1F-8AD4DA-2"]],
+    ],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"ControlLogix 1756", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/ct/1756-ct019_-en-e.pdf",
+    groups:[
+      ["output", ["1756-OF4K", "1756-OF4XT", "1756-OF6CIK", "1756-OF6VIK", "1756-OF8HK", "1756-OF8I", "1756-OF8IH", "1756-OF8IHK", "1756-OF8IK", "1756-OF8K", "1756-OF8XT"]],
+      ["mixed input/output", ["1756-IF4FXOF2F", "1756-IF4FXOF2FK"]],
+    ],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"ControlLogix 1756", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/sp/migrat-sp005_-en-p.pdf",
+    groups:[
+      ["input", ["1756-IF8", "1756-IF8K", "1756-IF8H", "1756-IF8HK", "1756-IF8I", "1756-IF8IK", "1756-IF8IH", "1756-IF8IHK"]],
+    ],
+  },
+  {
+    manufacturer:"Rockwell Automation", family:"1771 I/O", url:"https://literature.rockwellautomation.com/idc/groups/literature/documents/um/1771-um030_-en-p.pdf",
+    groups:[
+      ["output", ["1771-OFE1", "1771-OFE2", "1771-OFE3"]],
+    ],
+  },
+  {
     manufacturer:"Emerson", family:"VersaMax", url:"https://www.emerson.com/is/content/emerson/en/corporate/industries/shared-assets/documents/versamax-modular-io-and-control.pdf",
     groups:[
       ["input", ["IC200ALG230", "IC200ALG240", "IC200ALG260", "IC200ALG261", "IC200ALG262", "IC200ALG263", "IC200ALG264", "IC200ALG620", "IC200ALG630"]],
