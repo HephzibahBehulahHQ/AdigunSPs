@@ -102,6 +102,14 @@ for (const cpu of [transistorCpu, relayCpu]) {
 }
 assert.equal(transistorCpu.orderCode, "6ES7212-1AG50-0XB0");
 assert.equal(relayCpu.orderCode, "6ES7212-1HG50-0XB0");
+const testedTerminalMaps = inventory.records.filter(({ readiness }) =>
+  readiness.terminalMap === "verified-topology" && readiness.simulation.workflowEvidence);
+assert.ok(testedTerminalMaps.length >= 36, "preserve simulation evidence for the released terminal maps");
+for (const { id, readiness } of testedTerminalMaps) {
+  const evidence = readiness.simulation.workflowEvidence;
+  assert.equal(evidence.scope, "educational simulation", id);
+  assert.match(evidence.testCommand, /^node --test tests\/.*\.test\.js$/, id);
+}
 const relayEvidence = relayCpu.readiness.simulation.workflowEvidence;
 assert.equal(relayEvidence.scope, "educational simulation");
 for (const [model, input, output] of [
