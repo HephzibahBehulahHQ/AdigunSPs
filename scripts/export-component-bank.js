@@ -194,6 +194,27 @@ const mixedDigitalWorkflowEvidence = (terminal, cases) => ({
   cases: ["open output return", "loss of CPU power", ...cases]
 });
 const workflowEvidenceByModel = new Map([
+  ["siemensS71212CG2", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/electrical.test.js",
+    input: { channel: "I1", address: "I0.0", terminal: "X10-1", commonTerminal: "X10-8" },
+    output: { channel: "Q1", address: "Q0.0", terminal: "X11-3", path: "Commanded output tag to wired lamp" },
+    cases: ["CPU power loss disables input", "open 2M return disables output"]
+  }],
+  ["siemensS71214CG2Relay", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Wired switch through Ladder to a relay-fed lamp after project re-import",
+    input: { channel: "I14", address: "I1.5", terminal: "X10-12", commonTerminal: "X10-16", commonPolarities: ["negative", "positive"] },
+    output: { channel: "Q10", address: "Q1.1", terminal: "X11-12" },
+    cases: ["open input common disables input", "open relay load feed preserves PLC command"]
+  }],
+  ["siemensS71214CG2Transistor", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    output: { channel: "Q10", address: "Q1.1", terminal: "X11-12", path: "Commanded output tag to wired lamp with independent field supply" },
+    cases: ["missing CPU supply", "open output return", "output supply undervoltage", "project re-import"]
+  }],
   ["siemensSB1231G2TC4", analogWorkflowEvidence({
     path: "Thermocouple and millivolt sources to PLC counts after project re-import",
     samples: [{ channel: "AI1", celsius: 25.3, counts: 253 }, { channel: "AI4", millivolts: 40, counts: 13824 }],
