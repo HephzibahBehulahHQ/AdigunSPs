@@ -37,6 +37,8 @@ The coated X20 lineup adds seven digital input lookup entries, bringing the digi
 
 Siemens S7-1200 ordering descriptions classify 42 existing records by signal direction: five inputs, 22 outputs and 15 mixed modules. [Siemens product overview](https://mall.industry.siemens.com/tstcloud/Api/Catalog/ExportInformation?catalogItemId=S7_1200&lang=en)
 
+The digital I/O inventory classifies all 1,107 records: 460 inputs, 505 outputs and 142 mixed modules. Manufacturer descriptions establish the signal directions for the final 81 Siemens and Finder entries. [Siemens LOGO! product overview](https://mall.industry.siemens.com/tstcloud/Api/Catalog/ExportInformation?catalogItemId=LOGO8&lang=en) · [Finder OPTA expansions](https://www.findernet.com/en/greece/news/finder-presents-the-new-opta-expansion-modules/)
+
 Rockwell Automation publication 1756-TD002T-EN-E lists the ControlLogix 1756 reference entries captured here, comprising 39 digital input and 32 digital output order codes. [Manufacturer technical data](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1756-td002_-en-e.pdf)
 
 The Compact 5000 and POINT I/O sources add 25 digital input, 36 digital output, and two configurable input/output order codes. Safety I/O variants are included for lookup with reference-only readiness. [Compact 5000 specifications](https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf) · [POINT I/O selection guide](https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf)

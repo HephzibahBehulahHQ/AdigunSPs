@@ -55,7 +55,7 @@ assert.equal(searchIndustrialCatalog({ query: "3209510" }).items[0].simulation.m
 assert.equal(searchIndustrialCatalog({ query: "3209536" }).items[0].simulation.model, "phoenixPT25PE");
 assert.equal(Object.values(categoryCoverage).reduce((total, category) => total + category.references, 0), inventory.totals.vendorHardwareReferences);
 assert.deepEqual(categoryCoverage["Digital I/O modules"], { references: 1107, exactEditableModels: 9, verifiedTerminalMaps: 9 });
-assert.deepEqual(inventory.digitalIoBySignalGroup, { input:431, output:479, "mixed input/output":116, unclassified:81 });
+assert.deepEqual(inventory.digitalIoBySignalGroup, { input:460, output:505, "mixed input/output":142, unclassified:0 });
 assert.deepEqual(inventory.analogIoBySignalGroup, { input:700, output:500, "mixed input/output":93, unclassified:2 });
 assert.equal(Object.values(inventory.analogIoBySignalGroup).reduce((total, count) => total + count, 0), categoryCoverage["Analog I/O modules"].references);
 assert.equal(searchIndustrialCatalog({ query:"EL4374" }).items[0].attributes.catalogSignalGroup, "mixed input/output");
