@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["X20cAT6402", "B&R Industrial Automation", "www.br-automation.com"],
+    ["X67AM1323", "B&R Industrial Automation", "www.br-automation.com"],
     ["750-471/040-000", "WAGO", "www.wago.com"],
     ["PET-7217-10", "ICP DAS", "www.icpdas.com"],
     ["I-87017W-A5", "ICP DAS", "www.icpdas.com"],

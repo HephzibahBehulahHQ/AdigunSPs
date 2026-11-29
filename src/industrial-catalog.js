@@ -2412,6 +2412,43 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"B&R Industrial Automation", family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/analog-inputs/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X20AI1744", "X20AI1744-10", "X20AI1744-3", "X20AIA744", "X20AIB744"]],
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/temperature-measurement/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X20AT2222", "X20AT2311", "X20AT2402", "X20AT4222", "X20AT4232", "X20AT6402", "X20ATA312", "X20ATA492", "X20ATB312", "X20ATC402"]],
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Coated X20", url:"https://www.br-automation.com/en/products/io-systems/coated-x20-systems/analog-inputs/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X20cAI1744-3", "X20cAI2438", "X20cAI4622", "X20cAI4632-1"]],
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"Coated X20", url:"https://www.br-automation.com/en-gb/products/io-systems/coated-x20-systems/temperature-measurement/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X20cAT2311", "X20cAT4222", "X20cAT6402"]],
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X67", url:"https://www.br-automation.com/en-us/products/io-systems/x67-system/analog-input-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X67AI1223", "X67AI1233", "X67AI1323", "X67AI1333", "X67AI2744", "X67AI4850", "X67UM1352"]],
+      ["mixed input/output", ["X67AM1223", "X67AM1323"]],
+    ],
+  },
+  {
+    manufacturer:"B&R Industrial Automation", family:"X67", url:"https://www.br-automation.com/en-ca/products/io-systems/x67-system/temperature-modules/", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["X67AT1311", "X67AT1322", "X67AT1402"]],
+    ],
+  },
+  {
     manufacturer:"WAGO", family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm", retrievedOn:"2026-11-29",
     groups:[
       ["input", [
