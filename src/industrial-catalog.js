@@ -1748,6 +1748,24 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon STB", signal:"input",
+    url:"https://iportal.se.com/Contents/docs/IP%2020%20DISTRIBUTED%20INPUTS_OUTPUTS%20MODICON%20STB_CATALOG.PDF",
+    identifiers:[
+      "STBDDI3425K", "STBDDI3615K", "STBDDI3725KS", "STBDDI3725KC", "STBDDI3725",
+      "STBDDI3230K", "STBDDI3420K", "STBDDI3610K", "STBDAI5230K", "STBDAI5260K",
+      "STBDAI7220K",
+    ],
+  },
+  {
+    family:"Modicon STB", signal:"output",
+    url:"https://iportal.se.com/Contents/docs/IP%2020%20DISTRIBUTED%20INPUTS_OUTPUTS%20MODICON%20STB_CATALOG.PDF",
+    identifiers:[
+      "STBDDO3415K", "STBDDO3605K", "STBDDO3705KS", "STBDDO3705KC", "STBDDO3705",
+      "STBDDO3200K", "STBDDO3230K", "STBDDO3410K", "STBDDO3600K", "STBDRC3210K",
+      "STBDRA3290K", "STBDAO5260K", "STBDAO8210K",
+    ],
+  },
+  {
     family:"Modicon TM5 Compact", signal:"mixed input/output",
     url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
     identifiers:["TM5C12D8T", "TM5C24D12R", "TM5C24D18T"],
