@@ -1,10 +1,10 @@
 # ADIGUNSPS — P0 ENGINEERING WORKSPACE & CANVAS REBUILD
-**Status:** ACTIVE — implement immediately.
+**Status:** Production design specification. Check the current release before applying any remaining acceptance criteria.
 **Trigger:** `ADIGUNSPS_UI_REBUILD_NOW`
 **Repository:** https://github.com/HephzibahBehulahHQ/AdigunSPs
 **Production:** https://adigunsps.hephzibahbehulah.com/
 **Visual contract:** [ADIGUNSPS-ENGINEERING-WORKSPACE-CONCEPT.svg](./ADIGUNSPS-ENGINEERING-WORKSPACE-CONCEPT.svg)
-**Priority:** Suspend unrelated work at a safe boundary; protect partial progress. Execute this interface-only redesign now.
+**Scope:** Preserve the deployed workspace and use the criteria below to verify interface changes.
 
 > **USER'S ABSOLUTE REQUIREMENT:** THIS IS ONLY A REARRANGEMENT AND REBUILD OF THE INTERFACE. **ALL OTHER FUNCTIONS REMAIN** and work exactly as before. No dummy controls, no placeholders, no damaged logic. The proposed image is a UI composition reference, NOT an electrically validated wiring circuit or permission to change engineering semantics.
 
