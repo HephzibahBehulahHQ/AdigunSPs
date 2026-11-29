@@ -11,3 +11,14 @@ Thumbs.db
 /supabase/.temp/
 /.wrangler/
 /supabase/.branches/
+
+# Local credentials and editor output
+*.pem
+*.key
+*.pfx
+*.p12
+*.tmp
+*.bak
+*.swp
+/credentials.json
+/service-account*.json

@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Launch Studio** opens the simulator. Physical control unavailable.
+**Launch Studio** opens Studio here. Physical control unavailable.
 
 ## Table of contents
 

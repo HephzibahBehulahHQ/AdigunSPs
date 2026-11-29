@@ -103,7 +103,7 @@ When user-facing labels, options, or workflows change, update both `docs/HELP.md
 
 Chrome rendered the files from `c9ed3d219e91c36584bf3e940d038f24c8192961` at 1894×704. This commit immediately precedes the workspace rebuild in `630e95e`. The capture used a synthetic local account and the representative project from the current editor visual matrix. It includes six screenshots and six JSON files downloaded through the historical Export command. The current project importer successfully normalized all six exports, including their HMI widgets and electrical wire.
 
-These captures were recreated after the rebuild. The checked Git tree and Actions runs for the original baseline and first rebuild commits had no capture archive. [Reconstructed baseline archive](ui-redesign/adigunsps-pre-rebuild-c9ed3d2.zip) · [Original baseline CI](https://github.com/HephzibahBehulahHQ/AdigunSPs/actions/runs/43305367096) · [First rebuild CI](https://github.com/HephzibahBehulahHQ/AdigunSPs/actions/runs/43330815733)
+These captures were recreated after the rebuild. The checked Git tree and Actions runs for the original baseline and first rebuild commits had no capture archive. [Original baseline CI](https://github.com/HephzibahBehulahHQ/AdigunSPs/actions/runs/43305367096) · [First rebuild CI](https://github.com/HephzibahBehulahHQ/AdigunSPs/actions/runs/43330815733)
 
 Archive SHA-256 `7517f307a11b349187186b51d4cb32cb38bb644c970052e0f4bd2588d63a3a3b`.
 

@@ -33,21 +33,19 @@
     <main>
       <section class="overview-hero">
         <div class="overview-hero-copy">
-          <p class="overview-kicker">BROWSER-BASED PLC LAB</p>
           <h1 id="overviewHeading" tabindex="-1">Build logic.<br><em>Watch it run.</em></h1>
           <p>Write a PLC program, wire a virtual machine, and see your inputs drive real-time outputs. All from one engineering workspace.</p>
           <a class="overview-cta" href="#studio">Launch Studio <span aria-hidden="true">→</span></a>
           <span class="overview-hero-note">Educational simulation · No hardware required</span>
         </div>
         <figure class="overview-preview">
-          <figcaption><span><i></i> CONVEYOR DEMO</span><button id="overviewPreviewPause" type="button" aria-pressed="false">Pause preview</button></figcaption>
+          <figcaption><span><i></i> Conveyor preview</span><button id="overviewPreviewPause" type="button" aria-pressed="false">Pause preview</button></figcaption>
           <canvas id="overviewTelemetry" width="640" height="352" aria-label="Animated illustration showing a conveyor sensor triggering an output through PLC logic."></canvas>
           <div class="overview-preview-footer" aria-hidden="true"><span>INPUT · SENSOR</span><span>LOGIC · SCAN</span><span>OUTPUT · ACTUATOR</span></div>
         </figure>
       </section>
 
       <section class="overview-section" id="overview-engine">
-        <p class="overview-kicker">THE PLC SCAN</p>
         <h2>From a sensor to a signal.</h2>
         <p>Think of the PLC as a loop that keeps asking what changed and what should happen next. Step through one scan to see each decision, or run continuously to watch the sequence unfold. Each scan also advances virtual processes by the elapsed scan time, so a simulated conveyor moves or a tank fills in steps you can inspect.</p>
         <ol class="overview-grid">
@@ -58,12 +56,11 @@
       </section>
 
       <section class="overview-section" id="overview-tools">
-        <p class="overview-kicker">INSIDE THE STUDIO</p>
         <h2>Start with what you want to explore.</h2>
         <div class="overview-grid">
           <article><h3>Real-time workspaces</h3><p>Build ladder logic or switch to the schematic to wire components and inspect the signals between them.</p><a href="#studio/electrical">Open the schematic <span aria-hidden="true">→</span></a></article>
           <article><h3>Floating controls</h3><p>Run, pause, or step through the program in the browser. Keep the canvas in view while you watch tags or open the simulation HUD.</p><a href="#studio/logic">Open the logic editor <span aria-hidden="true">→</span></a></article>
-          <article><h3>Sandbox presets</h3><p>Start with a working example. Try a motor starter or a timer sequence, then change an input and see what follows.</p><a href="#studio/examples">Browse Studio examples <span aria-hidden="true">→</span></a></article>
+          <article><h3>Project examples</h3><p>Start with a working example. Try a motor starter or a timer sequence, then change an input and see what follows.</p><a href="#studio/examples">Browse Studio examples <span aria-hidden="true">→</span></a></article>
         </div>
       </section>
     </main>
@@ -129,7 +126,7 @@
     </aside>
   </main>
 
-  <footer class="statusbar"><div class="statusbar-main"><span class="editor-ready-status"><i class="status-indicator"></i><span id="editorReadyStatus">EDITOR READY</span></span><span><span id="plcPrefix">PLC:</span> <span id="plcStatus">STOPPED</span></span><span><span id="scanTimeLabel">Scan:</span> <b id="scanTime">0 ms</b></span><span><span id="cycleLabel">Cycle</span> <b id="cycleCount">0</b></span><span id="taskCycleInfo">Main · 100 ms</span><span class="status-spacer"></span><span id="autosaveStatus">Local autosave active</span><span id="gridSizeStatus" hidden>Grid: 20 px</span><span id="educationalStatus">Educational simulation · no hardware connected</span><span id="savedOnDeviceLabel">Project saved on this device</span><span class="footer-company-brand"><img id="footerCorporateLogo" class="corporate-logo" src="assets/brand/company-official.jpg" alt="HEPHZIBAH BEHULAH official corporate logo"><span id="footerBrandAttribution">AdigunSPs — HB Elektroniker, a product of HEPHZIBAH BEHULAH</span></span><span id="languageStatus">English</span></div><div class="corporate-footer"><button id="footerHelpLink" type="button">Help &amp; docs</button><nav id="corporateFooterLinks" aria-label="Company links"></nav><span id="footerYear">© 2026 HEPHZIBAH BEHULAH</span></div></footer>
+  <footer class="statusbar"><div class="statusbar-main"><span class="editor-ready-status"><i class="status-indicator"></i><span id="editorReadyStatus">EDITOR READY</span></span><span><span id="plcPrefix">PLC:</span> <span id="plcStatus">STOPPED</span></span><span><span id="scanTimeLabel">Scan:</span> <b id="scanTime">0 ms</b></span><span><span id="cycleLabel">Cycle</span> <b id="cycleCount">0</b></span><span id="taskCycleInfo">Main · 100 ms</span><span class="status-spacer"></span><span id="autosaveStatus">Local autosave active</span><span id="gridSizeStatus" hidden>Grid: 20 px</span><span id="educationalStatus">Educational simulation · no hardware connected</span><span class="footer-company-brand"><img id="footerCorporateLogo" class="corporate-logo" src="assets/brand/company-official.jpg" alt="HEPHZIBAH BEHULAH official corporate logo"><span id="footerBrandAttribution">AdigunSPs — HB Elektroniker, a product of HEPHZIBAH BEHULAH</span></span><span id="languageStatus">English</span></div><div class="corporate-footer"><button id="footerHelpLink" type="button">Help &amp; docs</button><nav id="corporateFooterLinks" aria-label="Company links"></nav><span id="footerYear">© 2026 HEPHZIBAH BEHULAH</span></div></footer>
   <div id="printBrandAttribution" class="print-brand-attribution"><img id="printCorporateLogo" class="corporate-logo" src="assets/brand/company-official.jpg" alt="HEPHZIBAH BEHULAH official corporate logo"><span><strong id="printProductName">AdigunSPs</strong><small id="printDivisionLabel">BY HB ELEKTRONIKER</small><span id="printBrandAttributionText">AdigunSPs — HB Elektroniker, a product of HEPHZIBAH BEHULAH</span></span></div>
   <aside id="adigunCopilotPanel" class="copilot-panel" aria-label="Adigun BOT live co-pilot" aria-live="polite" hidden></aside>
   <button id="adigunAiButton" class="floating-bot" aria-label="Adigun BOT" aria-controls="adigunBotWindow" aria-expanded="false">✦ <span>Adigun BOT</span><i class="bot-unread-badge" aria-hidden="true"></i></button>
