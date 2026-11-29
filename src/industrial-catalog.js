@@ -2412,6 +2412,48 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Schneider Electric", family:"Modicon TM2", url:"https://product-help.se.com/docs/Machine%20Expert/V1.1/en/SoGloRef/SoGloRef/Expansion_Modules/Expansion_Modules-4.htm", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["TM2AMI2HT", "TM2AMI2LT", "TM2AMI4LT", "TM2AMI8HT", "TM2ARI8HT", "TM2ARI8LRJ", "TM2ARI8LT"]],
+      ["output", ["TM2AMO1HT", "TM2AVO2HT"]],
+      ["mixed input/output", ["TM2AMM3HT", "TM2AMM6HT", "TM2ALM3LT"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200SP HA", url:"https://support.industry.siemens.com/cs/attachments/109987886/E223122-Vol1-Sec25-20250424_CertificateofCompliance.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["6DL1134-6AF00-0PH1", "6DL1134-6GH00-0PH1", "6DL1134-6UD00-0PK0"]],
+      ["output", ["6DL1135-6TF00-0PH1", "6DL1135-6TF00-0EH1", "6DL1135-6UD00-0PK0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200SP HA", url:"https://support.industry.siemens.com/cs/attachments/109800496/S7pcshwb.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["6DL1134-6TH00-0PH1"]],
+      ["output", ["6DL1135-6TB00-0HX1"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200pro", url:"https://cache.industry.siemens.com/dl/files/829/109978829/att_1311875/v1/ACADE_2025_Siemens_Content_Update_Pack_1.0_parts_list.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7145-4FF00-0AB0", "6ES7145-4GF00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Siemens", family:"SIMATIC ET 200eco PN", url:"https://support.industry.siemens.com/cs/attachments/29999018/et200eco_pn_operating_instructions_en-US_en-US.pdf?download=true", retrievedOn:"2026-11-29",
+    groups:[
+      ["output", ["6ES7145-6HD00-0AB0"]],
+    ],
+  },
+  {
+    manufacturer:"Mitsubishi Electric", family:"MELSEC-L", url:"https://www.mitsubishielectric.com/fa/products/cnt/plcl/pmerit/analog/index.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["L60MD4-G", "L60AD4", "L60ADVL8", "L60ADIL8", "L60RD8"]],
+      ["output", ["L60DA4", "L60DAVL8", "L60DAIL8"]],
+      ["mixed input/output", ["L60AD2DA2"]],
+    ],
+  },
+  {
     manufacturer:"LS ELECTRIC", family:"MASTER-K K200S/K300S", url:"https://sol.ls-electric.com/uploads/document/17004633393950/Catalog%20for%20Master-K.pdf", retrievedOn:"2026-11-29",
     groups:[
       ["output", ["G4F-DA1A", "G4F-DA2V", "G4F-DA3V", "G4F-DA2I", "G4F-DA3I", "G6F-DA2V", "G6F-DA2I"]],
