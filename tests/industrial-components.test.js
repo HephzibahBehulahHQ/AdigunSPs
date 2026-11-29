@@ -1040,9 +1040,10 @@ for (const [model, inputCommonPolarity, input, output, inputCommon, inputPin, ou
   const cpu = createElectricalComponent("siemensS71212CG2Relay", 1);
   const cpuSupply = createElectricalComponent("supply24vdc", 1);
   const loadSupply = createElectricalComponent("supply24vdc", 2);
-  const lamp = createElectricalComponent("pilotLamp", 1);
-  cpu.ioMap.Q1 = { tag:"Lamp", address:"Q0.0" };
-  const diagram = { components:[cpu, cpuSupply, loadSupply, lamp], wires:[] };
+  const outputPins = ["X11-3", "X11-5", "X11-7", "X11-4", "X11-6", "X11-8"];
+  const lamps = outputPins.map((_, index) => createElectricalComponent("pilotLamp", index + 1));
+  const returnRail = createElectricalComponent("dcPowerRail", 1);
+  const diagram = { components:[cpu, cpuSupply, loadSupply, returnRail, ...lamps], wires:[] };
   const wire = (from, fromPin, to, toPin) => {
     const result = connectElectricalTerminals(diagram, { componentId:from.id, terminal:fromPin }, { componentId:to.id, terminal:toPin });
     assert.equal(result.ok, true, result.error);
@@ -1051,16 +1052,31 @@ for (const [model, inputCommonPolarity, input, output, inputCommon, inputPin, ou
   assert.equal(cpu.terminals.length, 23);
   assert.ok(!cpu.terminals.includes("X80-3"));
   wire(loadSupply, "+", cpu, "X11-2");
-  wire(cpu, "X11-3", lamp, "X1");
-  wire(lamp, "X2", loadSupply, "−");
-  const energized = (on) => simulateElectricalDiagram(diagram, {}, { Lamp:on }).energized[lamp.id];
-  assert.equal(energized(true), false, "a true tag cannot actuate an unpowered CPU relay");
+  wire(loadSupply, "−", returnRail, "1");
+  lamps.forEach((lamp, index) => {
+    cpu.ioMap["Q" + (index + 1)] = { tag:"Lamp" + index, address:"Q0." + index };
+    wire(cpu, outputPins[index], lamp, "X1");
+    wire(lamp, "X2", returnRail, String(index + 2));
+  });
+  const energized = (outputs) => {
+    const result = simulateElectricalDiagram(diagram, {}, outputs);
+    return lamps.map((lamp) => result.energized[lamp.id]);
+  };
+  const allOutputs = Object.fromEntries(lamps.map((_, index) => ["Lamp" + index, true]));
+  const allOff = lamps.map(() => false);
+  assert.deepEqual(energized(allOutputs), allOff, "an unpowered CPU cannot actuate any relay");
   wire(cpuSupply, "+", cpu, "X80-1");
   wire(cpuSupply, "−", cpu, "X80-5");
-  assert.equal(energized(false), false, "an idle output keeps the relay contact open");
-  assert.equal(energized(true), true, "a powered PLC switches the independent wired load supply");
+  assert.deepEqual(energized({}), allOff, "idle outputs keep the relay contacts open");
+  lamps.forEach((_, index) => {
+    assert.deepEqual(energized({ ["Lamp" + index]:true }), lamps.map((_, channel) => channel === index),
+      "each output drives only its corresponding physical terminal");
+  });
+  assert.deepEqual(energized(allOutputs), lamps.map(() => true), "the external feed can supply all six active contacts");
   diagram.wires.shift();
-  assert.equal(energized(true), false, "the CPU power supply does not feed an unwired relay common");
+  assert.deepEqual(energized(allOutputs), allOff, "CPU power cannot feed an unwired relay common");
+  wire(loadSupply, "+", cpu, "X11-1");
+  assert.deepEqual(energized(allOutputs), lamps.map(() => true), "either 1L terminal feeds the shared relay common");
 }
 const fusedTerminal = createElectricalComponent("phoenixPT4HesiFuse", 1);
 assert.equal(Object.values(circuit(fusedTerminal.type,"pilotLamp").energized)[0],true);
