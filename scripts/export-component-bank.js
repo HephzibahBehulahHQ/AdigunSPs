@@ -145,7 +145,31 @@ const acRelayWorkflowEvidence = (input, output) => ({
   input: { channel: input, commonPolarity: "negative" },
   output: { channel: output, command: "simulated output tag" }
 });
+const analogWorkflowEvidence = (input, output) => ({
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  ...(input && { input }),
+  ...(output && { output })
+});
+const analogInput = (channel) => ({
+  channel, path: "Wired field voltage or current to PLC input counts",
+  samples: [{ volts: 5, counts: 13824 }, { milliamps: 12, counts: 13824, range: "4–20 mA" }]
+});
+const analogOutput = (currentChannel) => ({
+  voltageChannel: "AQ1", currentChannel,
+  path: "Commanded PLC output counts to wired voltage and current indicators",
+  samples: [{ counts: -13824, volts: -5 }, { counts: 13824, milliamps: 12 }],
+  cases: ["missing CPU assignment", "open current return", "module undervoltage"]
+});
 const workflowEvidenceByModel = new Map([
+  ["siemensSM1231G2AI8", analogWorkflowEvidence(analogInput("AI8"))],
+  ["siemensSB1231G2AI4", analogWorkflowEvidence(analogInput("AI4"))],
+  ["siemensSM1232G2AQ8", analogWorkflowEvidence(null, analogOutput("AQ8"))],
+  ["siemensSB1232G2AQ4", analogWorkflowEvidence(null, analogOutput("AQ4"))],
+  ["siemensSM1233G2AI4AQ4", analogWorkflowEvidence({
+    channel: "AI4", path: "Wired voltage to PLC input counts alongside active outputs",
+    samples: [{ volts: 2.5, counts: 13824, range: "±5 V" }]
+  }, analogOutput("AQ4"))],
   ["siemensS71212CG2Relay", relayCpuWorkflowEvidence],
   ["siemensS71212CG2AcRelay", acRelayWorkflowEvidence("I1", "Q1")],
   ["siemensS71214CG2AcRelay", acRelayWorkflowEvidence("I14", "Q10")]
