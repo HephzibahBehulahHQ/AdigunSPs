@@ -1748,6 +1748,27 @@ const beckhoffFieldDigitalReferences = [
 
 const icpDasDigitalIoReferences = [
   {
+    family:"I-8K and I-87K PAC I/O", url:"https://www.icpdas.com/en/product/guide%2BRemote__I_O__Module__and__Unit%2BPAC__I_O__Modules%2BI-8K_I-87K__Series__%28High__Profile%29",
+    groups:[
+      ["input", [
+        "I-8040W-G", "I-87040W-G", "I-8040W-A1-G", "I-8040PW-G", "I-87040PW-G", "I-8046W-G", "I-87046W-G",
+        "I-8048W-G", "I-8051W-G", "I-87051W-G", "I-8052W-G", "I-87052W-G", "I-8053W-G", "I-8053W-A1-G",
+        "I-8053PW-G", "I-87053W-G", "I-87053PW-G", "I-87053W-A2-G", "I-87053W-A5-G", "I-87053W-E5-G", "I-87053W-AC1-G",
+        "I-87059W-G", "I-8058W-G", "I-87058W-G",
+      ]],
+      ["output", [
+        "I-87037W-G", "I-8037W-G", "I-8041AW-G", "I-8041W-G", "I-87041W-G", "I-8041PW-G", "I-87041PW-G",
+        "I-8056W-G", "I-8057W-G", "I-87057W-G", "I-8057PW-G", "I-87057PW-G", "I-8060W-G", "I-87061W-G",
+        "I-87061PW-G", "I-8064W-G", "I-87064W-G", "I-8068W-G", "I-87068W-2A-G", "I-87068W-G", "I-87065W-G",
+        "I-87066W-G", "I-87069W-G", "I-8069W-G", "I-87069PW-G",
+      ]],
+      ["mixed input/output", [
+        "I-8042W-G", "I-87042W-G", "I-8050W-G", "I-8054W-G", "I-87054W-G", "I-8055W-G", "I-87055W-G",
+        "I-8063W-G", "I-87063W-G",
+      ]],
+    ],
+  },
+  {
     family:"ET-7000 and ET-7200", url:"https://www.icpdas.com/root/product/solutions/remote_io/ethernet_io/ethernet_io_selection.html",
     groups:[
       ["input", [
