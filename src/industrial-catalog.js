@@ -2412,6 +2412,53 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"LS ELECTRIC", family:"XGT", url:"https://sol.ls-electric.com/uploads/document/17736255881250/KR_Certification%20for%20XGT_%20XGB%202031.pdf",
+    groups:[
+      ["input", ["XGF-AV8A", "XGF-AC8A", "XGF-AD8A", "XGF-AD4S", "XGF-AD16A", "XGF-AW4S"]],
+      ["output", ["XGF-DV4A", "XGF-DC4A", "XGF-DV4S", "XGF-DC4S", "XGF-DV8A", "XGF-DC8A"]],
+      ["mixed input/output", ["XGF-AH6A"]],
+    ],
+  },
+  {
+    manufacturer:"LS ELECTRIC", family:"XGB", url:"https://sol.ls-electric.com/uploads/document/17736255881250/KR_Certification%20for%20XGT_%20XGB%202031.pdf",
+    groups:[
+      ["input", ["XBF-AD04A", "XBF-AD04C", "XBF-AD08A"]],
+      ["output", ["XBF-DV04A", "XBF-DV04C", "XBF-DC04A", "XBF-DC04C"]],
+      ["mixed input/output", ["XBF-AH04A"]],
+    ],
+  },
+  {
+    manufacturer:"Beckhoff", family:"EtherCAT EJ", url:"https://www.beckhoff.com/en-en/products/i-o/ethercat-plug-in-modules/tabular-product-overview/",
+    groups:[
+      ["input", ["EJ3004", "EJ3104", "EJ3108", "EJ3068", "EJ3048", "EJ3124-0090", "EJ3058", "EJ3114-0010"]],
+      ["output", ["EJ4002", "EJ4004", "EJ4008", "EJ4132", "EJ4134", "EJ4018"]],
+    ],
+  },
+  {
+    manufacturer:"Beckhoff", family:"Fieldbus Box IP", url:"https://www.beckhoff.com/de-de/produkte/i-o/feldbus-box-und-io-link-box/kompakt-box/ip4xxx-bxxx-analog-ausgang/ip4112-bxxx.html",
+    groups:[
+      ["output", ["IP4112-B310", "IP4112-B318", "IP4112-B510", "IP4112-B518", "IP4112-B520"]],
+    ],
+  },
+  {
+    manufacturer:"Beckhoff", family:"Fieldbus Box IP", url:"https://www.beckhoff.com/en-us/support/service-products/i-o-service-products/ip4112-b200.html",
+    groups:[
+      ["output", ["IP4112-B200"]],
+    ],
+  },
+  {
+    manufacturer:"Beckhoff", family:"Fieldbus Box IP", url:"https://www.beckhoff.com/fr-fr/products/i-o/fieldbus-box-and-io-link-box/compact-box/ip4xxx-bxxx-analog-output/ip4132-bxxx.html",
+    groups:[
+      ["output", ["IP4132-B310", "IP4132-B318", "IP4132-B510", "IP4132-B520"]],
+    ],
+  },
+  {
+    manufacturer:"Beckhoff", family:"Extension Box IE", url:"https://www.beckhoff.com/en-us/products/i-o/fieldbus-box-and-io-link-box/extension-box/ie4xxx-analog-output/",
+    groups:[
+      ["output", ["IE4112", "IE4132"]],
+    ],
+  },
+  {
     manufacturer:"AutomationDirect", family:"DirectLOGIC DL05/06", url:"https://cdn.automationdirect.com/static/manuals/gs3m/appxb.pdf",
     groups:[
       ["output", ["F0-04DAH-1", "F0-04DAH-2", "F0-08DAH-1", "F0-08DAH-2"]],
