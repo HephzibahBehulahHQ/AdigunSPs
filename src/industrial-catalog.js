@@ -1529,6 +1529,28 @@ const rockwellControlLogixDigitalIoReferences = [
 
 const mitsubishiDigitalIoReferences = [
   {
+    family:"MELSEC-L", channelGroup:"input", retrievedOn:"2026-11-29",
+    url:"https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080888eng/sh080888engj.pdf",
+    identifiers:[
+      "LX10", "LX28", "LX40C6", "LX41C4", "LX42C4",
+    ],
+  },
+  {
+    family:"MELSEC-L", channelGroup:"output", retrievedOn:"2026-11-29",
+    url:"https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080888eng/sh080888engj.pdf",
+    identifiers:[
+      "LY10R2", "LY18R2A", "LY20S6", "LY28S1A", "LY40NT5P",
+      "LY41NT1P", "LY42NT1P", "LY40PT5P", "LY41PT1P", "LY42PT1P",
+    ],
+  },
+  {
+    family:"MELSEC-L", channelGroup:"mixed input/output", retrievedOn:"2026-11-29",
+    url:"https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080888eng/sh080888engj.pdf",
+    identifiers:[
+      "LH42C4NT1P", "LH42C4PT1P",
+    ],
+  },
+  {
     family:"MELSEC iQ-R", channelGroup:"input",
     url:"https://www.mitsubishielectric.com/fa/products/cnt/plcr/pmerit/io/spec.html",
     identifiers:[
@@ -1605,10 +1627,10 @@ const mitsubishiDigitalIoReferences = [
       "FX5-32ET/DSS", "FX5-16ER/ES", "FX5-16ET/ES", "FX5-16ET/ESS",
     ],
   },
-].flatMap(({ family, channelGroup, url, identifiers }) => identifiers.map((identifier) => ({
+].flatMap(({ family, channelGroup, url, identifiers, retrievedOn = "2026-11-28" }) => identifiers.map((identifier) => ({
   manufacturer:"Mitsubishi Electric", identifier, family, category:"Digital I/O modules",
   attributes:{ description:`${family} digital ${channelGroup} module`, catalogSignalGroup:channelGroup },
-  source:{ url, title:`Mitsubishi Electric ${family} digital I/O product lineup`, retrievedOn:"2026-11-28" },
+  source:{ url, title:`Mitsubishi Electric ${family} digital I/O product lineup`, retrievedOn },
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, and controller bus operation are outside this catalog entry." },
 })));
 
