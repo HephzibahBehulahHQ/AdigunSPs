@@ -1746,6 +1746,49 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const icpDasDigitalIoReferences = [
+  {
+    family:"ET-7000 and ET-7200", url:"https://www.icpdas.com/root/product/solutions/remote_io/ethernet_io/ethernet_io_selection.html",
+    groups:[
+      ["input", [
+        "ET-7051", "PET-7051", "ET-7251", "PET-7251", "ET-7053", "PET-7053", "ET-7253",
+        "PET-7253", "ET-7258", "PET-7258", "ET-7259", "PET-7259",
+      ]],
+      ["output", [
+        "ET-7042", "ET-7042-UT", "PET-7042", "ET-7242", "ET-7242-UT", "PET-7242", "ET-7245",
+        "PET-7245", "ET-7261", "PET-7261", "ET-7066", "PET-7066", "ET-7067", "PET-7067",
+        "ET-7267", "PET-7267",
+      ]],
+      ["mixed input/output", [
+        "ET-7044", "PET-7044", "ET-7244", "PET-7244", "ET-7050", "PET-7050", "ET-7250A",
+        "PET-7250A", "ET-7052", "PET-7052", "ET-7252", "PET-7252", "ET-7255", "PET-7255",
+        "ET-7060", "PET-7060", "ET-7260", "PET-7260", "ET-7065", "PET-7065",
+      ]],
+    ],
+  },
+  {
+    family:"I-7000 and M-7000", url:"https://www.icpdas.com/root/product/solutions/remote_io/rs-485/i-7000_m-7000/i-7000_m-7000_selection.html",
+    groups:[
+      ["input", [
+        "I-7051", "M-7051", "M-7053", "I-7041", "I-7041P", "M-7041", "M-7041P",
+        "M-7041-A5", "M-7046", "I-7052", "M-7052",
+      ]],
+      ["output", [
+        "I-7042", "I-7043", "M-7043", "I-7045", "M-7045", "I-7045-NPN", "M-7045-NPN",
+      ]],
+      ["mixed input/output", [
+        "I-7044", "I-7050", "M-7050", "I-7050A", "I-7055", "M-7055", "I-7055-NPN",
+        "M-7055-NPN", "M-7055U",
+      ]],
+    ],
+  },
+].flatMap(({ family, url, groups }) => groups.flatMap(([signal, identifiers]) => identifiers.map((identifier) => ({
+  manufacturer:"ICP DAS", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url, title:`ICP DAS ${family} selection guide`, retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+}))));
+
 const wagoDigitalIoReferences = [
   {
     family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm", signal:"output",
@@ -3577,6 +3620,7 @@ const industrialProductCatalog = Object.freeze([
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
   ...wagoDigitalIoReferences,
+  ...icpDasDigitalIoReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
