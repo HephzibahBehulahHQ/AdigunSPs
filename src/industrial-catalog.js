@@ -2412,6 +2412,36 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"WAGO", family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", [
+        "750-450", "750-451", "750-452", "750-453", "750-454", "750-455", "750-455/020-000",
+        "750-456", "750-457", "750-457/040-000", "750-458", "750-459", "750-460", "750-461",
+        "750-461/020-000", "750-462", "750-463", "750-464", "750-464/020-000", "750-465", "750-466",
+        "750-467", "750-468", "750-468/040-000", "750-469", "750-470", "750-471", "750-471/040-000",
+        "750-472", "750-473", "750-474", "750-475", "750-475/020-000", "750-476", "750-477",
+        "750-478", "750-479", "750-480", "750-481/003-000", "750-481/040-000", "750-482", "750-482/000-001",
+        "750-483", "750-483/040-000", "750-484", "750-484/000-001", "750-484/040-000", "750-485", "750-486",
+        "750-486/040-000", "750-487/003-000", "750-491", "750-492", "750-492/040-001", "750-496", "750-497",
+        "750-498",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"ET-7000 and ET-7200", url:"https://www.icpdas.com/root/product/solutions/remote_io/ethernet_io/ethernet_io_selection.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", [
+        "ET-7005", "PET-7005", "ET-7015", "PET-7015", "ET-7215", "PET-7215", "ET-7017",
+        "PET-7017", "ET-7217", "PET-7217", "ET-7017-10", "PET-7017-10", "ET-7217-10", "PET-7217-10",
+        "ET-7018Z", "PET-7018Z", "ET-7218Z", "PET-7218Z", "ET-7019Z", "PET-7019Z", "ET-7219Z",
+        "PET-7219Z", "ET-7002", "PET-7002", "ET-7202", "PET-7202", "ET-7016", "PET-7016",
+      ]],
+      ["mixed input/output", [
+        "ET-7204", "PET-7204", "ET-7026", "PET-7026", "ET-7226", "PET-7226",
+      ]],
+    ],
+  },
+  {
     manufacturer:"ICP DAS", family:"I-8K and I-87K PAC I/O", url:"https://www.icpdas.com/en/product/guide%2BRemote__I_O__Module__and__Unit%2BPAC__I_O__Modules%2BI-8K_I-87K__Series__%28High__Profile%29", retrievedOn:"2026-11-29",
     groups:[
       ["input", [
