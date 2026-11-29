@@ -102,6 +102,13 @@ for (const cpu of [transistorCpu, relayCpu]) {
 }
 assert.equal(transistorCpu.orderCode, "6ES7212-1AG50-0XB0");
 assert.equal(relayCpu.orderCode, "6ES7212-1HG50-0XB0");
+const relayEvidence = relayCpu.readiness.simulation.workflowEvidence;
+assert.equal(relayEvidence.scope, "educational simulation");
+assert.equal(relayEvidence.input.channels, Object.keys(relayCpu.channelMapping.inputPins).length);
+assert.deepEqual(relayEvidence.input.commonTerminals, relayCpu.commonGroups.inputCommonPins);
+assert.equal(relayEvidence.input.cases, relayEvidence.input.channels * relayEvidence.input.commonTerminals.length * relayEvidence.input.commonPolarities.length);
+assert.equal(relayEvidence.output.channels, Object.keys(relayCpu.channelMapping.outputPins).length);
+assert.deepEqual(relayEvidence.output.commonTerminals, relayCpu.commonGroups.relayCommonPins);
 assert.deepEqual(transistorCpu.commonGroups.outputSupply, { positive:"X11-2", return:"X11-1" });
 assert.deepEqual(relayCpu.commonGroups.relayCommonPins, ["X11-1", "X11-2"]);
 assert.equal(searchIndustrialCatalog({ manufacturer: "Finder" }).total, 4902);
