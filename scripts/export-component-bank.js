@@ -194,6 +194,20 @@ const mixedDigitalWorkflowEvidence = (terminal, cases) => ({
   cases: ["open output return", "loss of CPU power", ...cases]
 });
 const workflowEvidenceByModel = new Map([
+  ["siemensSB1221G2DI8", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Wired switch through board input and Ladder scan to a CPU relay and lamp after project re-import",
+    input: { channel: "I8", address: "I1.7", terminal: "X19-10", commonTerminal: "X19-2" },
+    cases: ["open input common", "loss of CPU power"]
+  }],
+  ["siemensSB1222G2DQ8", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Ladder output to high-side and low-side simulated lamp loads after project re-import",
+    output: { channel: "Q8", address: "Q1.5", terminal: "X19-10" },
+    cases: ["true drives L+", "false drives M", "missing scan output leaves channel open", "open board return", "loss of CPU power"]
+  }],
   ["siemensSM1223G2DI8DQ8", mixedDigitalWorkflowEvidence("X11-10", [])],
   ["siemensSM1223G2DI8Relay8", mixedDigitalWorkflowEvidence("X11-12", ["open external relay load feed"])],
   ["siemensSM1222G2Transistor16", sourcingModuleWorkflowEvidence],
