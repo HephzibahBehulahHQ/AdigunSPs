@@ -169,7 +169,26 @@ const timedExpansionWorkflow = {
   output: { model: "siemensSM1222G2Relay16", channel: "Q9", address: "Q1.0", terminal: "X11-5" },
   cases: ["project wire and binding round trip", "200 ms on-delay", "open load feed with active command alarm", "release clears timer and alarm"]
 };
+const signalBoardWorkflowEvidence = (fieldVolts, commonPolarities, rejectedCase) => ({
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  path: "Wired pushbutton through the Ladder scan to a simulated lamp after project re-import",
+  fieldVolts,
+  input: { channel: "I4", terminal: "X19-9", commonPolarities },
+  output: { channel: "Q4", terminal: "X19-10" },
+  cases: [rejectedCase, "open CPU supply", "open field return"]
+});
+const sourcingModuleWorkflowEvidence = {
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  path: "Simulated output tags to lamps on two independently powered sourcing banks",
+  outputs: [{ channel: "Q1", terminal: "X10-3" }, { channel: "Q9", terminal: "X11-3" }],
+  cases: ["missing CPU assignment", "open return on one bank", "undervoltage on one bank"]
+};
 const workflowEvidenceByModel = new Map([
+  ["siemensSM1222G2Transistor16", sourcingModuleWorkflowEvidence],
+  ["siemensSB1223G2DI4DQ4", signalBoardWorkflowEvidence(24, ["negative", "positive"], "wrong common polarity")],
+  ["siemensSB1223G2DI4DQ4_5V", signalBoardWorkflowEvidence(5, ["positive"], "24 V field supply rejected")],
   ["siemensSM1221G2DI16", timedExpansionWorkflow],
   ["siemensSM1222G2Relay16", timedExpansionWorkflow],
   ["siemensSM1231G2AI8", analogWorkflowEvidence(analogInput("AI8"))],
