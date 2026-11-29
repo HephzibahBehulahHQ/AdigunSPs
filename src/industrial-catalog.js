@@ -2412,6 +2412,57 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"WAGO", family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "753-452", "753-453", "753-454", "753-455", "753-456", "753-457", "753-459",
+      "753-461", "753-465", "753-466", "753-467", "753-469", "753-472", "753-474",
+      "753-475", "753-476", "753-477", "753-478", "753-479", "753-480", "753-482",
+      "753-483", "753-492",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1210-8-channel-differential-analog-current-input-module/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "XT1211-000", "XT1212-000", "XT1213-000",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1220-8-channel-differential-analog-voltage-input-module/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "XT1221-000", "XT1222-000", "XT1223-000",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1230-16-channel-single-ended-analog-current-input-module/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "XT1231-000", "XT1232-000", "XT1233-000",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks XT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/xt1240-16-channel-single-ended-analog-dc-voltage-input-module/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "XT1241-000", "XT1242-000", "XT1243-000",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/nt2210-ethernet-analog-i-o-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "NTE2211-1111", "NTX2211-0011",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/nt2220-ethernet-analog-i-o-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "NTE2221-1111", "NTX2221-0011",
+    ]]],
+  },
+  {
+    manufacturer:"Acromag", family:"BusWorks NT", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/ethernet-analog-i-o/nt2240-ethernet-analog-i-o-modules/", retrievedOn:"2026-11-29",
+    groups:[["input", [
+      "NTE2241-1111", "NTX2241-0011",
+    ]]],
+  },
+  {
     manufacturer:"Advantech", family:"ADAM-4000 and ADAM-4100", url:"https://buy.advantech.com/I-O-Devices-Communication/Remote-I-O-Modules-RS-485-I-O-Modules/Remote_RS-485_IO_Modules.products.htm?country=United+States&f=ALA&token=639145688918006277", retrievedOn:"2026-11-29",
     groups:[
       ["input", ["ADAM-4015-CE", "ADAM-4015-F", "ADAM-4017-F", "ADAM-4117-B", "ADAM-4117-C", "ADAM-4118-B", "ADAM-4118-C"]],
