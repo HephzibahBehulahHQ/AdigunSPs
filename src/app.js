@@ -518,8 +518,15 @@ function scrollFbdBlockIntoView(index, focus = false) {
   renderFbd();
   if (focus) {
     const handle = root.querySelector(`[data-fbd-node="${index}"] [data-fbd-drag-handle]`);
-    handle?.scrollIntoView({ block:"nearest", inline:"nearest", behavior:"instant" });
-    handle?.focus({ preventScroll:true });
+    if (!handle) return;
+    const target = handle.getBoundingClientRect();
+    const viewport = pane.getBoundingClientRect();
+    pane.scrollBy({
+      left:target.left - viewport.left - pane.clientLeft - (pane.clientWidth - target.width) / 2,
+      top:target.top - viewport.top - pane.clientTop - (pane.clientHeight - target.height) / 2,
+      behavior:"instant",
+    });
+    handle.focus({ preventScroll:true });
   }
 }
 function ladderInstructionSelector(target) {
