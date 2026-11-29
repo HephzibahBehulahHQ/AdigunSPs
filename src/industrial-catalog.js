@@ -1746,6 +1746,60 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const modiconDigitalIoReferences = [
+  {
+    family:"Modicon TM2", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2160102EN",
+    identifiers:[
+      "TM2DDI8DT", "TM2DAI8DT", "TM2DDI16DT", "TM2DDI16DK", "TM2DDI32DK",
+    ],
+  },
+  {
+    family:"Modicon TM2", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000003313&p_File_Name=M221-Hardware-Guide-EN-EIO0000003313-04.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "TM2DRA8RT", "TM2DRA16RT", "TM2DDO8UT", "TM2DDO8TT", "TM2DDO16UK", "TM2DDO16TK",
+      "TM2DDO32UK", "TM2DDO32TK",
+    ],
+  },
+  {
+    family:"Modicon TM2", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000003313&p_File_Name=M221-Hardware-Guide-EN-EIO0000003313-04.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "TM2DMM8DRT", "TM2DMM24DRF",
+    ],
+  },
+  {
+    family:"Modicon TM3", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000003313&p_File_Name=M221-Hardware-Guide-EN-EIO0000003313-04.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "TM3DI8A", "TM3DI8", "TM3DI8G", "TM3DI16", "TM3DI16G", "TM3DI16K",
+      "TM3DI32K",
+    ],
+  },
+  {
+    family:"Modicon TM3", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000003313&p_File_Name=M221-Hardware-Guide-EN-EIO0000003313-04.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "TM3DQ8R", "TM3DQ8RG", "TM3DQ8T", "TM3DQ8TG", "TM3DQ8U", "TM3DQ8UG",
+      "TM3DQ16R", "TM3DQ16RG", "TM3DQ16T", "TM3DQ16TG", "TM3DQ16U", "TM3DQ16UG",
+      "TM3DQ16TK", "TM3DQ16UK", "TM3DQ32TK", "TM3DQ32UK",
+    ],
+  },
+  {
+    family:"Modicon TM3", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000003313&p_File_Name=M221-Hardware-Guide-EN-EIO0000003313-04.pdf&p_enDocType=User+guide",
+    identifiers:[
+      "TM3DM8R", "TM3DM8RG", "TM3DM24R", "TM3DM24RG",
+    ],
+  },
+].flatMap(({ family, signal, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Schneider Electric", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url, title:`Schneider Electric ${family} ordering documentation`, retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+})));
+
 const siemensLegacyDigitalReferences = [
   {
     family:"SIMATIC S7-200 SMART", signal:"input", title:"Siemens S7-200 SMART system manual",
@@ -3977,6 +4031,7 @@ const industrialProductCatalog = Object.freeze([
   ...siemensEt200spHaDigitalReferences,
   ...siemensS7300DigitalReferences,
   ...siemensLegacyDigitalReferences,
+  ...modiconDigitalIoReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
