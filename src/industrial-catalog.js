@@ -2412,6 +2412,43 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"Advantech", family:"ADAM-4000 and ADAM-4100", url:"https://buy.advantech.com/I-O-Devices-Communication/Remote-I-O-Modules-RS-485-I-O-Modules/Remote_RS-485_IO_Modules.products.htm?country=United+States&f=ALA&token=639145688918006277", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["ADAM-4015-CE", "ADAM-4015-F", "ADAM-4017-F", "ADAM-4117-B", "ADAM-4117-C", "ADAM-4118-B", "ADAM-4118-C"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-4000", url:"https://advdownload.advantech.com/productfile/PIS/ADAM-4017%2B/file/ADAM-4017_4018_4019_DS%28092223%2920230928142137.pdf", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["ADAM-4017+-F", "ADAM-4018+-F", "ADAM-4019+-F"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-5000", url:"https://buy.advantech.com/I-O-Devices-Communication/Programmable-Controllers-PACS-ADAM-I-O-Modules/PAC_IO_Modules.products.htm", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["ADAM-5017-A4E", "ADAM-5017H-BE", "ADAM-5017P-AE", "ADAM-5018P-AE"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-3600 and ADAM-5000", url:"https://buy.advantech.com/I-O-Devices-Communication/Programmable-Controllers-PACS-ADAM-I-O-Modules-Analog-I-O/PAC_IO_Modules_AIO.products.htm?country=United+States&f=ALA&token=639264132852934302", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["ADAM-3617-AE", "ADAM-5013-A2E"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-6000 and ADAM-6200", url:"https://buy.advantech.com/Product/ProductList.aspx?category=Remote_Ethernet_IO_Modules&display=Matrix", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", ["ADAM-6015-DE", "ADAM-6017-D", "ADAM-6217-B"]],
+      ["mixed input/output", ["ADAM-6022-A1E", "ADAM-6024-D"]],
+    ],
+  },
+  {
+    manufacturer:"Advantech", family:"ADAM-6000", url:"https://buy.advantech.com/I-O-Devices-Communication/Remote-I-O-Modules-Ethernet-I-O-Modules/Remote_Ethernet_IO_Modules.products.htm?country=United+States&f=ALA&token=639089734085232805", retrievedOn:"2026-11-29",
+    groups:[
+      ["mixed input/output", ["ADAM-6024-A1E"]],
+    ],
+  },
+  {
     manufacturer:"B&R Industrial Automation", family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/analog-inputs/", retrievedOn:"2026-11-29",
     groups:[
       ["input", ["X20AI1744", "X20AI1744-10", "X20AI1744-3", "X20AIA744", "X20AIB744"]],
