@@ -1746,9 +1746,27 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
-const wagoDigitalInputReferences = [
+const wagoDigitalIoReferences = [
   {
-    family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm",
+    family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm", signal:"output",
+    identifiers:[
+      "750-501", "750-502", "750-504", "750-506", "750-507", "750-508", "750-508/020-001",
+      "750-508/040-000", "750-509", "750-511", "750-512", "750-513", "750-514", "750-515",
+      "750-516", "750-517", "750-517/040-000", "750-519", "750-522", "750-523", "750-527",
+      "750-528", "750-530", "750-531", "750-532", "750-534", "750-535", "750-535/040-000",
+      "750-536", "750-537", "750-537/040-000", "750-538", "750-539",
+    ],
+  },
+  {
+    family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm", signal:"output",
+    identifiers:[
+      "753-501", "753-502", "753-504", "753-506", "753-507", "753-508", "753-509",
+      "753-512", "753-513", "753-514", "753-516", "753-517", "753-530", "753-531",
+      "753-534", "753-536", "753-537", "753-540",
+    ],
+  },
+  {
+    family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm", signal:"input",
     identifiers:[
       "750-400", "750-401", "750-402", "750-403", "750-405", "750-406", "750-407",
       "750-408", "750-409", "750-410", "750-411", "750-412", "750-414", "750-415",
@@ -1759,7 +1777,7 @@ const wagoDigitalInputReferences = [
     ],
   },
   {
-    family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm",
+    family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm", signal:"input",
     identifiers:[
       "753-400", "753-401", "753-402", "753-403", "753-405", "753-406", "753-408",
       "753-409", "753-410", "753-411", "753-412", "753-415", "753-418", "753-421",
@@ -1768,9 +1786,9 @@ const wagoDigitalInputReferences = [
       "753-440",
     ],
   },
-].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+].flatMap(({ family, url, signal, identifiers }) => identifiers.map((identifier) => ({
   manufacturer:"WAGO", identifier, family, category:"Digital I/O modules",
-  attributes:{ description:"Digital input module", catalogSignalGroup:"input" },
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
   source:{ url, title:`WAGO ${family} product index`, retrievedOn:"2026-11-29" },
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
 })));
@@ -3558,7 +3576,7 @@ const industrialProductCatalog = Object.freeze([
   ...phoenixTerminalBlockReferences,
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
-  ...wagoDigitalInputReferences,
+  ...wagoDigitalIoReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,

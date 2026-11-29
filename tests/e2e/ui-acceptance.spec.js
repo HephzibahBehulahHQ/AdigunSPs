@@ -2461,6 +2461,8 @@ test("manufacturer reference lookup finds exact order codes and source links", a
     ["CJ1W-OA201-1", "Omron", "www.ia.omron.com"],
     ["RX40C7-TS", "Mitsubishi Electric", "www.mitsubishielectric.com"],
     ["QX41Y41P", "Mitsubishi Electric", "www.mitsubishielectric.com"],
+    ["750-508/020-001", "WAGO", "www.wago.com"],
+    ["753-540", "WAGO", "www.wago.com"],
     ["750-439/040-000", "WAGO", "www.wago.com"],
     ["753-434", "WAGO", "www.wago.com"],
     ["966EN-6006", "Acromag", "www.acromag.com"],
