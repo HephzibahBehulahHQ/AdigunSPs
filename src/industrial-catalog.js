@@ -1746,6 +1746,37 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const siemensS7300DigitalReferences = [
+  {
+    family:"SIMATIC S7-300 SM 321", signal:"input",
+    identifiers:[
+      "6ES7321-1BP00-0AA0", "6ES7321-1BL00-0AA0", "6ES7321-1EL00-0AA0", "6ES7321-1BH02-0AA0", "6ES7321-1BH10-0AA0",
+      "6ES7321-7BH01-0AB0", "6ES7321-7EH00-0AB0", "6ES7321-1BH50-0AA0", "6ES7321-1CH00-0AA0", "6ES7321-1CH20-0AA0",
+      "6ES7321-1FH00-0AA0", "6ES7321-1FF01-0AA0", "6ES7321-1FF10-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-300 SM 322", signal:"output",
+    identifiers:[
+      "6ES7322-1BP00-0AA0", "6ES7322-1BP50-0AA0", "6ES7322-1BL00-0AA0", "6ES7322-1FL00-0AA0", "6ES7322-1BH01-0AA0",
+      "6ES7322-8BH10-0AB0", "6ES7322-1BH10-0AA0", "6ES7322-5GH00-0AB0", "6ES7322-1FH00-0AA0", "6ES7322-1BF01-0AA0",
+      "6ES7322-8BF00-0AB0", "6ES7322-1CF00-0AA0", "6ES7322-1FF01-0AA0", "6ES7322-5FF00-0AB0", "6ES7322-1HH01-0AA0",
+      "6ES7322-1HF01-0AA0", "6ES7322-5HF00-0AB0", "6ES7322-1HF10-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-300 SM 323", signal:"mixed input/output",
+    identifiers:[
+      "6ES7323-1BL00-0AA0", "6ES7323-1BH01-0AA0",
+    ],
+  },
+].flatMap(({ family, signal, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Siemens", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url:"https://cache.industry.siemens.com/dl/files/629/8859629/att_55794/v1/s7300_module_data_manual_en-US_en-US.pdf", title:"SIMATIC S7-300 Module Data, digital modules", retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+})));
+
 const siemensEt200spHaDigitalReferences = [
   {
     url:"https://cache.industry.siemens.com/dl/files/465/109983465/att_1316537/v1/RCM_ET_200SP_HA_02_2025-signed.pdf", signal:"input",
@@ -3773,6 +3804,7 @@ const industrialProductCatalog = Object.freeze([
   ...icpDasDigitalIoReferences,
   ...brDigitalIoReferences,
   ...siemensEt200spHaDigitalReferences,
+  ...siemensS7300DigitalReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
