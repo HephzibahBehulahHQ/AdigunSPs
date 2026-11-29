@@ -1746,6 +1746,53 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const brDigitalIoReferences = [
+  {
+    family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/digital-inputs/", signal:"input",
+    identifiers:[
+      "X20DI0471", "X20DI2371", "X20DI2372", "X20DI2377", "X20DI4371", "X20DI4372",
+      "X20DI4375", "X20DI4653", "X20DI4760", "X20DI6371", "X20DI6372", "X20DI6373",
+      "X20DI6553", "X20DI8371", "X20DI9371", "X20DI9372", "X20DID371", "X20DIF371",
+      "X20DIF372",
+    ],
+  },
+  {
+    family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/digital-outputs/", signal:"output",
+    identifiers:[
+      "X20CM4323", "X20CM8323", "X20DO2321", "X20DO2322", "X20DO2623", "X20DO2633",
+      "X20DO2649", "X20DO4321", "X20DO4322", "X20DO4332", "X20DO4332-1", "X20DO4529",
+      "X20DO4613", "X20DO4623", "X20DO4633", "X20DO4649", "X20DO4F49", "X20DO6321",
+      "X20DO6322", "X20DO6325", "X20DO6529", "X20DO6639", "X20DO8232", "X20DO8322",
+      "X20DO8323", "X20DO8331", "X20DO8332", "X20DO8332-1", "X20DO9321", "X20DO9322",
+      "X20DOD322", "X20DOF321", "X20DOF322",
+    ],
+  },
+  {
+    family:"X20", url:"https://www.br-automation.com/en/products/io-systems/x20-system/digital-inputs/", signal:"mixed input/output",
+    identifiers:[
+      "X20DM9324", "X20DMF320",
+    ],
+  },
+  {
+    family:"Coated X20", url:"https://www.br-automation.com/en/products/io-systems/coated-x20-systems/digital-outputs/", signal:"output",
+    identifiers:[
+      "X20cDO2633", "X20cDO4332", "X20cDO4332-1", "X20cDO4649", "X20cDO6529", "X20cDO6639",
+      "X20cDO8332", "X20cDO9321", "X20cDO9322", "X20cDOF322",
+    ],
+  },
+  {
+    family:"Coated X20", url:"https://www.br-automation.com/en/products/io-systems/coated-x20-systems/digital-outputs/", signal:"mixed input/output",
+    identifiers:[
+      "X20cDM9324",
+    ],
+  },
+].flatMap(({ family, url, signal, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"B&R Industrial Automation", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url, title:`B&R ${family} digital I/O lineup`, retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+})));
+
 const icpDasDigitalIoReferences = [
   {
     family:"I-8K and I-87K PAC I/O", url:"https://www.icpdas.com/en/product/guide%2BRemote__I_O__Module__and__Unit%2BPAC__I_O__Modules%2BI-8K_I-87K__Series__%28High__Profile%29",
@@ -3642,6 +3689,7 @@ const industrialProductCatalog = Object.freeze([
   ...beckhoffSignalTerminalReferences,
   ...wagoDigitalIoReferences,
   ...icpDasDigitalIoReferences,
+  ...brDigitalIoReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
