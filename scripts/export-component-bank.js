@@ -193,7 +193,44 @@ const mixedDigitalWorkflowEvidence = (terminal, cases) => ({
   output: { channel: "Q8", address: "Q1.5", terminal },
   cases: ["open output return", "loss of CPU power", ...cases]
 });
+const hmiPowerWorkflowEvidence = (positive, negative, ground) => ({
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  path: "Wired HMI DC supply to simulated panel power state after project re-import",
+  terminals: { positive, negative, ...(ground && { ground }) },
+  testedVoltages: [{ volts: 19.1, powered: false }, { volts: 19.2, powered: true },
+    { volts: 28.8, powered: true }, { volts: 28.9, powered: false }],
+  cases: ["open supply return", "reversed polarity", ...(ground ? ["functional ground used as return"] : [])]
+});
 const workflowEvidenceByModel = new Map([
+  ...[400, 700, 1000, 1200].map((size) =>
+    ["siemensMtp" + size + "UnifiedBasic", hmiPowerWorkflowEvidence("X80-1", "X80-2")]),
+  ...[6200, 6400, 6500, 6600, 6700].map((series) =>
+    ["schneiderHMIST" + series, hmiPowerWorkflowEvidence("+", "-", "FG")]),
+  ["phoenixPlcRsc24Dc21", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Field switch through Siemens Ladder and PLC output to the wired relay coil and lamp",
+    cases: ["switch on and off after project re-import", "open coil return preserves PLC command while lamp turns off"]
+  }],
+  ["phoenixPT25Twin", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Shared terminal node feeds two wired lamps",
+    cases: ["open branch leaves its lamp off", "both branches energized", "wire persistence on project re-import"]
+  }],
+  ["phoenixPT25Quattro", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Shared terminal node feeds three wired lamps",
+    cases: ["all three branches energized", "opening the feed disables all three lamps"]
+  }],
+  ["phoenixPT4HesiFuse", {
+    scope: "educational simulation",
+    testCommand: "node --test tests/industrial-components.test.js",
+    path: "Fused terminal in series with a wired lamp",
+    cases: ["conducts before trip", "tripped fuse blocks load"]
+  }],
   ["siemensS71212CG2", {
     scope: "educational simulation",
     testCommand: "node --test tests/electrical.test.js",
