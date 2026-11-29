@@ -2412,6 +2412,30 @@ const doepkeProducts = doepkeCatalogGroups.flatMap(([category, family, etimClass
 
 const additionalAnalogIoReferences = [
   {
+    manufacturer:"ICP DAS", family:"I-8K and I-87K PAC I/O", url:"https://www.icpdas.com/en/product/guide%2BRemote__I_O__Module__and__Unit%2BPAC__I_O__Modules%2BI-8K_I-87K__Series__%28High__Profile%29", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", [
+        "I-87017W-A5", "I-87017W-RMS", "I-8017HW", "I-8017HCW", "I-8017DW", "I-87017RCW", "I-87017W",
+        "I-87017RW", "I-87017DW", "I-87017ZW", "I-8018W-G/S1", "I-8018W-16-G/S1", "I-87018W", "I-87018RW",
+        "I-87018PW-G/S", "I-87018ZW-G/S", "I-87018ZW-G/S2", "I-87019RW", "I-87019PW-G/S", "I-87019ZW-G/S", "I-87019ZW-G/S2",
+        "I-87005W", "I-87013W", "I-8015W", "I-8015W-12", "I-87015W", "I-87015PW", "I-87016W",
+      ]],
+    ],
+  },
+  {
+    manufacturer:"ICP DAS", family:"I-7000 and M-7000", url:"https://www.icpdas.com/root/product/solutions/remote_io/rs-485/i-7000_m-7000/i-7000_m-7000_selection.html", retrievedOn:"2026-11-29",
+    groups:[
+      ["input", [
+        "I-7018P", "I-7018BL", "I-7018", "I-7018R", "M-7018", "M-7018R", "M-7018-16",
+        "I-7018Z", "M-7018Z", "I-7019R", "M-7019R", "M-7019Z", "I-7012", "I-7012F",
+        "I-7014D", "I-7017", "I-7017F", "M-7017", "I-7017Z", "M-7017Z", "I-7017R",
+        "M-7017R", "I-7017R-A5", "M-7017R-A5", "I-7017C", "I-7017RC", "I-7017FC", "M-7017C",
+        "M-7017RC", "M-7017mC-16", "M-7017RMS", "I-7015", "I-7015P", "M-7015", "M-7015P",
+        "M-7002", "M-7003",
+      ]],
+    ],
+  },
+  {
     manufacturer:"Acromag", family:"BusWorks 900EN", url:"https://www.acromag.com/shop/signal-conditioners-network-i-o/ethernet-io-modules/972en-973en-ethernet-analog-output-modules/", retrievedOn:"2026-11-29",
     groups:[
       ["output", ["972EN-4004", "972EN-4006", "972EN-6004", "972EN-6006", "973EN-4004", "973EN-4006", "973EN-6004", "973EN-6006"]],
