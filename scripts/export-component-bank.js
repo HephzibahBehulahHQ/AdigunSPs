@@ -194,6 +194,24 @@ const mixedDigitalWorkflowEvidence = (terminal, cases) => ({
   cases: ["open output return", "loss of CPU power", ...cases]
 });
 const workflowEvidenceByModel = new Map([
+  ["siemensSB1231G2TC4", analogWorkflowEvidence({
+    path: "Thermocouple and millivolt sources to PLC counts after project re-import",
+    samples: [{ channel: "AI1", celsius: 25.3, counts: 253 }, { channel: "AI4", millivolts: 40, counts: 13824 }],
+    cases: ["signed temperature and out-of-range limits", "open thermocouple return", "loss of CPU power"]
+  })],
+  ["siemensSB1231G2RTD2", analogWorkflowEvidence({
+    channel: "AI2", path: "Wired RTD or resistance source to PLC counts after project re-import",
+    samples: [{ leads: 2, ohms: 150, counts: 13824 }, { leads: 3, celsius: 25.3, counts: 2530 }, { leads: 4, celsius: 25.3, counts: 253 }],
+    cases: ["open excitation return reports wire break", "loss of CPU power"]
+  })],
+  ["siemensSB1233G2AI2AQ2", analogWorkflowEvidence({
+    channel: "AI2", path: "Wired voltage to PLC counts",
+    samples: [{ volts: 2.5, counts: 13824 }, { volts: 5, counts: 27648 }]
+  }, {
+    channel: "AQ2", path: "PLC scan copies input counts to a wired current indicator",
+    samples: [{ counts: 13824, milliamps: 12 }, { counts: 27648, milliamps: 20 }],
+    cases: ["open output return preserves PLC command", "loss of CPU supply", "open board return"]
+  })],
   ["siemensSB1221G2DI8", {
     scope: "educational simulation",
     testCommand: "node --test tests/industrial-components.test.js",
