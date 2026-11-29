@@ -161,7 +161,17 @@ const analogOutput = (currentChannel) => ({
   samples: [{ counts: -13824, volts: -5 }, { counts: 13824, milliamps: 12 }],
   cases: ["missing CPU assignment", "open current return", "module undervoltage"]
 });
+const timedExpansionWorkflow = {
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  path: "Field switch to SM 1221 input, Ladder TON, SM 1222 relay, load and command alarm",
+  input: { model: "siemensSM1221G2DI16", channel: "I9", address: "I1.0", terminal: "X11-3" },
+  output: { model: "siemensSM1222G2Relay16", channel: "Q9", address: "Q1.0", terminal: "X11-5" },
+  cases: ["project wire and binding round trip", "200 ms on-delay", "open load feed with active command alarm", "release clears timer and alarm"]
+};
 const workflowEvidenceByModel = new Map([
+  ["siemensSM1221G2DI16", timedExpansionWorkflow],
+  ["siemensSM1222G2Relay16", timedExpansionWorkflow],
   ["siemensSM1231G2AI8", analogWorkflowEvidence(analogInput("AI8"))],
   ["siemensSB1231G2AI4", analogWorkflowEvidence(analogInput("AI4"))],
   ["siemensSM1232G2AQ8", analogWorkflowEvidence(null, analogOutput("AQ8"))],
