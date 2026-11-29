@@ -123,6 +123,21 @@ const referenceRecords = industrialProductCatalog.map(({ manufacturer, identifie
   readiness: { placeable: false, terminalMap: "not-captured", simulation }
 }));
 
+const relayCpuWorkflowEvidence = {
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  input: {
+    channels: 8, commonTerminals: ["X10-8", "X10-10"], commonPolarities: ["negative", "positive"],
+    cases: 32, path: "Wired switch to input tag, Ladder scan, relay contact, and lamp",
+    verification: "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/453"
+  },
+  output: {
+    channels: 6, commonTerminals: ["X11-1", "X11-2"],
+    path: "Mapped output tag to its physical relay terminal and independently supplied lamp",
+    verification: "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/452"
+  }
+};
+
 const modelRecords = Object.entries(electricalComponentCatalog).map(([type, model]) => {
   const { terminals, terminalLayout, terminalLabels, terminalNotes, channels, commonGroups, inputGroups, relayOutputGroups, sourcingOutputGroups, manufacturer, partNumber,
     source, simulationLimitations, ...properties } = model;
@@ -143,7 +158,8 @@ const modelRecords = Object.entries(electricalComponentCatalog).map(([type, mode
     } : null),
     isolationGroups: inputGroups ?? relayOutputGroups ?? sourcingOutputGroups ?? null, properties, sourceEvidence: source ?? null,
     readiness: { placeable: true, terminalMap: source?.terminalMapPages || source?.terminalMapSection ? "verified-topology" : source ? "source-linked-model" : "educational-model",
-      simulation: { status: "educational", model: type, limitations: simulationLimitations ?? null } }
+      simulation: { status: "educational", model: type, limitations: simulationLimitations ?? null,
+        ...(type === "siemensS71212CG2Relay" && { workflowEvidence: relayCpuWorkflowEvidence }) } }
   };
 });
 
