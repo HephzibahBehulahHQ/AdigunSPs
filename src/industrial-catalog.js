@@ -1746,6 +1746,40 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const siemensS7400DigitalReferences = [
+  {
+    family:"SIMATIC S7-400 SM 421", signal:"input", url:"https://cache.industry.siemens.com/dl/files/740/1117740/att_903877/v1/module_data_en_en-US.pdf",
+    identifiers:[
+      "6ES7421-1BL01-0AA0", "6ES7421-7BH01-0AB0", "6ES7421-5EH00-0AA0", "6ES7421-7DH00-0AB0",
+      "6ES7421-1FH20-0AA0", "6ES7421-1EL00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-400 SM 421", signal:"input", url:"https://cache.industry.siemens.com/dl/files/653/19539653/att_29053/v1/425rfh_e.pdf",
+    identifiers:[
+      "6ES7421-1FH00-0AA0", "6ES7421-1BL00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-400 SM 422", signal:"output", url:"https://cache.industry.siemens.com/dl/files/740/1117740/att_903877/v1/module_data_en_en-US.pdf",
+    identifiers:[
+      "6ES7422-1BH11-0AA0", "6ES7422-1BH10-0AA0", "6ES7422-5EH10-0AB0", "6ES7422-1BL00-0AA0",
+      "6ES7422-7BL00-0AB0", "6ES7422-1FF00-0AA0", "6ES7422-5EH00-0AB0", "6ES7422-1HH00-0AA0",
+    ],
+  },
+  {
+    family:"SIMATIC S7-400 SM 422", signal:"output", url:"https://cache.industry.siemens.com/dl/files/653/19539653/att_29053/v1/425rfh_e.pdf",
+    identifiers:[
+      "6ES7422-1FH00-0AB0",
+    ],
+  },
+].flatMap(({ family, signal, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Siemens", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:`Digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url, title:"SIMATIC S7-400 module documentation", retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+})));
+
 const siemensS7300DigitalReferences = [
   {
     family:"SIMATIC S7-300 SM 321", signal:"input",
@@ -3805,6 +3839,7 @@ const industrialProductCatalog = Object.freeze([
   ...brDigitalIoReferences,
   ...siemensEt200spHaDigitalReferences,
   ...siemensS7300DigitalReferences,
+  ...siemensS7400DigitalReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
