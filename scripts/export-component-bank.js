@@ -185,7 +185,17 @@ const sourcingModuleWorkflowEvidence = {
   outputs: [{ channel: "Q1", terminal: "X10-3" }, { channel: "Q9", terminal: "X11-3" }],
   cases: ["missing CPU assignment", "open return on one bank", "undervoltage on one bank"]
 };
+const mixedDigitalWorkflowEvidence = (terminal, cases) => ({
+  scope: "educational simulation",
+  testCommand: "node --test tests/industrial-components.test.js",
+  path: "Wired switch through the Ladder scan to a simulated lamp after project re-import",
+  input: { channel: "I8", address: "I1.7", terminal: "X10-10" },
+  output: { channel: "Q8", address: "Q1.5", terminal },
+  cases: ["open output return", "loss of CPU power", ...cases]
+});
 const workflowEvidenceByModel = new Map([
+  ["siemensSM1223G2DI8DQ8", mixedDigitalWorkflowEvidence("X11-10", [])],
+  ["siemensSM1223G2DI8Relay8", mixedDigitalWorkflowEvidence("X11-12", ["open external relay load feed"])],
   ["siemensSM1222G2Transistor16", sourcingModuleWorkflowEvidence],
   ["siemensSB1223G2DI4DQ4", signalBoardWorkflowEvidence(24, ["negative", "positive"], "wrong common polarity")],
   ["siemensSB1223G2DI4DQ4_5V", signalBoardWorkflowEvidence(5, ["positive"], "24 V field supply rejected")],
