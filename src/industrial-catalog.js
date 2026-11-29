@@ -1748,6 +1748,29 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Twido", signal:"input",
+    url:"https://www.se.com/fr/fr/faqs/FA17373/",
+    identifiers:[
+      "TWDDAI8DT", "TWDDDI16DK", "TWDDDI16DT", "TWDDDI32DK",
+      "TWDDDI8DT",
+    ],
+  },
+  {
+    family:"Twido", signal:"output",
+    url:"https://www.se.com/fr/fr/faqs/FA17373/",
+    identifiers:[
+      "TWDDDO16TK", "TWDDDO16UK", "TWDDDO32TK", "TWDDDO32UK",
+      "TWDDDO8TT", "TWDDDO8UT", "TWDDRA16RT", "TWDDRA8RT",
+    ],
+  },
+  {
+    family:"Twido", signal:"mixed input/output",
+    url:"https://www.se.com/fr/fr/faqs/FA17373/",
+    identifiers:[
+      "TWDDMM24DRF", "TWDDMM8DRT",
+    ],
+  },
+  {
     family:"Modicon STB", signal:"input",
     url:"https://iportal.se.com/Contents/docs/IP%2020%20DISTRIBUTED%20INPUTS_OUTPUTS%20MODICON%20STB_CATALOG.PDF",
     identifiers:[
