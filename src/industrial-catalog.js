@@ -1748,6 +1748,56 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon Premium", signal:"input",
+    url:"https://iportal.se.com/Contents/docs/SQD-TSXTLYEX_User%20guide.pdf",
+    identifiers:[
+      "TSXDEY08D2", "TSXDEY16D2", "TSXDEY16D3", "TSXDEY16A2", "TSXDEY16A3",
+      "TSXDEY16A4", "TSXDEY16A5", "TSXDEY16FK", "TSXDEY32D2K", "TSXDEY32D3K",
+      "TSXDEY64D2K",
+    ],
+  },
+  {
+    family:"Modicon Premium", signal:"output",
+    url:"https://iportal.se.com/Contents/docs/SQD-TSXTLYEX_User%20guide.pdf",
+    identifiers:[
+      "TSXDSY08T2", "TSXDSY08T22", "TSXDSY08T31", "TSXDSY16T2", "TSXDSY16T3",
+      "TSXDSY08R5", "TSXDSY08R4D", "TSXDSY08R5A", "TSXDSY16R5", "TSXDSY08S5",
+      "TSXDSY16S5", "TSXDSY16S4", "TSXDSY32T2K", "TSXDSY64T2K",
+    ],
+  },
+  {
+    family:"Modicon Premium", signal:"mixed input/output",
+    url:"https://iportal.se.com/Contents/docs/SQD-TSXTLYEX_User%20guide.pdf",
+    identifiers:[
+      "TSXDMY28FK", "TSXDMY28RFK",
+    ],
+  },
+  {
+    family:"Modicon Premium", signal:"input",
+    url:"https://iportal.se.com/Contents/docs/MODICON%20PREMIUM%20AUTOMATION%20CATALOGUE.PDF",
+    identifiers:[
+      "TSXDEY08D2C", "TSXDEY16D2C", "TSXDEY16D3C", "TSXDEY16A2C", "TSXDEY16A3C",
+      "TSXDEY16A4C", "TSXDEY16A5C", "TSXDEY16FKC", "TSXDEY32D2KC", "TSXDEY32D3KC",
+      "TSXDEY64D2KC",
+    ],
+  },
+  {
+    family:"Modicon Premium", signal:"output",
+    url:"https://iportal.se.com/Contents/docs/MODICON%20PREMIUM%20AUTOMATION%20CATALOGUE.PDF",
+    identifiers:[
+      "TSXDSY08T2C", "TSXDSY08T22C", "TSXDSY08T31C", "TSXDSY16T2C", "TSXDSY16T3C",
+      "TSXDSY08R5C", "TSXDSY08R4DC", "TSXDSY08R5AC", "TSXDSY16R5C", "TSXDSY16S4C",
+      "TSXDSY32T2KC", "TSXDSY64T2KC",
+    ],
+  },
+  {
+    family:"Modicon Premium", signal:"mixed input/output",
+    url:"https://iportal.se.com/Contents/docs/MODICON%20PREMIUM%20AUTOMATION%20CATALOGUE.PDF",
+    identifiers:[
+      "TSXDMY28FKC", "TSXDMY28RFKC",
+    ],
+  },
+  {
     family:"Modicon Quantum", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=35010516K01000",
     identifiers:[
