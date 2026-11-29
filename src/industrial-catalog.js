@@ -1746,6 +1746,35 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const wagoDigitalInputReferences = [
+  {
+    family:"I/O System 750", url:"https://www.wago.com/wagoweb/documentation/navigate/ni0d___e.htm",
+    identifiers:[
+      "750-400", "750-401", "750-402", "750-403", "750-405", "750-406", "750-407",
+      "750-408", "750-409", "750-410", "750-411", "750-412", "750-414", "750-415",
+      "750-418", "750-421", "750-422", "750-423", "750-424", "750-425", "750-427",
+      "750-427/040-000", "750-428", "750-429/040-001", "750-430", "750-430/040-000", "750-431", "750-431/040-000",
+      "750-432", "750-433", "750-435", "750-436", "750-437", "750-438", "750-439",
+      "750-439/040-000",
+    ],
+  },
+  {
+    family:"I/O System 753", url:"https://www.wago.com/wagoweb/documentation/navigate/nipd___e.htm",
+    identifiers:[
+      "753-400", "753-401", "753-402", "753-403", "753-405", "753-406", "753-408",
+      "753-409", "753-410", "753-411", "753-412", "753-415", "753-418", "753-421",
+      "753-422", "753-423", "753-424", "753-425", "753-427", "753-428", "753-429",
+      "753-430", "753-431", "753-432", "753-433", "753-434", "753-436", "753-437",
+      "753-440",
+    ],
+  },
+].flatMap(({ family, url, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"WAGO", identifier, family, category:"Digital I/O modules",
+  attributes:{ description:"Digital input module", catalogSignalGroup:"input" },
+  source:{ url, title:`WAGO ${family} product index`, retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring and signal behavior are outside this catalog entry." },
+})));
+
 const beckhoffSignalTerminalReferences = [
   {
     category:"Digital I/O modules", signal:"digital input",
@@ -3529,6 +3558,7 @@ const industrialProductCatalog = Object.freeze([
   ...phoenixTerminalBlockReferences,
   ...beckhoffAnalogInputReferences,
   ...beckhoffSignalTerminalReferences,
+  ...wagoDigitalInputReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
