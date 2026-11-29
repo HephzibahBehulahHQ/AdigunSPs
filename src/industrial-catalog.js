@@ -1748,6 +1748,43 @@ const beckhoffFieldDigitalReferences = [
 
 const modiconDigitalIoReferences = [
   {
+    family:"Modicon TM5", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000001058",
+    identifiers:[
+      "TM5SDI2D", "TM5SDI2DF", "TM5SDI4D", "TM5SDI6D", "TM5SDI12D",
+      "TM5SDI2A", "TM5SDI4A", "TM5SDI6U",
+    ],
+  },
+  {
+    family:"Modicon TM5", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=EIO0000001058",
+    identifiers:[
+      "TM5SDO2T", "TM5SDO4T", "TM5SDO4TA", "TM5SDO6T", "TM5SDO8TA",
+      "TM5SDO12T", "TM5SDO2R", "TM5SDO4R", "TM5SDO2S",
+    ],
+  },
+  {
+    family:"Modicon TM5", signal:"input",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
+    identifiers:[
+      "TM5SDI16D",
+    ],
+  },
+  {
+    family:"Modicon TM5", signal:"output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
+    identifiers:[
+      "TM5SDO16T",
+    ],
+  },
+  {
+    family:"Modicon TM5", signal:"mixed input/output",
+    url:"https://download.se.com/files?p_Doc_Ref=DIA3ED2131204EN",
+    identifiers:[
+      "TM5SDM12DT", "TM5SDM8DTS", "TM5SMM6D2L",
+    ],
+  },
+  {
     family:"Modicon X80", signal:"input",
     url:"https://download.se.com/files?p_Doc_Ref=EIO0000002626",
     identifiers:[
