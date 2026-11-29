@@ -1746,6 +1746,59 @@ const beckhoffFieldDigitalReferences = [
   simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Field wiring, channel behavior, network communication, and safety validation are outside this catalog entry." },
 })));
 
+const siemensEt200spHaDigitalReferences = [
+  {
+    url:"https://cache.industry.siemens.com/dl/files/465/109983465/att_1316537/v1/RCM_ET_200SP_HA_02_2025-signed.pdf", signal:"input",
+    identifiers:[
+      "6DL1131-6BH00-0EH1", "6DL1131-6BH00-0PH1", "6DL1131-6BH60-0PH1", "6DL1131-6BL00-0PH1",
+      "6DL1131-6DF00-0EK0", "6DL1131-6DF00-0PK0", "6DL1131-6GF00-0EK0", "6DL1131-6GF00-0PK0",
+      "6DL1131-6TH00-0PH1",
+    ],
+  },
+  {
+    url:"https://cache.industry.siemens.com/dl/files/465/109983465/att_1316537/v1/RCM_ET_200SP_HA_02_2025-signed.pdf", signal:"output",
+    identifiers:[
+      "6DL1132-6BF20-0PK0", "6DL1132-6BH00-0EH1", "6DL1132-6BH00-0PH1", "6DL1132-6BL00-0PH1",
+      "6DL1132-6HD50-0EK0", "6DL1132-6HD50-0PK0",
+    ],
+  },
+  {
+    url:"https://cache.industry.siemens.com/dl/files/465/109983465/att_1316537/v1/RCM_ET_200SP_HA_02_2025-signed.pdf", signal:"mixed input/output",
+    identifiers:[
+      "6DL1133-6EW00-0EH1", "6DL1133-6EW00-0PH1",
+    ],
+  },
+  {
+    url:"https://cache.industry.siemens.com/dl/files/173/109761173/att_1137661/v1/RCM_ET_200SP_HA_04_2023-signed.pdf", signal:"input",
+    identifiers:[
+      "6DL1131-6BL00-0EH1",
+    ],
+  },
+  {
+    url:"https://cache.industry.siemens.com/dl/files/173/109761173/att_1137661/v1/RCM_ET_200SP_HA_04_2023-signed.pdf", signal:"output",
+    identifiers:[
+      "6DL1132-6BL00-0EH1",
+    ],
+  },
+  {
+    url:"https://support.industry.siemens.com/cs/attachments/109987886/E223122-Vol1-Sec25-20250424_CertificateofCompliance.pdf", signal:"input",
+    identifiers:[
+      "6DL1136-6BA00-0PH1",
+    ],
+  },
+  {
+    url:"https://support.industry.siemens.com/cs/attachments/109987886/E223122-Vol1-Sec25-20250424_CertificateofCompliance.pdf", signal:"output",
+    identifiers:[
+      "6DL1136-6DA00-0PH1",
+    ],
+  },
+].flatMap(({ url, signal, identifiers }) => identifiers.map((identifier) => ({
+  manufacturer:"Siemens", identifier, family:"SIMATIC ET 200SP HA", category:"Digital I/O modules",
+  attributes:{ description:`ET 200SP HA digital ${signal} module`, catalogSignalGroup:signal },
+  source:{ url, title:"SIMATIC ET 200SP HA ordering evidence", retrievedOn:"2026-11-29" },
+  simulation:{ status:"reference-only", model:null, limitations:"Reference for product lookup. Terminal wiring, signal behavior and safety functions are outside this catalog entry." },
+})));
+
 const brDigitalIoReferences = [
   {
     family:"Coated X20", url:"https://www.br-automation.com/en/products/io-systems/coated-x20-systems/digital-inputs/", signal:"input",
@@ -3719,6 +3772,7 @@ const industrialProductCatalog = Object.freeze([
   ...wagoDigitalIoReferences,
   ...icpDasDigitalIoReferences,
   ...brDigitalIoReferences,
+  ...siemensEt200spHaDigitalReferences,
   ...beckhoffFieldDigitalReferences,
   ...omronDigitalIoReferences,
   ...mitsubishiDigitalIoReferences,
