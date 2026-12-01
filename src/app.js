@@ -1088,6 +1088,7 @@ function applyPanelLayout() {
   const workspace = $(".workspace");
   for (const side of ["left", "right"]) {
     workspace.classList.toggle(`panels-${side}-hidden`, !panelLayout[side]);
+    if (!mobileDrawerViewport.matches) $("#canvas-chrome-" + side).checked = Boolean(panelLayout[side]);
     const width = normalizePanelWidth(side, panelLayout[`${side}Width`]);
     const property = `--workspace-${side}-width`;
     if (width === null) workspace.style.removeProperty(property);
@@ -1102,6 +1103,7 @@ function setMobileDrawer(side) {
   const wasOpen = workspace.matches(".mobile-left-open, .mobile-right-open");
   workspace.classList.toggle("mobile-left-open", side === "left");
   workspace.classList.toggle("mobile-right-open", side === "right");
+  if (mobileDrawerViewport.matches) for (const key of ["left", "right"]) $("#canvas-chrome-" + key).checked = side === key;
   if (side) $(`[data-mobile-drawer-close="${side}"]`).focus();
   else if (wasOpen) $("#panelLayoutButton").focus();
   return wasOpen;
@@ -2720,7 +2722,7 @@ applyPanelLayout(); $("#panelLayoutButton").addEventListener("click", showPanelL
 const studioChrome = $(".studio-chrome-menu"), studioView = $("#studioView");
 const studioChromeInputs = [...studioChrome.querySelectorAll('input[type="checkbox"]')];
 const syncStudioChrome = () => {
-  studioView.dataset.hiddenChrome = studioChromeInputs.filter(input => !input.checked).map(input => input.value).join(" ");
+  studioView.dataset.hiddenChrome = studioChromeInputs.filter(input => !input.checked && !["left", "right"].includes(input.value)).map(input => input.value).join(" ");
 };
 studioChrome.addEventListener("change", event => {
   const input = event.target;
@@ -2738,7 +2740,7 @@ studioChrome.addEventListener("click", event => {
   for (const input of studioChromeInputs) input.checked = visible;
   panelLayout.left = panelLayout.right = visible;
   applyPanelLayout();
-  if (!visible) setMobileDrawer(null);
+  if (!visible || mobileDrawerViewport.matches) setMobileDrawer(null);
   syncStudioChrome();
   studioChrome.open = false;
 });

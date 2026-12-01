@@ -175,8 +175,6 @@ body:has(#overviewView:not([hidden])) {
   #studioView[data-hidden-chrome~="toolbar"] > .toolbar,
   #studioView[data-hidden-chrome~="tabs"] .editor-tabs,
   #studioView[data-hidden-chrome~="subbar"] .editor-subbar,
-  #studioView[data-hidden-chrome~="left"] .left-sidebar,
-  #studioView[data-hidden-chrome~="right"] .right-sidebar,
   #studioView[data-hidden-chrome~="hud"] #simulationHud,
   #studioView[data-hidden-chrome~="status"] :is(.statusbar,.editor-footer),
   #studioView[data-hidden-chrome~="assistant"] :is(#adigunAiButton,#adigunCopilotPanel,#adigunBotWindow) { display: none !important; }
