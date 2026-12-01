@@ -138,3 +138,28 @@ body:has(#overviewView:not([hidden])) {
     @keyframes overview-rise { from { transform: translateY(15px); opacity: .7; } }
   }
 }
+
+@media screen {
+  #studioView { position: relative; }
+  #studioView[data-hidden-chrome~="focus"] > .workspace { position: absolute; inset: 0; display: block; min-height: 0; }
+  #studioView[data-hidden-chrome~="focus"] .editor-area { position: absolute; inset: 0; }
+  #studioView[data-hidden-chrome~="focus"] .editor-area > :is(.canvas-wrap,.editor-pane,.st-pane) { position: absolute; inset: 0; }
+  #studioView .studio-chrome-menu {
+    position: absolute; z-index: 5600; bottom: 75px; left: 12px;
+    color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .studio-chrome-menu > summary { cursor: pointer; list-style: none; padding: 8px 11px; }
+  .studio-chrome-menu > summary::-webkit-details-marker { display: none; }
+  .studio-chrome-menu > div { position: absolute; bottom: calc(100% + 6px); left: 0; display: grid; gap: 5px; width: max-content; max-height: calc(100dvh - 125px); overflow: auto; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .studio-chrome-menu label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .studio-chrome-menu button { padding: 5px; border: 1px solid var(--line); border-radius: 5px; }
+  #studioView[data-hidden-chrome~="header"] > .topbar,
+  #studioView[data-hidden-chrome~="menu"] > .app-menus,
+  #studioView[data-hidden-chrome~="toolbar"] > .toolbar,
+  #studioView[data-hidden-chrome~="tabs"] .editor-tabs,
+  #studioView[data-hidden-chrome~="subbar"] .editor-subbar,
+  #studioView[data-hidden-chrome~="hud"] #simulationHud,
+  #studioView[data-hidden-chrome~="status"] :is(.statusbar,.editor-footer),
+  #studioView[data-hidden-chrome~="assistant"] :is(#adigunAiButton,#adigunCopilotPanel,#adigunBotWindow) { display: none !important; }
+}
+@media print { .studio-chrome-menu { display: none; } }

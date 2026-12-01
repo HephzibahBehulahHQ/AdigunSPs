@@ -1088,6 +1088,7 @@ function applyPanelLayout() {
   const workspace = $(".workspace");
   for (const side of ["left", "right"]) {
     workspace.classList.toggle(`panels-${side}-hidden`, !panelLayout[side]);
+    if (!mobileDrawerViewport.matches) $("#canvas-chrome-" + side).checked = Boolean(panelLayout[side]);
     const width = normalizePanelWidth(side, panelLayout[`${side}Width`]);
     const property = `--workspace-${side}-width`;
     if (width === null) workspace.style.removeProperty(property);
@@ -1102,6 +1103,7 @@ function setMobileDrawer(side) {
   const wasOpen = workspace.matches(".mobile-left-open, .mobile-right-open");
   workspace.classList.toggle("mobile-left-open", side === "left");
   workspace.classList.toggle("mobile-right-open", side === "right");
+  if (mobileDrawerViewport.matches) for (const key of ["left", "right"]) $("#canvas-chrome-" + key).checked = side === key;
   if (side) $(`[data-mobile-drawer-close="${side}"]`).focus();
   else if (wasOpen) $("#panelLayoutButton").focus();
   return wasOpen;
@@ -2716,6 +2718,35 @@ function setupContextualEditorToolbox() {
 setupContextualEditorToolbox();
 setupResponsiveGlobalCommandDocks();
 applyPanelLayout(); $("#panelLayoutButton").addEventListener("click", showPanelLayout);
+
+const studioChrome = $(".studio-chrome-menu"), studioView = $("#studioView");
+const studioChromeInputs = [...studioChrome.querySelectorAll('input[type="checkbox"]')];
+const syncStudioChrome = () => {
+  const hidden = studioChromeInputs.filter(input => !input.checked && !["left", "right"].includes(input.value)).map(input => input.value);
+  if (studioChromeInputs.every(input => !input.checked)) hidden.push("focus");
+  studioView.dataset.hiddenChrome = hidden.join(" ");
+};
+studioChrome.addEventListener("change", event => {
+  const input = event.target;
+  if (input.value === "left" || input.value === "right") {
+    panelLayout[input.value] = input.checked;
+    applyPanelLayout();
+    if (mobileDrawerViewport.matches) setMobileDrawer(input.checked ? input.value : null);
+  }
+  syncStudioChrome();
+});
+studioChrome.addEventListener("click", event => {
+  const button = event.target.closest("[data-chrome-all]");
+  if (!button) return;
+  const visible = button.dataset.chromeAll === "restore";
+  for (const input of studioChromeInputs) input.checked = visible;
+  panelLayout.left = panelLayout.right = visible;
+  applyPanelLayout();
+  if (!visible || mobileDrawerViewport.matches) setMobileDrawer(null);
+  syncStudioChrome();
+  studioChrome.open = false;
+});
+
 function selectInspectorTab(tab) {
   const issues = tab === "issues";
   $("#propertiesTab").classList.toggle("active", !issues);
@@ -2730,7 +2761,15 @@ $("#propertiesTab").addEventListener("click", () => selectInspectorTab("properti
 $("#issuesTab").addEventListener("click", () => selectInspectorTab("issues"));
 for (const button of document.querySelectorAll("[data-mobile-drawer-close]")) button.addEventListener("click", () => setMobileDrawer(null));
 mobileDrawerViewport.addEventListener("change", (event) => {
-  if (!event.matches) setMobileDrawer(null);
+  if (!event.matches) {
+    setMobileDrawer(null);
+    applyPanelLayout();
+    return;
+  }
+  const workspace = $(".workspace");
+  for (const side of ["left", "right"]) {
+    $("#canvas-chrome-" + side).checked = workspace.classList.contains("mobile-" + side + "-open");
+  }
 });
 let studioReady;
 let studioEntryHandled = false;

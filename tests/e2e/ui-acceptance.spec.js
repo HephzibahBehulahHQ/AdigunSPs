@@ -1528,9 +1528,9 @@ test("editor visual matrix keeps all workspaces usable at required viewports", a
       await page.setViewportSize({ width, height });
       const context = `${mode} at ${width}×${height}`;
       const bounds = await editor.boundingBox();
-      const tabs = await page.locator(".editor-tabs").boundingBox();
       const dock = await page.locator(".editor-area").boundingBox();
       expect(bounds.height, `${context} has usable editor height`).toBeGreaterThanOrEqual(minBoardHeight);
+      const tabs = await page.locator(".editor-tabs").boundingBox();
       expect(bounds.y + 1, `${context} editor stays below its tabs`).toBeGreaterThanOrEqual(tabs.y + tabs.height);
       expect(bounds.x + bounds.width, `${context} editor stays within its dock`).toBeLessThanOrEqual(dock.x + dock.width + 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${context} has no page overflow`).toBeLessThanOrEqual(width);
@@ -1540,6 +1540,30 @@ test("editor visual matrix keeps all workspaces usable at required viewports", a
       }
     }
   }
+});
+
+test("Canvas panels independently hide controls and recover the full editor", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const canvas = page.locator("#canvasWrap");
+  const menu = page.getByText("Canvas panels", { exact: true });
+  const toolbar = page.getByRole("navigation", { name: "Main commands" });
+  await menu.click();
+  await page.getByRole("checkbox", { name: "Toolbar", exact: true }).uncheck();
+  await expect(toolbar).toBeHidden();
+  await expect(page.locator(".topbar")).toBeVisible();
+  await page.getByRole("button", { name: "Hide all", exact: true }).click();
+  await expect(page.locator(".topbar")).toBeHidden();
+  await expect.poll(() => canvas.boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+  await menu.click();
+  await page.getByRole("button", { name: "Restore all", exact: true }).click();
+  await expect(toolbar).toBeVisible();
+  await page.locator("#electricalTab").click();
+  await expect(page.locator("#electricalBoard")).toBeVisible();
+  await page.locator("#logicTab").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await menu.click();
+  await page.getByRole("checkbox", { name: "Project explorer", exact: true }).check();
+  await expect(page.locator(".left-sidebar")).toBeVisible();
 });
 
 test("electrical workspace stays usable without overlap at required viewports", async ({ page }) => {
