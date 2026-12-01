@@ -1528,10 +1528,13 @@ test("editor visual matrix keeps all workspaces usable at required viewports", a
       await page.setViewportSize({ width, height });
       const context = `${mode} at ${width}×${height}`;
       const bounds = await editor.boundingBox();
-      const tabs = await page.locator(".editor-tabs").boundingBox();
       const dock = await page.locator(".editor-area").boundingBox();
       expect(bounds.height, `${context} has usable editor height`).toBeGreaterThanOrEqual(minBoardHeight);
-      expect(bounds.y + 1, `${context} editor stays below its tabs`).toBeGreaterThanOrEqual(tabs.y + tabs.height);
+      expect(bounds.y, `${context} canvas begins at the viewport edge`).toBe(0);
+      await expect.poll(() => editor.evaluate(element => {
+        const tabs = document.querySelector(".editor-tabs").getBoundingClientRect();
+        return element.getBoundingClientRect().top + parseFloat(getComputedStyle(element).paddingTop) + 1 >= tabs.bottom;
+      }), { message: context + " drawing content stays clear of its floating tabs" }).toBe(true);
       expect(bounds.x + bounds.width, `${context} editor stays within its dock`).toBeLessThanOrEqual(dock.x + dock.width + 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${context} has no page overflow`).toBeLessThanOrEqual(width);
       if (process.env.ADIGUNSP_EDITOR_SCREENSHOT_DIR) {

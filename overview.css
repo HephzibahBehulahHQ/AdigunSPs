@@ -150,6 +150,12 @@ body:has(#overviewView:not([hidden])) {
   #studioView .editor-area { position: absolute; inset: 0; display: flex; padding-top: var(--studio-global-bottom, 116px); }
   #studioView .editor-area > :is(.canvas-wrap,.editor-pane,.st-pane) { position: absolute; inset: 0; padding-top: var(--studio-chrome-bottom); }
   #studioView .editor-area > :is(.editor-tabs,.editor-subbar) { pointer-events: auto; }
+  @media (min-width: 761px) {
+    #studioView .workspace:not(.panels-left-hidden) .editor-area > :is(.canvas-wrap,.editor-pane,.st-pane) { padding-left: calc(min(var(--workspace-left-width, 218px), 29vw) + 18px); }
+    #studioView .workspace:not(.panels-right-hidden) .editor-area > :is(.canvas-wrap,.editor-pane,.st-pane) { padding-right: calc(min(var(--workspace-right-width, 245px), 28vw) + 18px); }
+    #studioView > main.workspace > .left-sidebar { width: min(var(--workspace-left-width, 218px), 29vw); }
+    #studioView > main.workspace > .right-sidebar { width: min(var(--workspace-right-width, 245px), 28vw); }
+  }
   #studioView .editor-footer { position: absolute; bottom: 42px; left: 12px; z-index: 5; border-radius: 8px; }
   #studioView > .statusbar { position: absolute; z-index: 10; bottom: 6px; left: 12px; right: 12px; border-radius: 8px; }
   #studioView .workspace > .sidebar { position: absolute; z-index: 25; top: var(--studio-chrome-bottom); bottom: 76px; min-height: 0; border: 1px solid var(--line); border-radius: 8px; }
