@@ -2722,7 +2722,9 @@ applyPanelLayout(); $("#panelLayoutButton").addEventListener("click", showPanelL
 const studioChrome = $(".studio-chrome-menu"), studioView = $("#studioView");
 const studioChromeInputs = [...studioChrome.querySelectorAll('input[type="checkbox"]')];
 const syncStudioChrome = () => {
-  studioView.dataset.hiddenChrome = studioChromeInputs.filter(input => !input.checked && !["left", "right"].includes(input.value)).map(input => input.value).join(" ");
+  const hidden = studioChromeInputs.filter(input => !input.checked && !["left", "right"].includes(input.value)).map(input => input.value);
+  if (studioChromeInputs.every(input => !input.checked)) hidden.push("focus");
+  studioView.dataset.hiddenChrome = hidden.join(" ");
 };
 studioChrome.addEventListener("change", event => {
   const input = event.target;
@@ -2744,16 +2746,6 @@ studioChrome.addEventListener("click", event => {
   syncStudioChrome();
   studioChrome.open = false;
 });
-const chromeRows = ["#studioView > .topbar", "#studioView > .app-menus", "#studioView > .toolbar", ".editor-tabs", ".editor-subbar"].map($);
-const chromeObserver = new ResizeObserver(() => {
-  const top = studioView.getBoundingClientRect().top;
-  const globalBottom = Math.max(0, ...chromeRows.slice(0,3).filter(row => row.getClientRects().length).map(row => row.getBoundingClientRect().bottom - top));
-  const editorHeight = chromeRows.slice(3).filter(row => row.getClientRects().length).reduce((sum, row) => sum + row.offsetHeight + parseFloat(getComputedStyle(row).marginTop), 0);
-  const bottom = globalBottom + editorHeight;
-  studioView.style.setProperty("--studio-global-bottom", `${globalBottom}px`);
-  studioView.style.setProperty("--studio-chrome-bottom", `${bottom + 6}px`);
-});
-for (const row of chromeRows) chromeObserver.observe(row);
 
 function selectInspectorTab(tab) {
   const issues = tab === "issues";
@@ -2768,8 +2760,9 @@ function selectInspectorTab(tab) {
 $("#propertiesTab").addEventListener("click", () => selectInspectorTab("properties"));
 $("#issuesTab").addEventListener("click", () => selectInspectorTab("issues"));
 for (const button of document.querySelectorAll("[data-mobile-drawer-close]")) button.addEventListener("click", () => setMobileDrawer(null));
-mobileDrawerViewport.addEventListener("change", (event) => {
-  if (!event.matches) setMobileDrawer(null);
+mobileDrawerViewport.addEventListener("change", () => {
+  setMobileDrawer(null);
+  applyPanelLayout();
 });
 let studioReady;
 let studioEntryHandled = false;
