@@ -138,3 +138,41 @@ body:has(#overviewView:not([hidden])) {
     @keyframes overview-rise { from { transform: translateY(15px); opacity: .7; } }
   }
 }
+
+@media screen {
+  #studioView { position: relative; --studio-chrome-bottom: 165px; }
+  #studioView > :is(.topbar,.app-menus,.toolbar),
+  #studioView .editor-area > :is(.editor-tabs,.editor-subbar) {
+    position: relative; z-index: 20; flex: none; margin: 4px 12px 0;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  }
+  #studioView > .workspace { position: absolute; inset: 0; display: block; min-height: 0; }
+  #studioView .editor-area { position: absolute; inset: 0; display: flex; padding-top: var(--studio-global-bottom, 116px); }
+  #studioView .editor-area > :is(.canvas-wrap,.editor-pane,.st-pane) { position: absolute; inset: 0; padding-top: var(--studio-chrome-bottom); }
+  #studioView .editor-area > :is(.editor-tabs,.editor-subbar) { pointer-events: auto; }
+  #studioView .editor-footer { position: absolute; bottom: 42px; left: 12px; z-index: 5; border-radius: 8px; }
+  #studioView > .statusbar { position: absolute; z-index: 10; bottom: 6px; left: 12px; right: 12px; border-radius: 8px; }
+  #studioView .workspace > .sidebar { position: absolute; z-index: 25; top: var(--studio-chrome-bottom); bottom: 76px; min-height: 0; border: 1px solid var(--line); border-radius: 8px; }
+  #studioView .workspace > .left-sidebar { left: 12px; width: min(var(--workspace-left-width, 245px), calc(100vw - 24px)); }
+  #studioView .workspace > .right-sidebar { right: 12px; width: min(var(--workspace-right-width, 265px), calc(100vw - 24px)); }
+  #studioView .studio-chrome-menu {
+    position: absolute; z-index: 5600; bottom: 75px; left: 12px;
+    color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .studio-chrome-menu > summary { cursor: pointer; list-style: none; padding: 8px 11px; }
+  .studio-chrome-menu > summary::-webkit-details-marker { display: none; }
+  .studio-chrome-menu > div { position: absolute; bottom: calc(100% + 6px); left: 0; display: grid; gap: 5px; width: max-content; max-height: calc(100dvh - 125px); overflow: auto; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .studio-chrome-menu label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .studio-chrome-menu button { padding: 5px; border: 1px solid var(--line); border-radius: 5px; }
+  #studioView[data-hidden-chrome~="header"] > .topbar,
+  #studioView[data-hidden-chrome~="menu"] > .app-menus,
+  #studioView[data-hidden-chrome~="toolbar"] > .toolbar,
+  #studioView[data-hidden-chrome~="tabs"] .editor-tabs,
+  #studioView[data-hidden-chrome~="subbar"] .editor-subbar,
+  #studioView[data-hidden-chrome~="left"] .left-sidebar,
+  #studioView[data-hidden-chrome~="right"] .right-sidebar,
+  #studioView[data-hidden-chrome~="hud"] #simulationHud,
+  #studioView[data-hidden-chrome~="status"] :is(.statusbar,.editor-footer),
+  #studioView[data-hidden-chrome~="assistant"] :is(#adigunAiButton,#adigunCopilotPanel,#adigunBotWindow) { display: none !important; }
+}
+@media print { .studio-chrome-menu { display: none; } }

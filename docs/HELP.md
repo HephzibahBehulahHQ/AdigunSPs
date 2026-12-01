@@ -26,7 +26,7 @@
 
 **What you'll see:** An untitled project, menus, canvas, side panels, and status.
 
-On wide screens, use **Window → Panel layout** to hide or resize the side panels. Clear a width to use automatic sizing again.
+**Canvas panels** hides and restores Studio controls. **Window → Panel layout** resizes side panels. Clear a width for automatic sizing.
 
 1. Open the AdigunSPs website in your browser.
 2. Continue as guest. Guest access ends after four minutes; editing pauses, work remains in this tab.

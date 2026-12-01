@@ -134,6 +134,23 @@
     <header class="bot-window-titlebar" data-window-titlebar><div class="bot-window-heading"><strong id="adigunBotWindowTitle">Adigun BOT</strong><span id="adigunBotStatus">Offline helper</span></div><div class="bot-window-controls"><button type="button" data-window-action="minimize" aria-label="Minimize Bot window" title="Minimize">−</button><button type="button" data-window-action="maximize" aria-label="Maximize Bot window" title="Maximize">□</button><button type="button" data-window-action="restore" aria-label="Restore Bot window" title="Restore" hidden>▣</button><button type="button" data-window-action="close" aria-label="Close Bot window" title="Close">×</button></div></header>
     <div class="bot-window-content" data-window-content></div><button class="bot-window-resize" data-window-resize aria-label="Resize Bot window" title="Resize"></button>
   </aside>
+  <details class="studio-chrome-menu">
+    <summary>Canvas panels</summary>
+    <div>
+      <label for="canvas-chrome-header"><input id="canvas-chrome-header" type="checkbox" value="header" checked> Header</label>
+      <label for="canvas-chrome-menu"><input id="canvas-chrome-menu" type="checkbox" value="menu" checked> Menus</label>
+      <label for="canvas-chrome-toolbar"><input id="canvas-chrome-toolbar" type="checkbox" value="toolbar" checked> Toolbar</label>
+      <label for="canvas-chrome-tabs"><input id="canvas-chrome-tabs" type="checkbox" value="tabs" checked> Editor tabs</label>
+      <label for="canvas-chrome-subbar"><input id="canvas-chrome-subbar" type="checkbox" value="subbar" checked> Editor controls</label>
+      <label for="canvas-chrome-left"><input id="canvas-chrome-left" type="checkbox" value="left" checked> Project explorer</label>
+      <label for="canvas-chrome-right"><input id="canvas-chrome-right" type="checkbox" value="right" checked> Properties</label>
+      <label for="canvas-chrome-hud"><input id="canvas-chrome-hud" type="checkbox" value="hud" checked> Simulation dashboard</label>
+      <label for="canvas-chrome-status"><input id="canvas-chrome-status" type="checkbox" value="status" checked> Status bar</label>
+      <label for="canvas-chrome-assistant"><input id="canvas-chrome-assistant" type="checkbox" value="assistant" checked> Assistant</label>
+      <button type="button" data-chrome-all="hide">Hide all</button>
+      <button type="button" data-chrome-all="restore">Restore all</button>
+    </div>
+  </details>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input id="fileInput" type="file" accept="application/json,.json,application/xml,.xml" hidden>
   <div id="contextMenu" class="context-menu" role="menu" aria-label="Ladder editor context menu" hidden></div>

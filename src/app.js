@@ -2716,6 +2716,43 @@ function setupContextualEditorToolbox() {
 setupContextualEditorToolbox();
 setupResponsiveGlobalCommandDocks();
 applyPanelLayout(); $("#panelLayoutButton").addEventListener("click", showPanelLayout);
+
+const studioChrome = $(".studio-chrome-menu"), studioView = $("#studioView");
+const studioChromeInputs = [...studioChrome.querySelectorAll('input[type="checkbox"]')];
+const syncStudioChrome = () => {
+  studioView.dataset.hiddenChrome = studioChromeInputs.filter(input => !input.checked).map(input => input.value).join(" ");
+};
+studioChrome.addEventListener("change", event => {
+  const input = event.target;
+  if (input.value === "left" || input.value === "right") {
+    panelLayout[input.value] = input.checked;
+    applyPanelLayout();
+    if (mobileDrawerViewport.matches) setMobileDrawer(input.checked ? input.value : null);
+  }
+  syncStudioChrome();
+});
+studioChrome.addEventListener("click", event => {
+  const button = event.target.closest("[data-chrome-all]");
+  if (!button) return;
+  const visible = button.dataset.chromeAll === "restore";
+  for (const input of studioChromeInputs) input.checked = visible;
+  panelLayout.left = panelLayout.right = visible;
+  applyPanelLayout();
+  if (!visible) setMobileDrawer(null);
+  syncStudioChrome();
+  studioChrome.open = false;
+});
+const chromeRows = ["#studioView > .topbar", "#studioView > .app-menus", "#studioView > .toolbar", ".editor-tabs", ".editor-subbar"].map($);
+const chromeObserver = new ResizeObserver(() => {
+  const top = studioView.getBoundingClientRect().top;
+  const globalBottom = Math.max(0, ...chromeRows.slice(0,3).filter(row => row.getClientRects().length).map(row => row.getBoundingClientRect().bottom - top));
+  const editorHeight = chromeRows.slice(3).filter(row => row.getClientRects().length).reduce((sum, row) => sum + row.offsetHeight + parseFloat(getComputedStyle(row).marginTop), 0);
+  const bottom = globalBottom + editorHeight;
+  studioView.style.setProperty("--studio-global-bottom", `${globalBottom}px`);
+  studioView.style.setProperty("--studio-chrome-bottom", `${bottom + 6}px`);
+});
+for (const row of chromeRows) chromeObserver.observe(row);
+
 function selectInspectorTab(tab) {
   const issues = tab === "issues";
   $("#propertiesTab").classList.toggle("active", !issues);
