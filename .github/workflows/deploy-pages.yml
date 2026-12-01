@@ -45,12 +45,14 @@ jobs:
           ADIGUN_AI_WORKER_URL: ${{ vars.ADIGUN_AI_WORKER_URL || 'https://adigunsps-ai.hephzibah-behulah.workers.dev' }}
         run: npm run build
       - name: Configure GitHub Pages
+        if: github.event.repository.private == false
         uses: actions/configure-pages@v5
       - name: Add Pages deployment metadata
         run: |
           touch dist/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > dist/release-sha.txt
       - name: Upload site artifact
+        if: github.event.repository.private == false
         uses: actions/upload-pages-artifact@v4
         timeout-minutes: 5
         with:
@@ -64,6 +66,7 @@ jobs:
           retention-days: 7
 
   deploy:
+    if: github.event.repository.private == false
     timeout-minutes: 10
     environment:
       name: github-pages
@@ -84,7 +87,7 @@ jobs:
       name: cloudflare-production
       url: https://adigunsps.hephzibahbehulah.com
     runs-on: ubuntu-latest
-    needs: deploy
+    needs: build
     steps:
       - name: Check out the release source
         uses: actions/checkout@v6
