@@ -2760,9 +2760,16 @@ function selectInspectorTab(tab) {
 $("#propertiesTab").addEventListener("click", () => selectInspectorTab("properties"));
 $("#issuesTab").addEventListener("click", () => selectInspectorTab("issues"));
 for (const button of document.querySelectorAll("[data-mobile-drawer-close]")) button.addEventListener("click", () => setMobileDrawer(null));
-mobileDrawerViewport.addEventListener("change", () => {
-  setMobileDrawer(null);
-  applyPanelLayout();
+mobileDrawerViewport.addEventListener("change", (event) => {
+  if (!event.matches) {
+    setMobileDrawer(null);
+    applyPanelLayout();
+    return;
+  }
+  const workspace = $(".workspace");
+  for (const side of ["left", "right"]) {
+    $("#canvas-chrome-" + side).checked = workspace.classList.contains("mobile-" + side + "-open");
+  }
 });
 let studioReady;
 let studioEntryHandled = false;
