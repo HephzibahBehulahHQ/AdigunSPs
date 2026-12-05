@@ -31,7 +31,7 @@ await mkdir(output, { recursive:true });
 for (const file of ["index.html", "styles.css", "overview.css", "service-worker.js", "manifest.webmanifest", "manifest.de.webmanifest", "manifest.yo.webmanifest", "manifest.pcm.webmanifest"]) {
   await cp(join(root, file), join(output, file));
 }
-for (const directory of ["src", "assets", "docs", "reset-password", "update"]) await cp(join(root, directory), join(output, directory), { recursive:true });
+for (const directory of ["src", "assets", "docs", "reset-password", "update", ".well-known"]) await cp(join(root, directory), join(output, directory), { recursive:true });
 await mkdir(join(output, "vendor"), { recursive:true });
 await cp(join(root, "node_modules", "@supabase", "supabase-js", "dist", "umd", "supabase.js"), join(output, "vendor", "supabase.js"));
 await writeFile(join(output, "runtime-config.js"), serializeAdigunRuntimeConfig(await loadAdigunRuntimeConfig(root)), "utf8");
