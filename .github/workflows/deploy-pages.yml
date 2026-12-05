@@ -57,11 +57,14 @@ jobs:
         timeout-minutes: 5
         with:
           path: dist
+      - name: Verify public metadata before artifact upload
+        run: test -s dist/.well-known/hb-product.json
       - name: Save validated assets for Cloudflare
         uses: actions/upload-artifact@v4
         with:
           name: adigunsps-worker-assets
           path: dist
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
 
@@ -96,6 +99,8 @@ jobs:
         with:
           name: adigunsps-worker-assets
           path: dist
+      - name: Verify restored public metadata
+        run: test -s dist/.well-known/hb-product.json
       - name: Verify the worker asset release
         run: test "$(cat dist/release-sha.txt)" = "$GITHUB_SHA"
       - name: Deploy to the AdigunSPs production Worker
