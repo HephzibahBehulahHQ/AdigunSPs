@@ -3,6 +3,9 @@ export const brand = Object.freeze({
     name: "HEPHZIBAH BEHULAH",
     logo: Object.freeze({ light:"assets/brand/company-official.jpg", dark:"assets/brand/company-official.jpg" }),
     links: Object.freeze([
+      Object.freeze({ key:"contact", labelKey:"companyContact", url:"https://hephzibahbehulah.com/contact" }),
+      Object.freeze({ key:"about", labelKey:"companyAbout", url:"https://hephzibahbehulah.com/about" }),
+      Object.freeze({ key:"github", labelKey:"companyGithub", url:"https://github.com/HephzibahBehulah" }),
       Object.freeze({ key:"website", labelKey:"companyWebsite", url:"https://hephzibahbehulah.com/" }),
       Object.freeze({ key:"facebook", labelKey:"facebook", url:"https://www.facebook.com/Hephzibahbehulah/" }),
       Object.freeze({ key:"x", labelKey:"xSocial", url:"https://x.com/HephzibaBehulah" }),

@@ -1,3 +1,4 @@
+import {versionHtmlAssets,versionModuleAssets} from "./version-public-assets.js";
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -28,7 +29,7 @@ const manifestSync = spawnSync(process.execPath, [join(root, "scripts", "sync-br
 if (manifestSync.status !== 0) throw new Error(manifestSync.stderr || "Manifest generation failed.");
 await rm(output, { recursive:true, force:true });
 await mkdir(output, { recursive:true });
-for (const file of ["index.html", "styles.css", "overview.css", "service-worker.js", "manifest.webmanifest", "manifest.de.webmanifest", "manifest.yo.webmanifest", "manifest.pcm.webmanifest"]) {
+for (const file of ["index.html", "styles.css", "overview.css", "product-shell.css", "service-worker.js", "manifest.webmanifest", "manifest.de.webmanifest", "manifest.yo.webmanifest", "manifest.pcm.webmanifest"]) {
   await cp(join(root, file), join(output, file));
 }
 for (const directory of ["src", "assets", "docs", "reset-password", "update", ".well-known"]) await cp(join(root, directory), join(output, directory), { recursive:true });
@@ -46,7 +47,9 @@ async function hashAssets(directory, prefix="") {
   }
 }
 await hashAssets(output);
-const cacheName=`adigunsps-shell-${releaseHash.digest("hex").slice(0,20)}`;
+releaseHash.update(await readFile(join(root,"scripts/build.js"))).update(await readFile(join(root,"scripts/version-public-assets.js")));
+const assetVersion=releaseHash.digest("hex").slice(0,20);
+const cacheName=`adigunsps-shell-${assetVersion}`;
 const workerPath=join(output,"service-worker.js"),workerSource=await readFile(workerPath,"utf8");
 if(!/^const CACHE = "[^"]+";/m.test(workerSource))throw new Error("Service worker cache declaration is missing.");
 await writeFile(workerPath,workerSource.replace(/^const CACHE = "[^"]+";/m,`const CACHE = "${cacheName}";`),"utf8");
@@ -65,4 +68,15 @@ const required = ["update/index.html", "update/update.js","index.html", "styles.
 for (const file of required) if (!(await stat(join(output, file))).isFile()) throw new Error(`Built app is missing ${file}`);
 const html = await (await import("node:fs/promises")).readFile(join(output, "index.html"), "utf8");
 if (!html.includes('src="src/app.js"') || !html.includes('href="styles.css"')) throw new Error("Built entry point is missing its application script or stylesheet.");
+// One version across the entire emitted graph avoids stale CDN imports and
+// avoids multiple instances of mutable native locale/state modules.
+for (const file of [join(output,"index.html"),join(output,"reset-password/index.html"),join(output,"update/index.html")]) await writeFile(file,versionHtmlAssets(await readFile(file,"utf8"),assetVersion));
+const ownScripts=[...await collectJavaScript(join(output,"src")),...await collectJavaScript(join(output,"reset-password")),...await collectJavaScript(join(output,"update")),workerPath];
+for(const file of ownScripts)await writeFile(file,versionModuleAssets(await readFile(file,"utf8"),assetVersion));
+const emittedShell=(await readFile(workerPath,"utf8")).match(/^const SHELL = (\[.*\]);$/m);
+for(const asset of JSON.parse(emittedShell[1])){
+  const clean=new URL(asset,"https://build.invalid/").pathname.slice(1);
+  const file=asset.endsWith("/")?clean+"index.html":clean;
+  if(!(await stat(join(output,file))).isFile())throw new Error("Versioned precache asset is missing.");
+}
 console.log(`Built static AdigunSPs app to ${output}${sep} (syntax checked ${await collectJavaScript(join(root, "src")).then((files) => files.length)} source modules and the password recovery route).`);

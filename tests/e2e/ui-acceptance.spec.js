@@ -103,9 +103,17 @@ test.describe("Overview and Studio", () => {
     await expect(studio).toBeHidden();
     const screenshot = process.env.ADIGUNSP_OVERVIEW_SCREENSHOT_PATH;
     if (screenshot) await page.screenshot({ path:screenshot, fullPage:true });
+    await overview.getByRole("button", { name:"Run preview" }).click();
     const pause = overview.getByRole("button", { name:"Pause preview" });
-    await pause.click();
     await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await pause.click();
+    await expect(overview.getByRole("button", {name:"Run preview"})).toHaveAttribute("aria-pressed","false");
+    await overview.getByRole("button", {name:"Start input",exact:true}).click();
+    await overview.getByRole("button", {name:"Step scan",exact:true}).click();
+    await expect(overview.locator("#overviewScanResult")).toContainText("Motor ON");
+    await overview.getByRole("button", {name:"Stop input",exact:true}).click();
+    await overview.getByRole("button", {name:"Step scan",exact:true}).click();
+    await expect(overview.locator("#overviewScanResult")).toContainText("Motor OFF");
     await overview.getByRole("link", { name:"Launch Studio" }).first().click();
     await expect(page).toHaveURL(/#studio$/);
     await expect(studio).toBeVisible();

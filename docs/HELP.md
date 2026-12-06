@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Launch Studio** opens Studio here. Physical control unavailable.
+**Open Studio** opens Studio here. Physical control unavailable.
 
 ## Table of contents
 
@@ -204,3 +204,5 @@ Recipes: **Submit for review** sends snapshots. **Cloud recipe reviews** and [co
 Bends: click to add; drag, delete, pause, resume.
 Device sources and simulation limits appear in Properties.
 
+
+[Landing scan](user-guide.md#landing-scan-study-and-brand-navigation).

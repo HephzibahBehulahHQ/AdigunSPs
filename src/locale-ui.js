@@ -12,3 +12,5 @@ export const eventLogUi = {
   pcm:{ title:"Event log · Scan history", summary:"The latest {count} events for this session, including scan time, breakpoints, and compile errors.", empty:"No event don record yet.", export:"Export events JSON", types:{ alarm:"Alarm", breakpoint:"Breakpoint", "historical-breakpoint":"Old breakpoint", "compile-error":"Compile error", "runtime-error":"Runtime error", "fault-clear":"Fault clear", "fault-injection":"Fault injection", force:"Input force", "hmi-input":"HMI input", pause:"Pause", recipe:"Recipe", reset:"Reset", scan:"Scan", run:"Run", replay:"Replay", "trace-seek":"Trace search" } },
 };
 
+
+for (const [locale,labels] of Object.entries({en:["Contact","About","GitHub"],de:["Kontakt","Über uns","GitHub"],yo:["Kàn sí wa","Nípa wa","GitHub"],pcm:["Contact","About us","GitHub"]})) Object.assign(ui[locale],{companyContact:labels[0],companyAbout:labels[1],companyGithub:labels[2]});
