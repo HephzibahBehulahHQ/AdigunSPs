@@ -23,5 +23,5 @@
  #studioView .corporate-footer{display:flex;flex-wrap:nowrap;min-height:24px;height:24px;gap:8px;overflow:hidden}
  #studioView .corporate-footer #corporateFooterLinks{display:flex;height:24px;min-height:24px;align-items:center;flex:1;overflow-x:auto;overflow-y:hidden}
  #studioView .corporate-footer #corporateFooterLinks a{min-height:24px}
- #studioView .workspace:not(.electrical-workspace-active)~.floating-bot{bottom:64px}
+ #studioView .workspace~.floating-bot{bottom:64px}
 }

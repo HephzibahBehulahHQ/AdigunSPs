@@ -3476,6 +3476,12 @@ test("mobile official footer remains reachable below the floating Bot", async ({
     const area=await footer.boundingBox(),bot=await page.locator('.floating-bot').boundingBox();
     expect(bot.y+bot.height).toBeLessThanOrEqual(area.y);
     await footer.locator('#corporateFooterLinks a').last().focus();
+    await page.locator('#electricalTab').click();
+    await expect(footer).toBeVisible();
+    const electricalFooter=await footer.boundingBox(),electricalBot=await page.locator('.floating-bot').boundingBox();
+    expect(electricalBot.y+electricalBot.height).toBeLessThanOrEqual(electricalFooter.y);
+    await page.locator('#logicTab').click();
+    await expect(footer).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
 });
