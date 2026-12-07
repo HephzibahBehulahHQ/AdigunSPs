@@ -33,3 +33,5 @@
  #studioView .workspace.electrical-workspace-active~.statusbar .corporate-footer #corporateFooterLinks{display:flex;flex:1;min-width:0;height:24px;align-items:center;overflow-x:auto;overflow-y:hidden}
  #studioView .workspace.electrical-workspace-active~.floating-bot{bottom:26px}
 }
+
+@media(min-width:1501px){#studioView .workspace.electrical-workspace-active .electrical-toolbox-dock{padding-top:17px}}

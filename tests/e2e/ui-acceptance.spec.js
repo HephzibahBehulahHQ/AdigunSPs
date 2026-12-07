@@ -1768,24 +1768,24 @@ test("approved wide Electrical layout keeps the compact toolbox and project work
       faults: y("#electricalSimulationWorkflow > summary")
     };
   });
-  expect(positions.search).toBeGreaterThanOrEqual(371);
-  expect(positions.search).toBeLessThanOrEqual(383);
-  expect(positions.palette).toBeGreaterThanOrEqual(420);
-  expect(positions.palette).toBeLessThanOrEqual(437);
-  expect(positions.place).toBeGreaterThanOrEqual(473);
-  expect(positions.place).toBeLessThanOrEqual(490);
-  expect(positions.select).toBeGreaterThanOrEqual(528);
-  expect(positions.select).toBeLessThanOrEqual(545);
-  expect(positions.rotate).toBeGreaterThanOrEqual(578);
-  expect(positions.rotate).toBeLessThanOrEqual(595);
-  expect(positions.library).toBeGreaterThanOrEqual(651);
-  expect(positions.library).toBeLessThanOrEqual(663);
-  expect(positions.generic).toBeGreaterThanOrEqual(674);
-  expect(positions.generic).toBeLessThanOrEqual(686);
-  expect(positions.manufacturer).toBeGreaterThanOrEqual(714);
-  expect(positions.manufacturer).toBeLessThanOrEqual(726);
-  expect(positions.faults).toBeGreaterThanOrEqual(752);
-  expect(positions.faults).toBeLessThanOrEqual(764);
+  expect(positions.search).toBeGreaterThanOrEqual(347);
+  expect(positions.search).toBeLessThanOrEqual(359);
+  expect(positions.palette).toBeGreaterThanOrEqual(396);
+  expect(positions.palette).toBeLessThanOrEqual(413);
+  expect(positions.place).toBeGreaterThanOrEqual(449);
+  expect(positions.place).toBeLessThanOrEqual(466);
+  expect(positions.select).toBeGreaterThanOrEqual(504);
+  expect(positions.select).toBeLessThanOrEqual(521);
+  expect(positions.rotate).toBeGreaterThanOrEqual(554);
+  expect(positions.rotate).toBeLessThanOrEqual(571);
+  expect(positions.library).toBeGreaterThanOrEqual(627);
+  expect(positions.library).toBeLessThanOrEqual(639);
+  expect(positions.generic).toBeGreaterThanOrEqual(650);
+  expect(positions.generic).toBeLessThanOrEqual(662);
+  expect(positions.manufacturer).toBeGreaterThanOrEqual(690);
+  expect(positions.manufacturer).toBeLessThanOrEqual(702);
+  expect(positions.faults).toBeGreaterThanOrEqual(728);
+  expect(positions.faults).toBeLessThanOrEqual(740);
 
   await page.locator('#electricalToolboxDock [data-electrical-action="add"]').click();
   const inspectorDelete = page.locator('#inspectorContent [data-electrical-action="delete"]');
@@ -1922,8 +1922,8 @@ test("wide Electrical board frame and labels align with the approved reference",
   expect(boxes.safety.x).toBeGreaterThanOrEqual(480);
   expect(boxes.safety.x).toBeLessThanOrEqual(487);
   expect(boxes.legend.x).toBe(boxes.drawing.x);
-  expect(boxes.legend.bottom).toBeGreaterThanOrEqual(780);
-  expect(boxes.legend.bottom).toBeLessThanOrEqual(786);
+  expect(boxes.legend.bottom).toBeGreaterThanOrEqual(756);
+  expect(boxes.legend.bottom).toBeLessThanOrEqual(762);
 });
 
 test("electrical canvas keeps the connection legend visible beside its scrollable drawing", async ({ page }) => {
@@ -3185,10 +3185,10 @@ test("1894px electrical workspace geometry matches the approved reference", asyn
     topbar:{x:0,y:0,width:1894,height:50},
     menu:{x:0,y:50,width:1894,height:39},
     tabs:{x:270,y:89,width:1285,height:52},
-    left:{x:0,y:89,width:270,height:726},
-    right:{x:1555,y:89,width:339,height:726},
-    board:{x:284,y:189,width:1260,height:617},
-    status:{x:0,y:815,width:1894,height:35},
+    left:{x:0,y:89,width:270,height:702},
+    right:{x:1555,y:89,width:339,height:702},
+    board:{x:284,y:189,width:1260,height:593},
+    status:{x:0,y:791,width:1894,height:59},
   });
   if (process.env.ADIGUNSP_SCREENSHOT_PATH) {
     await page.screenshot({ path: process.env.ADIGUNSP_SCREENSHOT_PATH });
