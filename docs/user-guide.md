@@ -390,3 +390,9 @@ To replace a selected schematic component, choose the new model in the left **Co
 ### Canvas panels
 
 Use **Canvas panels** at the lower left of the Studio to hide or restore the header, menus, toolbar, editor controls, side panels, and status displays. **Hide all** clears the canvas and keeps the Canvas panels control available. **Restore all** brings the controls back. On small screens, the Project explorer and Properties can be opened as drawers from the same menu.
+
+## Landing scan study and brand navigation
+
+The landing preview runs the native Start normally-open / Stop normally-closed motor rung in an isolated project. Toggle an input and press **Step scan** to evaluate one100ms simulated scan. **Run preview** repeatedly evaluates the same native model; Pause stops that local study. Motor is ON only when Start is true and Stop is false. This preview does not edit your saved Studio project or operate hardware.
+
+Use the top-right **Open Studio →** entry for the real PLC workspace. Existing `#studio`, logic/electrical/example deep links, Back to Overview and browser history remain available. Five individually named brands stay beside the official logo on mobile. Official company/contact/social links remain keyboard reachable in the landing footer and the Studio's internally scrolling footer. The Studio body stays fixed; native panels/drawers retain their own scrolling.

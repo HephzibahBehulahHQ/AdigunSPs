@@ -17,6 +17,9 @@ assert.equal(brand.division.name, "HB Elektroniker");
 assert.equal(brand.division.accent, "#22D3EE");
 assert.equal(brand.products.adigunsps.name, "AdigunSPs");
 assert.deepEqual(brand.company.links.map(({ url }) => url), [
+  "https://hephzibahbehulah.com/contact",
+  "https://hephzibahbehulah.com/about",
+  "https://github.com/HephzibahBehulah",
   "https://hephzibahbehulah.com/",
   "https://www.facebook.com/Hephzibahbehulah/",
   "https://x.com/HephzibaBehulah",
@@ -56,7 +59,7 @@ const personalProfileLabels = { en:"personal", de:"persönlich", yo:"ti ẹni k�
 for (const locale of ["en", "de", "yo", "pcm"]) assert.ok(ui[locale].footerHelp && ui[locale].footerLinks && ui[locale].linkedinPersonal.includes(personalProfileLabels[locale]), `${locale} company/support and personal-profile labels are localized`);
 assert.ok(app.includes('document.documentElement.lang = { en:"en", de:"de", yo:"yo", pcm:"pcm" }[language]'), "the document language identifies Nigerian Pidgin as pcm");
 assert.ok(app.includes('src="${presentation.companyLogo}"') && app.includes("${presentation.productName}"), "onboarding and About use separate company mark and product text");
-assert.ok(html.includes('class="brand-mark" aria-hidden="true">HB</span>') && html.includes("PLC / SPS ENGINEERING STUDIO") && html.includes('id="footerCorporateLogo"'), "compact engineering-studio brand sits in the header while the corporate logo remains in the footer");
+assert.ok(html.includes('id="headerCorporateLogo"') && html.includes('class="product-company-brands"') && html.includes("PLC / SPS ENGINEERING STUDIO") && html.includes('id="footerCorporateLogo"'), "the verified corporate header mark and five-brand navigation coexist with native product identity and footer");
 assert.ok(!html.includes('id="productLogo"') && !html.includes("company-wordmark-dark.svg"), "header uses the compact HB mark and a text product wordmark");
 
 const localizedManifestNames = new Set();

@@ -103,9 +103,17 @@ test.describe("Overview and Studio", () => {
     await expect(studio).toBeHidden();
     const screenshot = process.env.ADIGUNSP_OVERVIEW_SCREENSHOT_PATH;
     if (screenshot) await page.screenshot({ path:screenshot, fullPage:true });
+    await overview.getByRole("button", { name:"Run preview" }).click();
     const pause = overview.getByRole("button", { name:"Pause preview" });
-    await pause.click();
     await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await pause.click();
+    await expect(overview.getByRole("button", {name:"Run preview"})).toHaveAttribute("aria-pressed","false");
+    await overview.getByRole("button", {name:"Start input",exact:true}).click();
+    await overview.getByRole("button", {name:"Step scan",exact:true}).click();
+    await expect(overview.locator("#overviewScanResult")).toContainText("Motor ON");
+    await overview.getByRole("button", {name:"Stop input",exact:true}).click();
+    await overview.getByRole("button", {name:"Step scan",exact:true}).click();
+    await expect(overview.locator("#overviewScanResult")).toContainText("Motor OFF");
     await overview.getByRole("link", { name:"Launch Studio" }).first().click();
     await expect(page).toHaveURL(/#studio$/);
     await expect(studio).toBeVisible();
@@ -1361,7 +1369,7 @@ test("global header places offline readiness before Undo, Redo, Save, and Run", 
   expect(state.commandOrder).toEqual(["undo","redo","save","run"]);
 });
 
-test("wide workspace header matches the reference proportions and keeps secondary actions in menus", async ({ page }) => {
+test("wide workspace header keeps five brands and native project/command controls separate", async ({ page }) => {
   await page.setViewportSize({ width: 1894, height: 850 });
   await expect(page.locator('#globalQuickCommands [data-action="run"]')).toHaveAccessibleName("Run simulation");
   await page.locator("#electricalTab").click();
@@ -1373,6 +1381,8 @@ test("wide workspace header matches the reference proportions and keeps secondar
     };
     return {
       project: box(".project-name"),
+      identity: box("#studioView > .topbar > .product-company-identity"),
+      brandLinks: [...document.querySelectorAll("#studioView > .topbar .product-company-brands a")].map(link=>({name:link.getAttribute("aria-label"),href:link.getAttribute("href"),right:Math.round(link.getBoundingClientRect().right)})),
       commands: box("#globalQuickCommands"),
       offline: box("#offlineLabel"),
       menus: box(".app-menus"),
@@ -1383,8 +1393,10 @@ test("wide workspace header matches the reference proportions and keeps secondar
       commandLabels: [...document.querySelectorAll("#globalQuickCommands button")].map((button) => button.innerText.trim()),
     };
   });
-  expect(layout.project.x).toBeGreaterThanOrEqual(430);
-  expect(layout.project.x).toBeLessThanOrEqual(450);
+  expect(layout.brandLinks.map(link=>link.name)).toEqual(["Elektroniker","Trading","AI","Evangelist","Politics"]);
+  for(const link of layout.brandLinks) { expect(link.href).toBe(`https://hephzibahbehulah.com/products?brand=${link.name}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  expect(layout.project.x).toBeGreaterThanOrEqual(layout.identity.right);
+  expect(layout.project.right).toBeLessThanOrEqual(layout.offline.x);
   expect(layout.offline.x).toBeGreaterThan(1200);
   expect(layout.commands.right).toBeLessThanOrEqual(1876);
   expect(layout.menus.height).toBe(39);
