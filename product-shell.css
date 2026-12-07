@@ -18,3 +18,20 @@
  #studioView>.topbar>.top-actions>.save-state{display:none}
  #studioView>.topbar>.top-actions>.guest-session-status{position:absolute;top:7px;right:8px;max-width:88px;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:13px}
 }
+/* Keep the official mobile footer a single scrollable row and its Bot above it. */
+@media(max-width:900px){
+ #studioView .corporate-footer{display:flex;flex-wrap:nowrap;min-height:24px;height:24px;gap:8px;overflow:hidden}
+ #studioView .corporate-footer #corporateFooterLinks{display:flex;height:24px;min-height:24px;align-items:center;flex:1;overflow-x:auto;overflow-y:hidden}
+ #studioView .corporate-footer #corporateFooterLinks a{min-height:24px}
+ #studioView .workspace~.floating-bot{bottom:64px}
+}
+/* The electrical editor keeps its 35px status row plus the shared company row. */
+@media(min-width:761px){
+ #studioView .workspace.electrical-workspace-active~.statusbar{height:59px;min-height:59px;flex-direction:column;align-items:stretch;padding:0;gap:0}
+ #studioView .workspace.electrical-workspace-active~.statusbar .statusbar-main{height:35px;min-height:35px;flex:none;padding-left:12px}
+ #studioView .workspace.electrical-workspace-active~.statusbar .corporate-footer{display:flex;height:24px;min-height:24px;flex:none;padding:0 12px;gap:8px;overflow:hidden}
+ #studioView .workspace.electrical-workspace-active~.statusbar .corporate-footer #corporateFooterLinks{display:flex;flex:1;min-width:0;height:24px;align-items:center;overflow-x:auto;overflow-y:hidden}
+ #studioView .workspace.electrical-workspace-active~.floating-bot{bottom:26px}
+}
+
+@media(min-width:1501px){#studioView .workspace.electrical-workspace-active .electrical-toolbox-dock{padding-top:17px}}
