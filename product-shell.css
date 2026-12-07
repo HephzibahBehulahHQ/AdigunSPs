@@ -18,3 +18,10 @@
  #studioView>.topbar>.top-actions>.save-state{display:none}
  #studioView>.topbar>.top-actions>.guest-session-status{position:absolute;top:7px;right:8px;max-width:88px;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:13px}
 }
+/* Keep the official mobile footer a single scrollable row and its Bot above it. */
+@media(max-width:900px){
+ #studioView .corporate-footer{display:flex;flex-wrap:nowrap;min-height:24px;height:24px;gap:8px;overflow:hidden}
+ #studioView .corporate-footer #corporateFooterLinks{display:flex;height:24px;min-height:24px;align-items:center;flex:1;overflow-x:auto;overflow-y:hidden}
+ #studioView .corporate-footer #corporateFooterLinks a{min-height:24px}
+ #studioView .workspace:not(.electrical-workspace-active)~.floating-bot{bottom:64px}
+}

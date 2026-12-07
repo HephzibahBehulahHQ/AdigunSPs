@@ -3466,3 +3466,16 @@ test("component bodies remain draggable while wire mode is armed", async ({ page
   await expect(page.locator("#electricalBoard .electrical-wire")).toHaveCount(1);
 });
 
+
+test("mobile official footer remains reachable below the floating Bot", async ({page}) => {
+  for(const width of [320,390,760]){
+    await page.setViewportSize({width,height:900});
+    const footer=page.locator('.corporate-footer');
+    await expect(footer).toBeVisible();
+    await expect(footer.locator('#corporateFooterLinks a')).toHaveCount(9);
+    const area=await footer.boundingBox(),bot=await page.locator('.floating-bot').boundingBox();
+    expect(bot.y+bot.height).toBeLessThanOrEqual(area.y);
+    await footer.locator('#corporateFooterLinks a').last().focus();
+    expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+});
