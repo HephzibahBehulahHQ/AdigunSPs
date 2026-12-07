@@ -1478,12 +1478,16 @@ test("electrical workspace uses one compact status row and docks the bot without
   await page.locator("#electricalTab").click();
   await expect(page.locator("#offlineLabel")).toBeVisible();
   await expect(page.locator(".editor-footer")).toBeHidden();
-  await expect(page.locator(".corporate-footer")).toBeHidden();
+  await expect(page.locator(".corporate-footer")).toBeVisible();
+  await expect(page.locator("#corporateFooterLinks a")).toHaveCount(9);
   const electricalLayout=await page.evaluate(()=>{
     const box=(selector)=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}};
     return {status:box(".statusbar"),bot:box(".floating-bot"),board:box(".electrical-board-wrap"),offlineInHeader:document.querySelector("#offlineLabel").closest("#globalQuickCommands")!==null};
   });
-  expect(electricalLayout.status.height).toBe(35);
+  expect(electricalLayout.status.height).toBe(59);
+  expect((await page.locator(".statusbar-main").boundingBox()).height).toBe(35);
+  const company=await page.locator(".corporate-footer").boundingBox();
+  expect(electricalLayout.bot.bottom).toBeLessThanOrEqual(company.y);
   expect(electricalLayout.bot.top).toBeGreaterThanOrEqual(electricalLayout.status.top);
   expect(electricalLayout.bot.bottom).toBeLessThanOrEqual(electricalLayout.status.bottom+1);
   expect(electricalLayout.board.bottom).toBeLessThanOrEqual(electricalLayout.status.top);
