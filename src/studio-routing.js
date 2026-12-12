@@ -67,8 +67,10 @@ function connectPreview(canvas) {
       ctx.fillStyle='#0b1424';ctx.fillRect(x-25,153,50,54);ctx.strokeStyle=(nc?!on:on)?'#22d3ee':'#a48fd9';ctx.beginPath();ctx.moveTo(x-12,156);ctx.lineTo(x-12,204);ctx.moveTo(x+12,156);ctx.lineTo(x+12,204);if(nc){ctx.moveTo(x-20,210);ctx.lineTo(x+20,150)}ctx.stroke();ctx.fillStyle='#dce7fa';ctx.fillText(name+' '+(on?'1':'0'),x-38,240);
     }
     ctx.fillStyle='#0b1424';ctx.fillRect(470,153,60,54);ctx.strokeStyle=active?'#22d3ee':'#6f83a0';ctx.beginPath();ctx.arc(500,180,25,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.beginPath();ctx.arc(500,180,17,Math.PI/2,Math.PI*1.5);ctx.stroke();ctx.fillStyle=active?'#22d3ee':'#dce7fa';ctx.fillText(active?'ON':'OFF',478,240);
-    result.textContent=`Scan ${model.scans} · Motor ${active?'ON':'OFF'} · native 100 ms PLC scan`;
-    control.textContent=paused?'Run preview':'Pause preview';control.setAttribute('aria-pressed',String(!paused));
+    const locale=document.querySelector('#overviewView').lang;
+    const words=({en:['Scan','native 100 ms PLC scan','Run preview','Pause preview'],de:['Zyklus','nativer 100-ms-SPS-Zyklus','Vorschau starten','Vorschau pausieren'],yo:['Yípo','yípo PLC abinibi 100 ms','Ṣí àwòrán','Dá àwòrán dúró'],pcm:['Scan','native 100 ms PLC scan','Run preview','Pause preview']})[locale]||['Scan','native 100 ms PLC scan','Run preview','Pause preview'];
+    result.textContent=`${words[0]} ${model.scans} · Motor ${active?'ON':'OFF'} · ${words[1]}`;
+    control.textContent=paused?words[2]:words[3];control.setAttribute('aria-pressed',String(!paused));
     start.setAttribute('aria-pressed',String(model.inputs.Start));stop.setAttribute('aria-pressed',String(model.inputs.Stop));
   }
   function advance(){model=stepLandingScan(model);draw()}
@@ -78,5 +80,8 @@ function connectPreview(canvas) {
   control.addEventListener('click',()=>{paused=!paused;update()});
   function update(){clearInterval(timer);draw();if(visible&&!paused&&!document.hidden)timer=setInterval(advance,100)}
   document.addEventListener('visibilitychange',update);
+  window.addEventListener('adigun-view-preferences',draw);
+  window.addEventListener('adigun-native-view-preferences',draw);
   return next=>{visible=next;update()};
 }
+

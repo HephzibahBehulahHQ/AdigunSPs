@@ -93,6 +93,49 @@ test.beforeEach(async ({ page, startInStudio }) => {
 
 test.describe("Overview and Studio", () => {
   test.use({ startInStudio:false, serviceWorkers:"block" });
+  test("landing preferences keep the native scan and company controls on screen at all release sizes", async ({page}) => {
+    for (const [width,height] of [[1440,900],[390,844],[320,568],[568,320],[844,390]]) {
+      await page.setViewportSize({width,height});await page.goto("/");
+      for(const locale of ["en","de","yo","pcm"]){
+        await page.locator("#overviewLanguage").selectOption(locale);
+        await page.locator("#overviewTheme").selectOption("light");
+        for(const expanded of [false,true]){
+          if(expanded)await page.locator("#overviewContactToggle").click();
+          const layout=await page.evaluate(()=>{const a=document.querySelector('.overview-hero').getBoundingClientRect(),b=document.querySelector('.overview-footer').getBoundingClientRect(),m=document.querySelector('#overviewView>main').getBoundingClientRect();return {top:a.top,bottom:a.bottom,mainTop:m.top,footerTop:b.top,scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,w:innerWidth,h:innerHeight};});
+          expect(layout.scrollW).toBeLessThanOrEqual(width+1);expect(layout.scrollH).toBeLessThanOrEqual(height+1);expect(layout.top).toBeGreaterThanOrEqual(layout.mainTop-1);expect(layout.bottom).toBeLessThanOrEqual(layout.footerTop+1);
+          if(expanded)await page.locator("#overviewContactToggle").click();
+        }
+      }
+      await page.locator("#overviewLanguage").selectOption("en");
+      await page.locator("#overviewStartInput").click();await page.locator("#overviewStepScan").click();await expect(page.locator("#overviewScanResult")).toContainText("Motor ON");await page.locator("#overviewStopInput").click();await page.locator("#overviewStepScan").click();await expect(page.locator("#overviewScanResult")).toContainText("Motor OFF");
+      await page.locator("#overviewGuide").click();await expect(page.locator("#overviewReference")).toBeVisible();await page.locator("#overviewReferenceClose").click();await expect(page.locator("#overviewReference")).toBeHidden();
+    }
+  });
+  test("landing preferences persist through native Studio and reload without changing the open project", async ({page}) => {
+    await page.goto("/");
+    await page.locator("#overviewLanguage").selectOption("de");
+    await page.locator("#overviewTheme").selectOption("light");
+    await expect(page.locator("#overviewHeading")).toContainText("Logik erstellen");
+    await expect(page.locator("body")).toHaveAttribute("data-theme","light");
+    await page.locator(".overview-pill").click();
+    await page.locator("#welcomeContinue").click();
+    await expect(page.locator("#languageButton")).toHaveText("DE");
+    await expect(page.locator('[data-app-menu="file"]')).toHaveText("Datei");
+    const title=await page.locator("#projectTitle").textContent();
+    await page.locator("#languageButton").click();
+    await openSettings(page);
+    await page.locator("#prefTheme").selectOption("dark");
+    await page.locator("#settingsDone").click();
+    await page.locator(".studio-back").click();
+    await expect(page.locator("#overviewLanguage")).toHaveValue("yo");
+    await expect(page.locator("#overviewTheme")).toHaveValue("dark");
+    await page.locator(".overview-pill").click();
+    await expect(page.locator("#projectTitle")).toHaveText(title);
+    await page.locator(".studio-back").click();
+    await page.reload();
+    await expect(page.locator("#overviewLanguage")).toHaveValue("yo");
+    await expect(page.locator("#overviewTheme")).toHaveValue("dark");
+  });
   test("Studio navigation keeps the project and scan in the same tab", async ({ page }) => {
     const context = page.context();
     const initialPageCount = context.pages().length;
@@ -132,6 +175,7 @@ test.describe("Overview and Studio", () => {
     await page.goForward();
     await expect(overview).toBeVisible();
     expect(context.pages()).toHaveLength(initialPageCount);
+    await overview.getByRole("link", { name:"Studio tools", exact:true }).click();
     await overview.getByRole("link", { name:"Open the schematic" }).click();
     await expect(page).toHaveURL(/#studio\/electrical$/);
     await expect(page.locator("#electricalPane")).toBeVisible();
@@ -3489,3 +3533,4 @@ test("mobile official footer remains reachable below the floating Bot", async ({
     expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
 });
+
