@@ -396,3 +396,8 @@ Use **Canvas panels** at the lower left of the Studio to hide or restore the hea
 The landing preview runs the native Start normally-open / Stop normally-closed motor rung in an isolated project. Toggle an input and press **Step scan** to evaluate one100ms simulated scan. **Run preview** repeatedly evaluates the same native model; Pause stops that local study. Motor is ON only when Start is true and Stop is false. This preview does not edit your saved Studio project or operate hardware.
 
 Use the top-right **Open Studio →** entry for the real PLC workspace. Existing `#studio`, logic/electrical/example deep links, Back to Overview and browser history remain available. Five individually named brands stay beside the official logo on mobile. Official company/contact/social links remain keyboard reachable in the landing footer and the Studio's internally scrolling footer. The Studio body stays fixed; native panels/drawers retain their own scrolling.
+
+
+## Fixed educational landing
+
+The introductory landing keeps company navigation and contact links visible while its educational content scrolls inside the central panel. The Start input, Stop input and Step scan controls still drive the native PLC scan study; the Studio and examples links retain their existing routes. On small screens the contact links wrap into a reachable grid. The native Studio and saved projects are unchanged.

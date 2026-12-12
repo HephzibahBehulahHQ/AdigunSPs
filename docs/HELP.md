@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Open Studio** opens Studio here. Physical control unavailable.
+**Open Studio** opens Studio. Physical control unavailable. Fixed landing.
 
 ## Table of contents
 
@@ -206,3 +206,4 @@ Device sources and simulation limits appear in Properties.
 
 
 [Landing scan](user-guide.md#landing-scan-study-and-brand-navigation).
+
