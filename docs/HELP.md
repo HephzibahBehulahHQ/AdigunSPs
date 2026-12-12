@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Open Studio** opens Studio; landing menus stay fixed around scrolling lessons. No hardware.
+**Open Studio** opens Studio. Fixed landing menus surround scrolling lessons.
 
 ## Table of contents
 
