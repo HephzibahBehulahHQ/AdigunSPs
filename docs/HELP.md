@@ -206,3 +206,8 @@ Device sources and simulation limits appear in Properties.
 
 
 [Landing scan](user-guide.md#landing-scan-study-and-brand-navigation).
+
+
+## Fixed educational landing
+
+The introductory landing keeps company navigation and contact links visible while its educational content scrolls inside the central panel. The Start input, Stop input and Step scan controls still drive the native PLC scan study; the Studio and examples links retain their existing routes. On small screens the contact links wrap into a reachable grid. The native Studio and saved projects are unchanged.
