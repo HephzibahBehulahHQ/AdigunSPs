@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Open Studio** opens Studio. Fixed landing menus surround scrolling lessons.
+**Open Studio** opens Studio. Physical control unavailable. Fixed landing.
 
 ## Table of contents
 
