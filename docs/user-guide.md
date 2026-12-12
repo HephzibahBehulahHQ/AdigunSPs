@@ -407,3 +407,5 @@ The introductory landing keeps company navigation and contact links visible whil
 ## Landing language and theme
 
 The learning landing has English, Deutsch, Yorùbá and Nigerian Pidgin controls and Auto, Light and Dark appearance. These use the same persistent language and theme preferences as Studio. Changing them does not change your PLC program, wiring or saved project. Studio retains its language button and theme selector in Settings. The landing guide opens separately and closes with Close or Escape; its longer technical reference remains English. Contact expands the official company links inside the footer. Studio account and command search keep their actual native behavior and access rules.
+
+The fixed phone landing keeps scan controls and their explanation above expanded contacts. FBD outline navigation reveals the selected native block through its scrolling ancestors without changing stored positions.

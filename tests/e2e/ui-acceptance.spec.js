@@ -103,6 +103,14 @@ test.describe("Overview and Studio", () => {
           if(expanded)await page.locator("#overviewContactToggle").click();
           const layout=await page.evaluate(()=>{const a=document.querySelector('.overview-hero').getBoundingClientRect(),b=document.querySelector('.overview-footer').getBoundingClientRect(),m=document.querySelector('#overviewView>main').getBoundingClientRect();return {top:a.top,bottom:a.bottom,mainTop:m.top,footerTop:b.top,scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,w:innerWidth,h:innerHeight};});
           expect(layout.scrollW).toBeLessThanOrEqual(width+1);expect(layout.scrollH).toBeLessThanOrEqual(height+1);expect(layout.top).toBeGreaterThanOrEqual(layout.mainTop-1);expect(layout.bottom).toBeLessThanOrEqual(layout.footerTop+1);
+          const scanContentFits = await page.evaluate(() => {
+            const main = document.querySelector("#overviewView>main").getBoundingClientRect();
+            return ["#overviewStartInput", "#overviewStopInput", "#overviewStepScan", "#overviewScanResult", ".overview-scan-note"].every(selector => {
+              const element = document.querySelector(selector), r = element.getBoundingClientRect();
+              return r.top >= main.top - 1 && r.bottom <= main.bottom + 1 && (element.tagName !== "BUTTON" || document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("button") === element);
+            });
+          });
+          expect(scanContentFits).toBe(true);
           if(expanded)await page.locator("#overviewContactToggle").click();
         }
       }
@@ -725,6 +733,11 @@ test("large imported ladder and function-block projects keep canvas rendering bo
   await page.keyboard.press("Enter");
   await expect(lastBlock).toBeFocused();
   await expect(lastBlock).toBeInViewport();
+  const revealed = await lastBlock.evaluate((handle) => {
+    const r = handle.getBoundingClientRect(), pane = document.querySelector("#fbdPane").getBoundingClientRect();
+    return r.top >= pane.top && r.bottom <= pane.bottom && r.left >= pane.left && r.right <= pane.right;
+  });
+  expect(revealed).toBe(true);
   expect(await blocks.count()).toBeLessThan(mountedLimit);
 });
 

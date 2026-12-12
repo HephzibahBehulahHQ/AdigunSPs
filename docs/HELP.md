@@ -211,4 +211,4 @@ Device sources and simulation limits appear in Properties.
 
 ## Landing preferences
 
-Landing language/theme persist in Studio without changing projects. Guide links open English reference; Contact expands official links.
+Language/theme persist without project changes. Guide opens references; Contact expands links. FBD outlines reveal selected blocks.

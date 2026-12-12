@@ -519,13 +519,8 @@ function scrollFbdBlockIntoView(index, focus = false) {
   if (focus) {
     const handle = root.querySelector(`[data-fbd-node="${index}"] [data-fbd-drag-handle]`);
     if (!handle) return;
-    const target = handle.getBoundingClientRect();
-    const viewport = pane.getBoundingClientRect();
-    pane.scrollBy({
-      left:target.left - viewport.left - pane.clientLeft - (pane.clientWidth - target.width) / 2,
-      top:target.top - viewport.top - pane.clientTop - (pane.clientHeight - target.height) / 2,
-      behavior:"instant",
-    });
+    // Reveal the mounted handle through every clipping ancestor, including an open outline.
+    handle.scrollIntoView({ block:"center", inline:"center", behavior:"instant" });
     handle.focus({ preventScroll:true });
   }
 }
