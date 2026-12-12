@@ -674,6 +674,26 @@ test("PLCopen LD TOF and TP XML preserve timer coil behavior", async ({ page }) 
   expect(result.pulse).toEqual([false, true, true, false, false, false, true]);
 });
 
+test("imported markup stays authored text while native dialogs remain functional", async ({page}) => {
+  const payload = '<img src=x onerror="window.__importedMarkupRan=true">';
+  await page.evaluate(() => {window.__importedMarkupRan=false;});
+  await page.locator("#fileInput").setInputFiles({name:"authored-markup.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({name:"Imported "+payload,editorType:"LD",tags:[{name:"Start",type:"BOOL",role:"input"},{name:"Motor",type:"BOOL",role:"output"}],io:{inputs:["Start"],outputs:["Motor"]},initialState:{},rungs:[{id:"native-rung",comment:payload,branches:[[{tag:"Start",mode:"NO"}]],coil:"Motor"}],task:{name:"Main",cycleMs:100}}))});
+  await expect(page.locator("#projectTitle")).toHaveText("Imported "+payload);
+  await openSettings(page);
+  await page.locator("#prefTheme").selectOption("light");
+  await page.locator("#settingsDone").click();
+  await expect(page.locator("body")).toHaveAttribute("data-theme","light");
+  await page.locator("#paletteButton").click();
+  await page.locator("#paletteSearch").fill("Watch");
+  await page.locator("#paletteResults button").filter({hasText:"Watch"}).first().click();
+  await expect(page.locator('[data-watch-value="Motor"]')).toBeVisible();
+  await page.locator('[data-watch-force="Start"]').selectOption("on");
+  await expect(page.locator('[data-watch-value="Motor"]')).toHaveText("true");
+  await page.locator(".modal-close").click();
+  expect(await page.evaluate(() => window.__importedMarkupRan)).toBe(false);
+  await expect(page.locator('img[onerror],script[data-imported]')).toHaveCount(0);
+});
+
 test("large imported ladder and function-block projects keep canvas rendering bounded", async ({ page }) => {
   const rungCount = 2_000;
   const blockCount = 5_000;

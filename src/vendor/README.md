@@ -1,0 +1,1 @@
+DOMPurify 3.5.0, upstream Cure53/DOMPurify tag3.5.0, exact cached FreeDocEditor dependency purify.es.mjs bytes renamed to dompurify.js for the existing source builder. Dual Apache2.0/MPL2.0 license retained in DOMPurify-LICENSE. SHA256 5e8c53cd086a012531fc754ee6a7ad7a02e8a06fc4dadd805b912e128c3f6c58. Shared native dialog HTML sink protection; no project model changes.
