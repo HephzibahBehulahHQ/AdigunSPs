@@ -21,7 +21,8 @@
   <div id="overviewView" class="studio-overview" lang="en">
     <header class="overview-nav">
       <div class="product-company-identity"><a class="overview-brand" href="https://hephzibahbehulah.com/" aria-label="Hephzibah Behulah home"><img src="assets/brand/company-official.jpg" alt="Hephzibah Behulah" width="80" height="30"><span>AdigunSPs<small>PLC Engineering Studio</small></span></a><nav class="product-company-brands" aria-label="Hephzibah Behulah brands"><a href="https://hephzibahbehulah.com/products?brand=Elektroniker" aria-label="Elektroniker" title="Elektroniker"><span aria-hidden="true">⚡</span><span class="company-brand-name">Elektroniker</span></a><a href="https://hephzibahbehulah.com/products?brand=Trading" aria-label="Trading" title="Trading"><span aria-hidden="true">📈</span><span class="company-brand-name">Trading</span></a><a href="https://hephzibahbehulah.com/products?brand=AI" aria-label="AI" title="AI"><span aria-hidden="true">🤖</span><span class="company-brand-name">AI</span></a><a href="https://hephzibahbehulah.com/products?brand=Evangelist" aria-label="Evangelist" title="Evangelist"><span aria-hidden="true">✝️</span><span class="company-brand-name">Evangelist</span></a><a href="https://hephzibahbehulah.com/products?brand=Politics" aria-label="Politics" title="Politics"><span aria-hidden="true">🏛️</span><span class="company-brand-name">Politics</span></a></nav></div>
-      <nav aria-label="Overview">
+      <div class="overview-preferences"><select id="overviewLanguage" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="yo">Yorùbá</option><option value="pcm">Nigerian Pidgin</option></select><select id="overviewTheme" aria-label="Theme"><option value="system">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <nav aria-label="Overview"><button id="overviewGuide" type="button">Guide</button>
         <a class="overview-section-link" href="#overview-engine">How it works</a>
         <a class="overview-section-link" href="#overview-tools">Studio tools</a>
         <a class="overview-pill" href="#studio">Open Studio <span aria-hidden="true">→</span></a>
@@ -43,7 +44,7 @@
         </figure>
       </section>
 
-      <section class="overview-section" id="overview-engine">
+      <dialog id="overviewReference" lang="en"><button id="overviewReferenceClose" type="button">Close ×</button><section class="overview-section" id="overview-engine">
         <h2>From a sensor to a signal.</h2>
         <p>Think of the PLC as a loop that keeps asking what changed and what should happen next. Step through one scan to see each decision, or run continuously to watch the sequence unfold. Each scan also advances virtual processes by the elapsed scan time, so a simulated conveyor moves or a tank fills in steps you can inspect.</p>
         <ol class="overview-grid">
@@ -60,9 +61,9 @@
           <article><h3>Floating controls</h3><p>Run, pause, or step through the program in the browser. Keep the canvas in view while you watch tags or open the simulation HUD.</p><a href="#studio/logic">Open the logic editor <span aria-hidden="true">→</span></a></article>
           <article><h3>Project examples</h3><p>Start with a working example. Try a motor starter or a timer sequence, then change an input and see what follows.</p><a href="#studio/examples">Browse Studio examples <span aria-hidden="true">→</span></a></article>
         </div>
-      </section>
+      </section></dialog>
     </main>
-    <footer class="overview-footer"><span>AdigunSPs · HEPHZIBAH BEHULAH</span><nav class="product-company-links" aria-label="Hephzibah Behulah links"><a href="https://hephzibahbehulah.com/about" target="_blank" rel="noopener noreferrer">About</a><a href="https://github.com/HephzibahBehulah" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://hephzibahbehulah.com/contact" target="_blank" rel="noopener noreferrer">Contact</a><a href="https://hephzibahbehulah.com/" target="_blank" rel="noopener noreferrer">Website</a><a href="https://www.facebook.com/Hephzibahbehulah/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/HephzibaBehulah" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.instagram.com/hephzibahbehulah/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@hephzibahbhehulah" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://www.linkedin.com/in/isaacoluwoleadigun/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav></footer>
+    <footer class="overview-footer"><span>AdigunSPs · HEPHZIBAH BEHULAH</span><button id="overviewContactToggle" type="button" aria-expanded="false" aria-controls="overviewContactLinks">Contact</button><nav id="overviewContactLinks" hidden class="product-company-links" aria-label="Hephzibah Behulah links"><a href="https://hephzibahbehulah.com/about" target="_blank" rel="noopener noreferrer">About</a><a href="https://github.com/HephzibahBehulah" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://hephzibahbehulah.com/contact" target="_blank" rel="noopener noreferrer">Contact</a><a href="https://hephzibahbehulah.com/" target="_blank" rel="noopener noreferrer">Website</a><a href="https://www.facebook.com/Hephzibahbehulah/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/HephzibaBehulah" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.instagram.com/hephzibahbehulah/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@hephzibahbhehulah" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://www.linkedin.com/in/isaacoluwoleadigun/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav></footer>
   </div>
 
   <div id="studioView" class="studio-view" hidden>
@@ -168,8 +169,10 @@
       }
     } catch {}
   </script>
+  <script type="module" src="src/landing-preferences.js"></script>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>
+
 
 

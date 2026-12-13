@@ -401,3 +401,13 @@ Use the top-right **Open Studio →** entry for the real PLC workspace. Existing
 ## Fixed educational landing
 
 The introductory landing keeps company navigation and contact links visible while its educational content scrolls inside the central panel. The Start input, Stop input and Step scan controls still drive the native PLC scan study; the Studio and examples links retain their existing routes. On small screens the contact links wrap into a reachable grid. The native Studio and saved projects are unchanged.
+
+
+
+## Landing language and theme
+
+The learning landing has English, Deutsch, Yorùbá and Nigerian Pidgin controls and Auto, Light and Dark appearance. These use the same persistent language and theme preferences as Studio. Changing them does not change your PLC program, wiring or saved project. Studio retains its language button and theme selector in Settings. The landing guide opens separately and closes with Close or Escape; its longer technical reference remains English. Contact expands the official company links inside the footer. Studio account and command search keep their actual native behavior and access rules.
+
+The fixed phone landing keeps scan controls and their explanation above expanded contacts. FBD outline navigation reveals the selected native block through its scrolling ancestors without changing stored positions.
+
+Shared native dialogs sanitize their existing templates before display; imported XML text remains authored data. Dialog controls, project models and local storage retain their existing behavior.

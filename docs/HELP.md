@@ -1,6 +1,6 @@
 # AdigunSPs Help and User Guide
 
-**Open Studio** opens Studio. Physical control unavailable. Fixed landing.
+**Open Studio**. Physical control unavailable.
 
 ## Table of contents
 
@@ -24,7 +24,6 @@
 
 ## Getting started
 
-**What you'll see:** An untitled project, menus, canvas, side panels, and status.
 
 **Canvas panels** hides and restores Studio controls. **Window → Panel layout** resizes side panels. Clear a width for automatic sizing.
 
@@ -37,7 +36,7 @@ Header: RUN SIMULATION.
 
 ## Taking the onboarding tour
 
-**What you'll see:** Welcome offers **Start quick tour** or **Continue**.
+Welcome offers **Start quick tour** or **Continue**.
 
 1. Start the tour; reopen via **? → Safety and help → Start quick tour**.
 2. Use **Back/Next**; **Finish** exits.
@@ -207,3 +206,9 @@ Device sources and simulation limits appear in Properties.
 
 [Landing scan](user-guide.md#landing-scan-study-and-brand-navigation).
 
+
+
+
+## Landing preferences
+
+Language/theme persist. Guide opens references; Contact expands links. FBD outlines reveal selected blocks. Dialogs strip markup.

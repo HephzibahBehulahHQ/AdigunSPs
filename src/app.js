@@ -1,3 +1,4 @@
+import DOMPurify from "./vendor/dompurify.js";
 import { connectStudioRoutes } from "./studio-routing.js";
 import { executeProgramTasks, programUnitUsesTag, renameProgramUnitTag } from "./program-unit.js";
 import { cyclicTaskEditor, readCyclicTaskRows } from "./cyclic-task-ui.js";
@@ -519,13 +520,8 @@ function scrollFbdBlockIntoView(index, focus = false) {
   if (focus) {
     const handle = root.querySelector(`[data-fbd-node="${index}"] [data-fbd-drag-handle]`);
     if (!handle) return;
-    const target = handle.getBoundingClientRect();
-    const viewport = pane.getBoundingClientRect();
-    pane.scrollBy({
-      left:target.left - viewport.left - pane.clientLeft - (pane.clientWidth - target.width) / 2,
-      top:target.top - viewport.top - pane.clientTop - (pane.clientHeight - target.height) / 2,
-      behavior:"instant",
-    });
+    // Reveal the mounted handle through every clipping ancestor, including an open outline.
+    handle.scrollIntoView({ block:"center", inline:"center", behavior:"instant" });
     handle.focus({ preventScroll:true });
   }
 }
@@ -1308,7 +1304,7 @@ function updateMotorHum() { const running = Object.values(project.electrical?.si
 function runSimulation() { if (runTimer) return; logEvent(traceReplay ? "replay" : "run", traceReplay ? "Trace replay started" : "Simulation started"); addNarratorEntry("PLC scan started; outputs follow the current logic state."); window.adigunPaused = false; const delay = preferences.speed === "slow" ? 1000 : preferences.speed === "fast" ? 100 : 500; runTimer = setInterval(() => doScan(), delay); updateSimulationHud(); updateStatus(); }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch])); }
 function escapeAttr(value) { return escapeHtml(value).replace(/`/g, "&#96;"); }
-function modal(title, content, options = {}) { const botPanel = $("#adigunBotWindow"); if (botPanel && title === adigunAiLabels(language).title) { $("#adigunBotWindowTitle").textContent = title; botPanel.querySelector("[data-window-content]").innerHTML = content; if (adigunBotWindow) { if (options.reveal !== false) adigunBotWindow.open(); } else if (options.reveal !== false) botPanel.hidden = false; return; } $("#modal").dataset.view = ""; $("#modalContent").innerHTML = `<div class="modal-head"><h2 id="workspaceDialogTitle">${title}</h2><button class="modal-close" aria-label="${ui[language].closeDialog}">×</button></div>${content}`; if (!$("#modal").open) $("#modal").showModal(); $(".modal-close").onclick = () => $("#modal").close(); }
+function modal(title, content, options = {}) { const botPanel = $("#adigunBotWindow"); if (botPanel && title === adigunAiLabels(language).title) { $("#adigunBotWindowTitle").textContent = title; botPanel.querySelector("[data-window-content]").innerHTML = DOMPurify.sanitize(content, {USE_PROFILES:{html:true}}); if (adigunBotWindow) { if (options.reveal !== false) adigunBotWindow.open(); } else if (options.reveal !== false) botPanel.hidden = false; return; } $("#modal").dataset.view = ""; $("#modalContent").innerHTML = DOMPurify.sanitize(`<div class="modal-head"><h2 id="workspaceDialogTitle">${title}</h2><button class="modal-close" aria-label="${ui[language].closeDialog}">×</button></div>${content}`, {USE_PROFILES:{html:true}}); if (!$("#modal").open) $("#modal").showModal(); $(".modal-close").onclick = () => $("#modal").close(); }
 function confirmProjectChange() {
   if (!hasUnsavedChanges) return Promise.resolve(true);
   return new Promise((resolve) => {
@@ -2062,7 +2058,7 @@ function showFindReplace() {
   $("#findText").oninput = count; $("#findNext").onclick = count; $("#replaceAll").onclick = () => { const needle = $("#findText").value, replacement = $("#replaceText").value; if (!needle || !count()) return; if (project.editorType !== "ST") { const tag = project.tags?.find((item) => item.name === needle); if (!tag) { toast("In LD/FBD/SFC, replace an exact tag name from the tag table"); return; } if (!replacement.trim() || project.tags.some((item) => item !== tag && item.name.toLowerCase() === replacement.trim().toLowerCase())) { toast("Replacement tag must be unique and nonempty"); return; } } pushHistory(); if (project.editorType === "ST") { project.stSource = project.stSource.replace(new RegExp(escapeRegex(needle), "gi"), replacement); compiledST = null; } else renameTag(needle, replacement.trim()); $("#modal").close(); render(); persist(); toast("Replacement complete"); };
 }
 function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-function applyPreferences() { document.body.classList.toggle("high-contrast", preferences.contrast); document.body.classList.toggle("readable-font", preferences.dyslexia); document.body.dataset.theme = currentBrandTheme(); applyBrand(); setupCanvasPanning(); setupFbdPanning(); }
+function applyPreferences() { window.dispatchEvent(new Event("adigun-native-view-preferences")); document.body.classList.toggle("high-contrast", preferences.contrast); document.body.classList.toggle("readable-font", preferences.dyslexia); document.body.dataset.theme = currentBrandTheme(); applyBrand(); setupCanvasPanning(); setupFbdPanning(); }
 const localizationAuditCopy = {
   en:{button:"Localization audit",title:"Localization coverage",pending:"Review pending",ui:"Core interface",examples:"Learning content",language:"Language",status:"Review status",explanation:"This report checks for missing translations. Human review is still pending.",export:"Download audit",close:"Close"},
   de:{button:"Lokalisierung prüfen",title:"Lokalisierungsabdeckung",pending:"Prüfung ausstehend",ui:"Kernoberfläche",examples:"Lerninhalte",language:"Sprache",status:"Prüfstatus",explanation:"Dieser Bericht prüft fehlende übersetzte Texte, bestätigt aber nicht deren Qualität.",export:"Prüfbericht herunterladen",close:"Schließen"},
@@ -2513,6 +2509,7 @@ function action(name) {
   if (name === "new") { void (async () => { if (!(await confirmProjectChange())) return; project = emptyProject(); project.lastOpenedAt = Date.now(); stopSimulation(); await persist(false, true, { markDirty:false, markSaved:true }); render(); })(); } else if (name === "examples") showExamples(); else if (name === "import") importProject(); else if (name === "export") exportProject(); else if (name === "add-rung") addRung(); else if (name === "add-contact") { if (selection?.rung != null) rungAction("add", selection.rung); else addRung(); } else if (name === "undo") undo(); else if (name === "redo") redo(); else if (name === "run") runSimulation(); else if (name === "pause") { if (runTimer) { clearInterval(runTimer); runTimer = null; logEvent("pause", "Simulation paused"); addNarratorEntry("Simulation paused; outputs retain their current simulated state."); window.adigunPaused = true; updateSimulationHud(); updateStatus(); } } else if (name === "step") { if (runTimer) return; addNarratorEntry("Single PLC scan requested."); doScan(); } else if (name === "stop") { stopSimulation(); toast(t("resetDone")); } else if (name === "sound") { soundEnabled = !soundEnabled; const button = $("#soundToggle"); button.setAttribute("aria-pressed", String(soundEnabled)); button.textContent = soundEnabled ? "♫ Sound on" : "♫ Sound off"; if (soundEnabled) { playSimulationTone("click"); button.title = "Turn simulation sounds off"; } else button.title = "Turn simulation sounds on"; updateMotorHum(); } else if (name === "zoom-in") setZoom(zoom + 10); else if (name === "zoom-out") setZoom(zoom - 10); else if (name === "grid") { grid = !grid; $("#canvasWrap").classList.toggle("no-grid", !grid); $("#gridToggle").classList.toggle("active", grid); } else if (name === "projects") showProjects(); else if (name === "tags") showTags(); else if (name === "help") showHelp();
 }
 function applyLocale() {
+  window.dispatchEvent(new Event("adigun-native-view-preferences"));
   $(".editor-tabs .tab-add").setAttribute("aria-label", t("addRung"));
   $("#issuesTab").textContent = ({ en:"ISSUES", de:"PROBLEME", yo:"ÌṢÒRO", pcm:"ISSUES" })[language];
   for (const button of document.querySelectorAll("[data-app-menu]")) button.textContent = applicationMenuLabels[language]?.[button.dataset.appMenu] || applicationMenuLabels.en[button.dataset.appMenu];
@@ -2772,6 +2769,11 @@ mobileDrawerViewport.addEventListener("change", (event) => {
   }
 });
 let studioReady;
+window.addEventListener("adigun-view-preferences", ({detail}) => {
+  if (!supportedLocales.includes(detail?.language) || !["system","light","dark"].includes(detail?.theme)) return;
+  language=detail.language;preferences.theme=detail.theme;
+  if (studioReady) { $("#languageButton").textContent=language.toUpperCase();applyLocale();applyPreferences();render(); }
+});
 let studioEntryHandled = false;
 connectStudioRoutes(async (tool) => {
   studioReady ??= init().then(() => { startAdigunCopilotObservers(); setupAdigunBotWindow(); });
@@ -2794,5 +2796,6 @@ connectStudioRoutes(async (tool) => {
   }
 });
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js", { updateViaCache:"none" }).catch(() => {});
+
 
 
