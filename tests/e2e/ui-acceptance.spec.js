@@ -95,7 +95,7 @@ test.describe("Overview and Studio", () => {
   test.use({ startInStudio:false, serviceWorkers:"block" });
   test("landing preferences keep the native scan and company controls on screen at all release sizes", async ({page}) => {
     for (const [width,height] of [[1440,900],[390,844],[320,568],[568,320],[844,390]]) {
-      await page.setViewportSize({width,height});await page.goto("/");
+      await page.setViewportSize({width,height});await page.goto("/?cinema=0");
       for(const locale of ["en","de","yo","pcm"]){
         await page.locator("#overviewLanguage").selectOption(locale);
         await page.locator("#overviewTheme").selectOption("light");
@@ -120,7 +120,7 @@ test.describe("Overview and Studio", () => {
     }
   });
   test("landing preferences persist through native Studio and reload without changing the open project", async ({page}) => {
-    await page.goto("/");
+    await page.goto("/?cinema=0");
     await page.locator("#overviewLanguage").selectOption("de");
     await page.locator("#overviewTheme").selectOption("light");
     await expect(page.locator("#overviewHeading")).toContainText("Logik erstellen");
@@ -147,7 +147,7 @@ test.describe("Overview and Studio", () => {
   test("Studio navigation keeps the project and scan in the same tab", async ({ page }) => {
     const context = page.context();
     const initialPageCount = context.pages().length;
-    await page.goto("/");
+    await page.goto("/?cinema=0");
     const overview = page.locator("#overviewView");
     const studio = page.locator("#studioView");
     await expect(overview.getByRole("heading", { level:1 })).toHaveText("Build logic.Watch it run.");
@@ -192,7 +192,7 @@ test.describe("Overview and Studio", () => {
   test("Studio navigation supports mobile, reduced motion, and direct examples", async ({ page }) => {
     await page.setViewportSize({ width:390, height:844 });
     await page.emulateMedia({ reducedMotion:"reduce" });
-    await page.goto("/");
+    await page.goto("/?cinema=0");
     const canvas = page.locator("#overviewTelemetry");
     await expect(canvas).toBeVisible();
     const still = await canvas.evaluate(element => element.toDataURL());
@@ -1471,7 +1471,14 @@ test("wide workspace header keeps five brands and native project/command control
     };
   });
   expect(layout.brandLinks.map(link=>link.name)).toEqual(["Elektroniker","Trading","AI","Evangelist","Politics"]);
-  for(const link of layout.brandLinks) { expect(link.href).toBe(`https://hephzibahbehulah.com/products?brand=${link.name}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  for(const link of layout.brandLinks) { expect(link.href).toBe(`#brand/${link.name.toLowerCase()}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  await page.locator('#studioView > .topbar a[href="#brand/elektroniker"]').click();
+  await expect(page.locator("#productLocalInfo")).toBeVisible();
+  await expect(page.locator("#productLocalInfo h2")).toHaveText("Elektroniker");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#productLocalInfo")).not.toBeVisible();
+  await expect(page.locator("#studioView")).toBeVisible();
+  await expect(page).toHaveURL(/#studio/);
   expect(layout.project.x).toBeGreaterThanOrEqual(layout.identity.right);
   expect(layout.project.right).toBeLessThanOrEqual(layout.offline.x);
   expect(layout.offline.x).toBeGreaterThan(1200);

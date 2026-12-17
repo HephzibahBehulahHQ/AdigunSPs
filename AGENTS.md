@@ -114,3 +114,9 @@
 Apply this directive to **every project and task**, regardless of repository, programming language, framework, cloud provider, or development environment.
 
 These instructions remain active wherever they have been configured until explicitly revised.
+
+## Mandatory owner release gate, 17 December 2026
+
+Before production merge/deployment run `npm run check:release`. The locally vendored validator reads `development/release-gate.json`; pending/blocked items prevent release. `npm run check:review` reports preparation status without certifying readiness. Owner-private interactive review previews may remain available while production gates are pending. Keep the existing publisher; do not purchase services.
+
+Every product requirement is mandatory: clean minimal cinematic entrance; selectively improved truthful education on demand; this product's actual native simulator/canvas/engine and working controls/output; functional menus/icons/search/open/close; preserved Studio/auth/projects; EN/DE/YO/PCM and themes; complete local code/content/media/fonts/backend config/migrations with no required cross-owned repo dependencies or redirects; honest shared-provider limitations; licences; responsive accessibility, reduced motion and pause; and explicit owner preview review of the exact new design/content. Do not equate appearance approval with educational/backend verification. Preserve good content and native functionality, keep all gate implementation/evidence local, and record automated versus manual checks honestly. Never bypass authentication or manufacture a pass.

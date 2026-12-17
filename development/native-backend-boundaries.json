@@ -1,0 +1,133 @@
+{
+  "scope": "Static inspection of this product\u2019s local client, Worker, configuration and SQL only. No provider settings, secrets, database contents, login, signup or backend writes queried.",
+  "workerEntry": {
+    "config": "wrangler.account-preview.toml",
+    "entry": "cloudflare/adigun-product-worker.js",
+    "accountImplementation": "cloudflare/adigun-account-worker.js",
+    "route": "/api/account",
+    "requiredEnvironmentVariableNames": [
+      "SUPABASE_URL",
+      "SUPABASE_PUBLISHABLE_KEY",
+      "ACCOUNT_SECRET",
+      "ACCOUNT_RPC_PROOF",
+      "ACCOUNT_LIMITER"
+    ],
+    "behavior": "Product Worker dispatches own /api/account to own account implementation, otherwise own ASSETS. Missing bindings return account-unavailable; no Global service fetch is required."
+  },
+  "requiredRpcs": [
+    {
+      "name": "adigun_ensure_guest_session",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261101085102_enforce_guest_session_expiry.sql",
+          "declaredName": "adigunsps.adigun_ensure_guest_session"
+        },
+        {
+          "file": "supabase/migrations/20261101151429_adigunsps_four_minute_guest_access.sql",
+          "declaredName": "adigunsps.adigun_ensure_guest_session"
+        }
+      ]
+    },
+    {
+      "name": "adigun_has_verified_product_session",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261122151124_adigunsps_verified_product_sessions.sql",
+          "declaredName": "adigunsps.adigun_has_verified_product_session"
+        }
+      ]
+    },
+    {
+      "name": "adigun_check_product_password",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261122152121_adigunsps_product_auth_rpc.sql",
+          "declaredName": "adigunsps.adigun_check_product_password"
+        }
+      ]
+    },
+    {
+      "name": "adigun_activate_product_account",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261122152121_adigunsps_product_auth_rpc.sql",
+          "declaredName": "adigunsps.adigun_activate_product_account"
+        }
+      ]
+    },
+    {
+      "name": "adigun_reset_product_password",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261122153408_adigunsps_product_password_recovery.sql",
+          "declaredName": "adigunsps.adigun_reset_product_password"
+        }
+      ]
+    },
+    {
+      "name": "adigun_verify_product_session",
+      "localDefinitions": [
+        {
+          "file": "supabase/migrations/20261122152121_adigunsps_product_auth_rpc.sql",
+          "declaredName": "adigunsps.adigun_verify_product_session"
+        }
+      ]
+    }
+  ],
+  "clientTables": [
+    "adigun_cloud_project_versions",
+    "adigun_cloud_projects",
+    "adigun_profiles",
+    "adigun_recipe_decisions",
+    "adigun_recipe_submissions"
+  ],
+  "clientSchema": "adigunsps",
+  "schemaGuardSource": "src/supabase-client.js",
+  "optionalAdminOrigin": "ACCOUNT_ADMIN_ORIGIN is an optional CORS allowance, not a required outbound dependency.",
+  "managedProvider": "Existing Supabase project is shared in multiple owned product configurations; exclusivity is not asserted.",
+  "verifiedSourceGuards": [
+    {
+      "file": "src/app.js",
+      "function": "setAccountAccess",
+      "behavior": "Toolbar, app menus, workspace and quick commands are inert without a permitted account state."
+    },
+    {
+      "file": "src/app.js",
+      "function": "saveProject / exportProject",
+      "behavior": "Actual save/export reject non-member state and show the real account panel."
+    },
+    {
+      "file": "src/account.js",
+      "function": "requirePermanentUser",
+      "behavior": "Cloud/profile operations require a real permanent user; client queries scope to its user_id."
+    }
+  ],
+  "missingLiveEvidence": [
+    "Authorized existing member/test identities or owner browser sessions to test real managed-auth sign-in and current product account/profile permissions.",
+    "Actual member local/cloud save, reload, reopen and export using non-customer test projects.",
+    "Two authorized identities proving deployed database/storage/RLS cross-user isolation.",
+    "Current managed schema/grant/migration and service binding/lifecycle state, without requiring exclusive infrastructure.",
+    "Recovery/signup/guest-expiry positive tests need explicit authorized identities and permission for their side effects; no emails/users were created here."
+  ],
+  "productionReleaseReady": false,
+  "deploymentSource": {
+    "publisher": ".github/workflows/deploy-pages.yml",
+    "productionCommand": "wrangler deploy --config wrangler.account-preview.toml --env production --keep-vars",
+    "productWorkerConfig": "wrangler.account-preview.toml",
+    "optionalHostedAiImplementation": "cloudflare/adigun-ai-worker.js",
+    "optionalHostedAiConfig": "wrangler.toml",
+    "otherOwnedRepositoryRequired": false,
+    "scope": "Product-local deployment/code ownership checked; actual deployed bindings, credentials, RPC/RLS state and live service health not queried."
+  },
+  "optionalCatalogNotification": {
+    "file": ".github/workflows/notify-public-product.yml",
+    "scope": "Existing optional post-release catalogue notification; not an input/dependency of product build, deploy or core runtime. No Global implementation is used to supply this product."
+  },
+  "activeAuthMode": {
+    "productionPublicProductAccount": false,
+    "previewDefaultProductAccount": false,
+    "behavior": "Existing current UI uses direct managed Supabase password authentication. Product-specific Worker/OTP authentication is conditional on productAccount:true. No flag was changed by this audit.",
+    "source": "src/app.js:92,1884-1906,1946,1955,2029-2037; scripts/runtime-config.js:30",
+    "limitation": "Static preview absence of /api/account does not by itself make the current direct-auth path unavailable; live authorized sessions were not supplied/tested."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "Names/presence and source-only; no credential values read or private data enumerated",
+  "localDedicatedTestEnvironmentNamesPresent": false,
+  "localEnvironmentFiles": [
+    ".env.example"
+  ],
+  "sourceLiveTestCredentialConsumerFound": false,
+  "existingBrowserTests": "Supabase-intercepted synthetic fixture sessions; not live member isolation proof",
+  "githubSecretNamesListing": "403 Resource not accessible by integration; existence unknown",
+  "githubVariableNamesListing": "403 Resource not accessible by integration; existence unknown",
+  "missingAccess": "Explicitly dedicated authorized non-admin product accounts for two-user live tests through a supported secure execution/session mechanism; none available locally",
+  "safeOwnerAlternative": "Owner signs in privately and runs account save/reopen/export and two-account isolation checks, then supplies redacted outcomes. Do not send passwords, tokens or private document data in chat. Agent cannot access owner browser session without a supported connection.",
+  "configurationCorrection": "Actual private preview direct Supabase public configuration is present; conditional account route availability is not the blocker",
+  "actionsNotTaken": [
+    "No signup or emails",
+    "No provider or credential changes",
+    "No unrelated owner/admin credential use",
+    "No private-data enumeration"
+  ]
+}

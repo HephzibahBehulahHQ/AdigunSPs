@@ -1,0 +1,90 @@
+{
+  "scope": "Complete product-owned frontend/script source scan plus emitted HTML resource validation; Node guarded build is separate. This does not certify external backend/RLS/provider lifecycle or arbitrary dynamically constructed URLs.",
+  "sourceFiles": 100,
+  "builtFiles": 141,
+  "localModuleReferences": 137,
+  "localCssAssetReferences": 1,
+  "registryPackagesLockedWithIntegrity": 12,
+  "nonRegistry": [],
+  "symlinks": [],
+  "ownedReferences": [
+    {
+      "path": "src/app.js",
+      "kind": "literal-reference",
+      "url": "https://adigunsps.hephzibahbehulah.com/"
+    },
+    {
+      "path": "src/app.js",
+      "kind": "literal-reference",
+      "url": "https://adigunsps.hephzibahbehulah.com/reset-password"
+    },
+    {
+      "path": "src/brand.js",
+      "kind": "literal-reference",
+      "url": "https://github.com/HephzibahBehulah"
+    },
+    {
+      "path": "src/resources.js",
+      "kind": "literal-reference",
+      "url": "https://github.com/HephzibahBehulahHQ/AdigunSPs"
+    },
+    {
+      "path": "scripts/export-component-bank.js",
+      "kind": "literal-reference",
+      "url": "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/453"
+    },
+    {
+      "path": "scripts/export-component-bank.js",
+      "kind": "literal-reference",
+      "url": "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/452"
+    },
+    {
+      "path": "index.html",
+      "kind": "literal-reference",
+      "url": "https://github.com/HephzibahBehulah"
+    }
+  ],
+  "networkOrDynamicCallSites": [
+    {
+      "path": "src/account.js",
+      "line": 34,
+      "kind": "fetch"
+    },
+    {
+      "path": "src/adigun-ai-remote.js",
+      "line": 44,
+      "kind": "fetchImpl"
+    },
+    {
+      "path": "src/app.js",
+      "line": 38,
+      "kind": "import"
+    },
+    {
+      "path": "src/app.js",
+      "line": 129,
+      "kind": "Worker"
+    },
+    {
+      "path": "src/app.js",
+      "line": 318,
+      "kind": "fetch"
+    },
+    {
+      "path": "scripts/build.js",
+      "line": 69,
+      "kind": "import"
+    },
+    {
+      "path": "scripts/verify-live-component-bank.js",
+      "line": 11,
+      "kind": "fetch"
+    },
+    {
+      "path": "service-worker.js",
+      "line": 38,
+      "kind": "fetch"
+    }
+  ],
+  "issues": []
+}

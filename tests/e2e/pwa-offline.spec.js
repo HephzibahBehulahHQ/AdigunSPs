@@ -12,8 +12,8 @@ test("offline PWA navigation serves the workspace and Help documents from its ca
       return Promise.all(assets.map(async (path) => (await fetch(path)).status));
     })).toEqual([200, 200, 200, 200, 200, 200]);
     await page.goto("/", { waitUntil:"domcontentloaded" });
-    await expect(page.locator("#overviewHeading")).toBeVisible();
-    await page.getByRole("link", { name:"Launch Studio" }).first().click();
+    await expect(page.locator(".cinema-identity h1")).toBeVisible();
+    await page.getByRole("link", { name:"Open Studio", exact:true }).first().click();
     await expect(page).toHaveURL(/#studio$/);
     await expect(page.locator("#studioView")).toBeVisible();
   } finally {

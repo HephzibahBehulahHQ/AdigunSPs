@@ -1,0 +1,58 @@
+{
+  "scope": "Static ownership/implementation audit of the ENABLED direct-Supabase fallback, not just the conditional Worker flow. No live credentials/data/provider settings used.",
+  "enabledConfig": "productAccount:false in actual public production config; actual private config checked separately with redacted booleans.",
+  "client": "src/account.js",
+  "sdkAndSchema": "src/supabase-client.js creates own vendored SDK client with db.schema=adigunsps; validates configured product URL and rejects recognizable server-secret keys.",
+  "managedOperations": [
+    "SDK password sign-in/signup, confirmation/recovery and guest identity are managed Supabase services, not another owned repository. Their client implementation, pinned SDK/config and application schema/migrations are local."
+  ],
+  "tables": [
+    {
+      "name": "adigun_cloud_project_versions",
+      "createDefinitions": [
+        "supabase/migrations/20261030131133_adigunsps_auth_cloud.sql"
+      ]
+    },
+    {
+      "name": "adigun_cloud_projects",
+      "createDefinitions": [
+        "supabase/migrations/20261030131133_adigunsps_auth_cloud.sql"
+      ]
+    },
+    {
+      "name": "adigun_profiles",
+      "createDefinitions": [
+        "supabase/migrations/20261030131133_adigunsps_auth_cloud.sql"
+      ]
+    },
+    {
+      "name": "adigun_recipe_decisions",
+      "createDefinitions": [
+        "supabase/recipe-approvals.sql"
+      ]
+    },
+    {
+      "name": "adigun_recipe_submissions",
+      "createDefinitions": [
+        "supabase/recipe-approvals.sql"
+      ]
+    }
+  ],
+  "schemaMoveMigration": "supabase/migrations/20261101075618_adigunsps_schema_and_guest_upgrade.sql",
+  "guestRpc": {
+    "name": "adigun_ensure_guest_session",
+    "note": "Referenced by enabled guest flow; definitions and product-schema move are local. Do not call it as a read-only health probe because it may create a guest-session record."
+  },
+  "avatarBucket": {
+    "name": "adigun-avatars",
+    "definitionAndOwnerPolicies": "supabase/migrations/20261030131133_adigunsps_auth_cloud.sql",
+    "note": "Private bucket/policy source is local; current deployed policies and two-user behavior not certified."
+  },
+  "noRequiredOtherOwnedRepoIdentified": true,
+  "missingLiveProof": [
+    "Authorized existing member/test identities or owner sessions for positive login and local/cloud project workflows.",
+    "Deployed product schema/RLS/storage settings and two-user data isolation.",
+    "Explicit authorized identities/permission before signup, email/recovery or trial-record mutations."
+  ],
+  "noExclusiveProviderRequirement": true
+}

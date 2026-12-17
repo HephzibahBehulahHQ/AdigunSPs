@@ -1,0 +1,85 @@
+{
+  "product": "AdigunSPs",
+  "featureBranch": "feat/cinematic-entry-preview",
+  "featureCommit": "dd17f3d20cffd691d37a9e88e2eae03480363664",
+  "runtimeFeatureCommit": "3f652cc65180305a31ee605fe7d57044551decba",
+  "pr": "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/476",
+  "productionMerged": false,
+  "preview": "https://adigunsps-cinematic-review-20261217.balancedgnat256.chatgpt.site/?cinema=1",
+  "previewAudience": "owner-private",
+  "previewSource": "aec80b697a7ebf342c5e77f8b9d886c4d5afba71",
+  "deployment": "appgdep_6b2433dbcad4819182176945bf7d2cf2",
+  "deploymentStatus": "succeeded",
+  "limits": [
+    "No authorized existing member/test-account sessions were supplied for positive live login, authenticated save/reopen/export or two-user privacy tests.",
+    "Current private and production flags use direct Supabase password auth; absence of a static /api/account Worker is not proof of unavailable login or production outage.",
+    "No product authentication flag, provider setting, credential or billing was changed; no signup/email/private-data request was made.",
+    "Other22 product landing redesigns remain pending."
+  ],
+  "backendStatus": "Managed Supabase infrastructure is shared and allowed. Required local Worker and enabled direct-auth fallback table/function/schema/bucket/config/migration sources are present; no required implementation only in another owned repo identified. Live authorized auth/RLS/data operations remain unverified.",
+  "deployedAt": "2026-12-17T19:11:35.330761+00:00",
+  "savedVersion": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_5f4f8c8dbe3081919d77c6a845397a4d",
+  "educationalRevision": "Actual native PLC hold-to-run and seal-in tasks, I/O addresses, predictions, native scan outputs, Stop/no-restart/reset, task steps and scope in en/de/yo/pcm.",
+  "standards": {
+    "pr": "https://github.com/HephzibahBehulahHQ/HephzibahBehulahHQ-Brand-Rules/pull/11",
+    "merge": "200dce95a19a40d9008c847e1575dba7445664c4",
+    "publisher": "50132918172",
+    "publisherStatus": "success",
+    "publicVerified": "https://hephzibahbehulahhq.hephzibahbehulah.com/standards/global-landing-pages/release-review-gate/"
+  },
+  "releaseGate": {
+    "cinematic-clean": "passed",
+    "educational-product-truth": "pending",
+    "native-learning": "passed",
+    "functional-controls": "pending",
+    "native-studio-data": "pending",
+    "four-languages-themes": "pending",
+    "standalone-files-build": "pending",
+    "backend-ownership": "pending",
+    "privacy-auth": "pending",
+    "licensed-media": "passed",
+    "responsive-accessibility-motion": "pending",
+    "free-services": "passed",
+    "interactive-owner-review": "pending"
+  },
+  "productionDefaultSwitch": "Not enabled; explicit ?cinema=1 remains the reviewed candidate route until remaining gates and content approval.",
+  "compatibilityCheck": "Preserved non-cinematic baseline scan/company controls across five release sizes, all four languages and collapsed/expanded footer; targeted original browser acceptance passed. The cinematic native lesson also rechecked after the compatibility fix.",
+  "draftCI": {
+    "run": "50134247343",
+    "status": "completed",
+    "conclusion": "success",
+    "sourceHead": "dd17f3d20cffd691d37a9e88e2eae03480363664",
+    "scope": "Required automated suite, Chromium browser acceptance, selected Firefox/WebKit native workflows and static build. This is not live account/backend certification."
+  },
+  "clientConfiguration": "Actual private runtime asset read200: productAccount:false, expected HTTPS URL configured, publishable client key configured, recognizable server-secret key absent. Key/authorization values not retained.",
+  "independentGateProgress": {
+    "cinematic-clean": "passed",
+    "educational-product-truth": "pending",
+    "native-learning": "passed",
+    "functional-controls": "pending",
+    "native-studio-data": "pending",
+    "four-languages-themes": "pending",
+    "standalone-files-build": "passed",
+    "backend-ownership": "passed",
+    "privacy-auth": "pending",
+    "licensed-media": "passed",
+    "responsive-accessibility-motion": "passed",
+    "free-services": "passed",
+    "interactive-owner-review": "pending"
+  },
+  "independentGatePreview": {
+    "sourceCommit": "affda2679ba2c3a3e150bf45af585d71dd582967",
+    "packagedCommit": "df559ae4c818850b3641eff4ea5a6a2b16a3aca7",
+    "deploymentId": "appgdep_6b244124c1b08191bf29003b0441687e",
+    "versionId": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_9bf31c538a508191a4250c8625b4f2aa",
+    "status": "succeeded",
+    "verifiedAt": "2026-12-17T20:08:16.703227+00:00",
+    "url": "https://adigunsps-cinematic-review-20261217.balancedgnat256.chatgpt.site/?cinema=1",
+    "requiredCI": {
+      "run": 50145678607,
+      "status": "in_progress"
+    },
+    "productionPR": "476 draft unmerged",
+    "gateSummary": "7 passed; 6 pending with exact owner/live-session evidence limitations"
+  }
+}

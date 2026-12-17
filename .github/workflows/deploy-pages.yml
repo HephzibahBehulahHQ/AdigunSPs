@@ -38,6 +38,8 @@ jobs:
           test -s "$bundle"
       - name: Run validation suite
         run: npm test
+      - name: Verify mandatory product release evidence
+        run: npm run check:owner-release
       - name: Build static application
         env:
           ADIGUN_SUPABASE_PUBLISHABLE_KEY: sb_publishable_kUwuugYcMSOUVfSicQE1TQ_2j_B6P8o

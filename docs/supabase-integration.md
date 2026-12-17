@@ -1,6 +1,6 @@
 # AdigunSPs Supabase Integration
 
-The app uses the dedicated `HephzibahBehulahHQ` project `fqcbfnktdvqojyezxeis` at `https://fqcbfnktdvqojyezxeis.supabase.co`. VoltPro is a separate project (`vnckoocsookbaqalybje`) and must not receive AdigunSPs migrations or runtime requests.
+The app targets managed `HephzibahBehulahHQ` project `fqcbfnktdvqojyezxeis` at `https://fqcbfnktdvqojyezxeis.supabase.co`, using the product-specific `adigunsps` client schema. Other owned product source configurations reference this same managed project; it is not asserted to be product-exclusive. Required AdigunSPs Worker/API/configuration and migrations are versioned in this repository. Shared provider infrastructure does not itself create a dependency on another owned repository, and these source settings do not certify current live grants, authentication or data isolation. VoltPro is a separate project (`vnckoocsookbaqalybje`) and must not receive AdigunSPs migrations or runtime requests.
 
 ## Implemented
 

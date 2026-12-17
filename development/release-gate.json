@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunSPs",
+  "candidate": "Cinematic entrance with genuine on-demand native PLC learning. Owner-private preview, not production release.",
+  "gates": [
+    {
+      "id": "cinematic-clean",
+      "status": "passed",
+      "verification": "manual",
+      "note": "Owner approved the cinematic appearance. This approval does not cover the new educational lesson or unverified account/backend functions.",
+      "evidence": [
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Owner, as relayed by coordinating agent",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "educational-product-truth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Concrete task, native I/O, steps, predictions/results, latch versus hold behavior and model scope are implemented in four languages. New educational content still awaits owner review.",
+      "evidence": [
+        "development/native-lesson-evidence.md"
+      ]
+    },
+    {
+      "id": "native-learning",
+      "status": "passed",
+      "verification": "automated",
+      "note": "Actual product PLC scan engine, isolated native projects and real hold/seal-in output verified. This is bounded Boolean learning, not physical hardware control.",
+      "evidence": [
+        "tests/landing-scan.test.js",
+        "development/verify-native-lesson.mjs",
+        "development/native-lesson-evidence.md"
+      ],
+      "verifiedAt": "2026-12-17",
+      "command": "node --test tests/landing-scan.test.js && node development/verify-native-lesson.mjs"
+    },
+    {
+      "id": "functional-controls",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Independent cinematic/native-learning/scene/dialog/media/keyboard/touch controls passed18 real browser checks. Seven preserved native Studio/menu/actionable-search/local-recovery tests passed with explicit synthetic account fixtures. Actual permitted member/guest use of protected search/save/cloud/profile/service-backed actions still needs authorized live sessions. Current production and preview use direct Supabase password auth (productAccount:false); a missing static Worker is not evidence that production/login is down.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/review-controls-report.json",
+        "development/verify-review-controls.mjs"
+      ]
+    },
+    {
+      "id": "native-studio-data",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Native engine/project isolation, actual local writes+recovery, latest-project palette behavior and layout-not-mutating-data checks passed; existing tests use synthetic account fixtures. Actual signed-in project local/cloud save, reload, reopen/export and cross-user provider isolation still need authorized live test identities or owner sessions, which were not supplied. No existing auth flag/session was changed or bypassed.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "tests/e2e/project-recovery.spec.js",
+        "tests/e2e/ui-acceptance.spec.js"
+      ]
+    },
+    {
+      "id": "four-languages-themes",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "All four authored lesson instruction/control sets and theme/language reload persistence passed actual isolated browser checks; preserved Studio locale/theme/scaled-text rendering passed fixture tests. No native-speaker approval is claimed. New content review and real service-backed account/error workflows in the four language choices remain unverified.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-lesson-evidence.md",
+        "development/verify-native-lesson.mjs"
+      ]
+    },
+    {
+      "id": "standalone-files-build",
+      "status": "passed",
+      "verification": "mixed",
+      "note": "Complete product-owned frontend/script graph and emitted HTML resources audited:100 files,137 local module references,141 built files,12 integrity-locked registry packages; no required cross-owned imports/assets/packages/symlinks found. Actual Node build passed with network/other-workspace reads denied, and native learning works with all non-origin requests blocked. Required backend implementation/config/migrations are local; live provider auth/RLS/health verification is explicitly separate, not an exclusive-provider requirement.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/frontend-isolation-report.json",
+        "development/audit-frontend-isolation.mjs",
+        "development/deny-build-network.cjs",
+        "development/native-backend-boundaries.json"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent source/configuration and interaction audit",
+      "command": "NODE_OPTIONS='--require ./development/deny-build-network.cjs' node scripts/build.js && node development/audit-frontend-isolation.mjs"
+    },
+    {
+      "id": "backend-ownership",
+      "status": "passed",
+      "verification": "manual",
+      "note": "Product-local Worker/API/config/deployment source and6 referenced conditional/client RPC definitions verified. Enabled direct-auth fallback independently audited: all5 client tables, product schema move, guest RPC and avatar bucket/policies have local source; managed SDK Auth is third-party infrastructure, not another owned-repo implementation. No required service solely elsewhere identified. Shared provider is allowed; live bindings/RLS/user outcomes remain separate.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "cloudflare/adigun-product-worker.js",
+        "cloudflare/adigun-account-worker.js",
+        "wrangler.account-preview.toml",
+        "development/public-readonly-status.json",
+        "development/direct-auth-fallback-ownership.json",
+        "development/private-preview-config-status.json"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent complete local backend boundary/source review"
+    },
+    {
+      "id": "privacy-auth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Actual denied-provider Studio entry requires account and keeps workspace/menus inert. Actual private deployed config read200 confirms productAccount:false, expected HTTPS product URL and a configured publishable client key without a server-secret key; enabled fallback source is local. Production public root200/account GET405 show presence, not auth/data health. Authorized existing member/test identities or owner sessions are missing for positive sign-in, save/reopen and two-user RLS/storage isolation.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "development/review-controls-report.json",
+        "development/public-readonly-status.json",
+        "development/direct-auth-fallback-ownership.json",
+        "development/private-preview-config-status.json"
+      ]
+    },
+    {
+      "id": "licensed-media",
+      "status": "passed",
+      "verification": "manual",
+      "note": "All scene/film/caption/font files are product-local. Commons attribution/CC BY 3.0 and local Rajdhani OFL retained; company concept artwork is distinguished from real footage and native recording.",
+      "evidence": [
+        "assets/cinema/provenance.json",
+        "assets/fonts/Rajdhani-OFL.txt",
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Implementation licence/provenance review",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "responsive-accessibility-motion",
+      "status": "passed",
+      "verification": "mixed",
+      "note": "18 browser checks cover8 viewport/reflow sizes, actual hit/target bounds, long-panel close, emulated touch, keyboard/focus, named dialogs, measured native result/Run/Reset contrast, reduced-motion/pause, silent background and genuine native film play/mute/unmute. Agent inspected phone/short/laptop captures. Seven preserved Studio layout/focus/menu/storage fixture checks also passed. This is scoped browser/agent evidence, not physical-device, screen-reader/conformance or backend certification.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/review-controls-report.json",
+        "development/verify-review-controls.mjs"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent visual and browser interaction review",
+      "command": "node development/verify-review-controls.mjs"
+    },
+    {
+      "id": "free-services",
+      "status": "passed",
+      "verification": "manual",
+      "note": "No purchase, paid plan, billing increase or new paid service was requested or configured in this candidate.",
+      "evidence": [
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Implementation configuration review",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "interactive-owner-review",
+      "status": "pending",
+      "verification": "manual",
+      "note": "Owner approved the cinematic appearance only. Updated native educational content and subsequent accessibility fixes must be reviewed in the actual updated private website; no owner approval of those unseen revisions is recorded.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/latest-preview-receipt.json"
+      ]
+    }
+  ],
+  "postRelease": {
+    "status": "pending",
+    "note": "Product design remains unmerged; no production deployment claimed."
+  }
+}
