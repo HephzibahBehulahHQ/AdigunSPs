@@ -40,45 +40,83 @@
       "id": "functional-controls",
       "status": "pending",
       "verification": "mixed",
-      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
-      "evidence": []
+      "note": "Independent cinematic/native-learning/scene/dialog/media/keyboard/touch controls passed18 real browser checks. Seven preserved native Studio/menu/actionable-search/local-recovery tests passed with explicit synthetic account fixtures. Actual permitted member/guest use of protected search/save/cloud/profile/service-backed actions still needs authorized live sessions. Current production and preview use direct Supabase password auth (productAccount:false); a missing static Worker is not evidence that production/login is down.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/review-controls-report.json",
+        "development/verify-review-controls.mjs"
+      ]
     },
     {
       "id": "native-studio-data",
       "status": "pending",
       "verification": "mixed",
-      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
-      "evidence": []
+      "note": "Native engine/project isolation, actual local writes+recovery, latest-project palette behavior and layout-not-mutating-data checks passed; existing tests use synthetic account fixtures. Actual signed-in project local/cloud save, reload, reopen/export and cross-user provider isolation still need authorized live test identities or owner sessions, which were not supplied. No existing auth flag/session was changed or bypassed.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "tests/e2e/project-recovery.spec.js",
+        "tests/e2e/ui-acceptance.spec.js"
+      ]
     },
     {
       "id": "four-languages-themes",
       "status": "pending",
       "verification": "mixed",
-      "note": "Four-language native lesson controls/instructions and theme/language reload persistence checked. Broader native Studio/account flows and new native-speaker review remain pending.",
+      "note": "All four authored lesson instruction/control sets and theme/language reload persistence passed actual isolated browser checks; preserved Studio locale/theme/scaled-text rendering passed fixture tests. No native-speaker approval is claimed. New content review and real service-backed account/error workflows in the four language choices remain unverified.",
       "evidence": [
-        "development/native-lesson-evidence.md"
+        "development/release-gate-evidence.md",
+        "development/native-lesson-evidence.md",
+        "development/verify-native-lesson.mjs"
       ]
     },
     {
       "id": "standalone-files-build",
-      "status": "pending",
+      "status": "passed",
       "verification": "mixed",
-      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
-      "evidence": []
+      "note": "Complete product-owned frontend/script graph and emitted HTML resources audited:100 files,137 local module references,141 built files,12 integrity-locked registry packages; no required cross-owned imports/assets/packages/symlinks found. Actual Node build passed with network/other-workspace reads denied, and native learning works with all non-origin requests blocked. Required backend implementation/config/migrations are local; live provider auth/RLS/health verification is explicitly separate, not an exclusive-provider requirement.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/frontend-isolation-report.json",
+        "development/audit-frontend-isolation.mjs",
+        "development/deny-build-network.cjs",
+        "development/native-backend-boundaries.json"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent source/configuration and interaction audit",
+      "command": "NODE_OPTIONS='--require ./development/deny-build-network.cjs' node scripts/build.js && node development/audit-frontend-isolation.mjs"
     },
     {
       "id": "backend-ownership",
-      "status": "pending",
-      "verification": "mixed",
-      "note": "Product-local Worker/config/migrations exist, but the managed Supabase project is shared in multiple owned product configurations. Required schema/credential/deployment lifecycle independence has not been fully verified.",
-      "evidence": []
+      "status": "passed",
+      "verification": "manual",
+      "note": "Product-local Worker/API/config/deployment source and6 referenced conditional/client RPC definitions verified. Enabled direct-auth fallback independently audited: all5 client tables, product schema move, guest RPC and avatar bucket/policies have local source; managed SDK Auth is third-party infrastructure, not another owned-repo implementation. No required service solely elsewhere identified. Shared provider is allowed; live bindings/RLS/user outcomes remain separate.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "cloudflare/adigun-product-worker.js",
+        "cloudflare/adigun-account-worker.js",
+        "wrangler.account-preview.toml",
+        "development/public-readonly-status.json",
+        "development/direct-auth-fallback-ownership.json",
+        "development/private-preview-config-status.json"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent complete local backend boundary/source review"
     },
     {
       "id": "privacy-auth",
       "status": "pending",
       "verification": "mixed",
-      "note": "Actual account restrictions remain enforced. The static owner-private preview does not provision production /api/account Worker/credentials. Live authenticated editing, save/reopen and cross-user privacy require separate authorized evidence.",
-      "evidence": []
+      "note": "Actual denied-provider Studio entry requires account and keeps workspace/menus inert. Actual private deployed config read200 confirms productAccount:false, expected HTTPS product URL and a configured publishable client key without a server-secret key; enabled fallback source is local. Production public root200/account GET405 show presence, not auth/data health. Authorized existing member/test identities or owner sessions are missing for positive sign-in, save/reopen and two-user RLS/storage isolation.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/native-backend-boundaries.json",
+        "development/review-controls-report.json",
+        "development/public-readonly-status.json",
+        "development/direct-auth-fallback-ownership.json",
+        "development/private-preview-config-status.json"
+      ]
     },
     {
       "id": "licensed-media",
@@ -95,10 +133,17 @@
     },
     {
       "id": "responsive-accessibility-motion",
-      "status": "pending",
+      "status": "passed",
       "verification": "mixed",
-      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
-      "evidence": []
+      "note": "18 browser checks cover8 viewport/reflow sizes, actual hit/target bounds, long-panel close, emulated touch, keyboard/focus, named dialogs, measured native result/Run/Reset contrast, reduced-motion/pause, silent background and genuine native film play/mute/unmute. Agent inspected phone/short/laptop captures. Seven preserved Studio layout/focus/menu/storage fixture checks also passed. This is scoped browser/agent evidence, not physical-device, screen-reader/conformance or backend certification.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/review-controls-report.json",
+        "development/verify-review-controls.mjs"
+      ],
+      "verifiedAt": "2026-12-17",
+      "reviewer": "Agent visual and browser interaction review",
+      "command": "node development/verify-review-controls.mjs"
     },
     {
       "id": "free-services",
@@ -115,8 +160,11 @@
       "id": "interactive-owner-review",
       "status": "pending",
       "verification": "manual",
-      "note": "Appearance approved; new educational content must be reviewed in the updated actual website before production release.",
-      "evidence": []
+      "note": "Owner approved the cinematic appearance only. Updated native educational content and subsequent accessibility fixes must be reviewed in the actual updated private website; no owner approval of those unseen revisions is recorded.",
+      "evidence": [
+        "development/release-gate-evidence.md",
+        "development/latest-preview-receipt.json"
+      ]
     }
   ],
   "postRelease": {

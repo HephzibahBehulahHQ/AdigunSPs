@@ -1,0 +1,13 @@
+{
+  "scope": "Owner-platform authorized GET of actual deployed static config; no product user credentials, Supabase calls, provider changes, login/signup/email or private data.",
+  "httpStatus": 200,
+  "authorizedAssetRead": true,
+  "productAccount": false,
+  "urlConfigured": true,
+  "urlHttps": true,
+  "urlMatchesProductSource": true,
+  "clientKeyConfigured": true,
+  "publicKeyType": "publishable",
+  "privilegedServerKeyPresent": false,
+  "actualKeyOrAuthorizationStored": false
+}

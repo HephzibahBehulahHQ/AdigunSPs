@@ -1,0 +1,42 @@
+{
+  "scope": "Two source-confirmed side-effect-free public GET requests only. No credentials, account creation, email, private data, POST or provider settings.",
+  "source": "cloudflare/adigun-account-worker.js:7-18 returns before handleRequest/provider/rate limiter for these GET requests.",
+  "checks": [
+    {
+      "route": "/api/account",
+      "method": "GET",
+      "originHeader": "none",
+      "status": 403,
+      "errorCode": "non-JSON response"
+    },
+    {
+      "route": "/api/account",
+      "method": "GET",
+      "originHeader": "same-product",
+      "status": 403,
+      "errorCode": "non-JSON response"
+    }
+  ],
+  "interpretation": "A normal identified public GET returned root200 and same-product-Origin account GET405 JSON method-not-allowed, matching the source\u2019s side-effect-free route/method guard. Initial generic-client403 HTML responses did not prove the application handler ran. Route presence is verified; login, bindings, RLS and database health are not. No POST, signup, email, private data or provider settings used.",
+  "additionalChecks": [
+    {
+      "route": "/",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html",
+      "server": "envoy",
+      "edgeMitigation": null,
+      "jsonError": null
+    },
+    {
+      "route": "/api/account",
+      "method": "GET",
+      "status": 405,
+      "contentType": "application/json",
+      "server": "envoy",
+      "edgeMitigation": null,
+      "jsonError": "method-not-allowed"
+    }
+  ],
+  "productionPublicProductAccountFlag": "false"
+}

@@ -32,7 +32,9 @@
     "test:menu-dismissal": "node tests/menu-dismissal.test.js",
     "test:supabase": "node tests/account.test.js && node --test tests/account-worker.test.js && node tests/recipe-approvals.test.js && node tests/supabase-client.test.js && node tests/supabase-schema.test.js",
     "check:review": "node scripts/product-release-gate.mjs --report",
-    "check:release": "node scripts/product-release-gate.mjs --release"
+    "check:release": "node scripts/product-release-gate.mjs --release",
+    "check:frontend-isolation": "node development/audit-frontend-isolation.mjs",
+    "check:review-ui": "node development/verify-review-controls.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

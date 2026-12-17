@@ -1,25 +1,24 @@
 {
   "product": "AdigunSPs",
   "featureBranch": "feat/cinematic-entry-preview",
-  "featureCommit": "d741a304bb521cc86842ff4c5bdfff36df166e04",
+  "featureCommit": "dd17f3d20cffd691d37a9e88e2eae03480363664",
   "runtimeFeatureCommit": "3f652cc65180305a31ee605fe7d57044551decba",
   "pr": "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/476",
   "productionMerged": false,
   "preview": "https://adigunsps-cinematic-review-20261217.balancedgnat256.chatgpt.site/?cinema=1",
   "previewAudience": "owner-private",
-  "previewSource": "bdff694deadb508f8ab0f2123b01ed1c1da00713",
-  "deployment": "appgdep_6b2431d612b481919a66c266ea403300",
+  "previewSource": "aec80b697a7ebf342c5e77f8b9d886c4d5afba71",
+  "deployment": "appgdep_6b2433dbcad4819182176945bf7d2cf2",
   "deploymentStatus": "succeeded",
   "limits": [
-    "Static preview does not provision production account Worker or credentials.",
-    "Real native account restrictions preserved; no bypass.",
-    "Live authenticated edit/save/reopen not verified.",
-    "Other 22 product landings not redesigned yet.",
-    "Do not treat the repository\u2019s historical dedicated-project wording as proof of product-exclusive backend infrastructure."
+    "No authorized existing member/test-account sessions were supplied for positive live login, authenticated save/reopen/export or two-user privacy tests.",
+    "Current private and production flags use direct Supabase password auth; absence of a static /api/account Worker is not proof of unavailable login or production outage.",
+    "No product authentication flag, provider setting, credential or billing was changed; no signup/email/private-data request was made.",
+    "Other22 product landing redesigns remain pending."
   ],
-  "backendStatus": "Managed Supabase project is shared in multiple owned product source configurations. Product-local account/product Worker code and migrations exist; required schema/credential/deployment lifecycle independence has not been fully verified.",
-  "deployedAt": "2026-12-17T19:02:57.475521+00:00",
-  "savedVersion": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_1266cd474a0c81919a172245c42aae36",
+  "backendStatus": "Managed Supabase infrastructure is shared and allowed. Required local Worker and enabled direct-auth fallback table/function/schema/bucket/config/migration sources are present; no required implementation only in another owned repo identified. Live authorized auth/RLS/data operations remain unverified.",
+  "deployedAt": "2026-12-17T19:11:35.330761+00:00",
+  "savedVersion": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_5f4f8c8dbe3081919d77c6a845397a4d",
   "educationalRevision": "Actual native PLC hold-to-run and seal-in tasks, I/O addresses, predictions, native scan outputs, Stop/no-restart/reset, task steps and scope in en/de/yo/pcm.",
   "standards": {
     "pr": "https://github.com/HephzibahBehulahHQ/HephzibahBehulahHQ-Brand-Rules/pull/11",
@@ -43,5 +42,29 @@
     "free-services": "passed",
     "interactive-owner-review": "pending"
   },
-  "productionDefaultSwitch": "Not enabled; explicit ?cinema=1 remains the reviewed candidate route until remaining gates and content approval."
+  "productionDefaultSwitch": "Not enabled; explicit ?cinema=1 remains the reviewed candidate route until remaining gates and content approval.",
+  "compatibilityCheck": "Preserved non-cinematic baseline scan/company controls across five release sizes, all four languages and collapsed/expanded footer; targeted original browser acceptance passed. The cinematic native lesson also rechecked after the compatibility fix.",
+  "draftCI": {
+    "run": "50134247343",
+    "status": "completed",
+    "conclusion": "success",
+    "sourceHead": "dd17f3d20cffd691d37a9e88e2eae03480363664",
+    "scope": "Required automated suite, Chromium browser acceptance, selected Firefox/WebKit native workflows and static build. This is not live account/backend certification."
+  },
+  "clientConfiguration": "Actual private runtime asset read200: productAccount:false, expected HTTPS URL configured, publishable client key configured, recognizable server-secret key absent. Key/authorization values not retained.",
+  "independentGateProgress": {
+    "cinematic-clean": "passed",
+    "educational-product-truth": "pending",
+    "native-learning": "passed",
+    "functional-controls": "pending",
+    "native-studio-data": "pending",
+    "four-languages-themes": "pending",
+    "standalone-files-build": "passed",
+    "backend-ownership": "passed",
+    "privacy-auth": "pending",
+    "licensed-media": "passed",
+    "responsive-accessibility-motion": "passed",
+    "free-services": "passed",
+    "interactive-owner-review": "pending"
+  }
 }

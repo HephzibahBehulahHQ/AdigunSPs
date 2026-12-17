@@ -1,0 +1,28 @@
+{
+  "scope": "Actual local browser controls with all non-origin requests blocked. No live login, backend write, native-speaker approval or physical-device certification.",
+  "checks": [
+    "Reduced-motion starts paused/muted; explicit play advances actual local video, pause stops it.",
+    "Preferences keyboard open/Tab containment/Escape/focus return; selected local scene persists.",
+    "Native film does not autoplay; actual browser play/mute/unmute controls operate the real local recording; closing pauses it.",
+    "Lesson named, keyboard close/focus return works and stops its real native continuous scan.",
+    "light measured lesson result/Run/Reset text contrast at least4.5:1.",
+    "dark measured lesson result/Run/Reset text contrast at least4.5:1.",
+    "Viewport320×568: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport390×844: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport568×240: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport568×320: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport844×390: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport640×400: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport1280×800: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "Viewport1920×1080: centre/header/dock/all footer targets hit correctly; long lesson close stays visible.",
+    "All five local brand views and both local company information actions open/close; brand trigger focus restored.",
+    "Actual lesson actions/reset leave the hidden native project title and unrelated browser storage unchanged; this is not a signed-in saved-project test.",
+    "With all external access denied, actual Studio requires account access and makes workspace/menus inert; no fake editable session is granted. Live search/save/reopen remain unverified.",
+    "Emulated touch: actual native input/scan, steps and long-panel close work. Physical touch device not tested."
+  ],
+  "errors": [],
+  "deniedOrigins": [
+    "https://fqcbfnktdvqojyezxeis.supabase.co"
+  ],
+  "status": "passed"
+}

@@ -4,7 +4,7 @@ Review URL query: `?cinema=1`. This is an additive entry option; the current pro
 
 All landing code, scenes, posters, native film, captions and Rajdhani font are vendored here. The native Studio and scan study run this repository's engine. Brand/company icons render local information; no owned repository is loaded or redirected to provide them. Ordinary public social references and required Commons/font licence links are informational.
 
-Isolation verification blocks all non-origin requests before entering Studio and running the native Start/Stop lesson. The existing Studio requires real account/guest authorization for editing and save actions. This static private preview does not provision its production `/api/account` Worker or credentials, so account-dependent actions are intentionally unavailable here; no authentication is bypassed. Native project/guest/account restrictions are preserved.
+Isolation verification blocks all non-origin requests before entering Studio and running the native Start/Stop lesson. The existing Studio requires real account/guest authorization for editing and save actions. The static private preview does not provision `/api/account`, but current production and preview/default configurations use direct managed Supabase password auth (`productAccount:false`); Worker/OTP auth is conditional. No auth flag is changed and no credentials were supplied/tested, so positive account-backed actions remain unverified rather than asserted unavailable. Native project/guest/account restrictions are preserved.
 
 Source attribution and checksums: `assets/cinema/provenance.json`; font licence: `assets/fonts/Rajdhani-OFL.txt`.
 
