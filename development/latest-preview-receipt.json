@@ -1,0 +1,47 @@
+{
+  "product": "AdigunSPs",
+  "featureBranch": "feat/cinematic-entry-preview",
+  "featureCommit": "d741a304bb521cc86842ff4c5bdfff36df166e04",
+  "runtimeFeatureCommit": "3f652cc65180305a31ee605fe7d57044551decba",
+  "pr": "https://github.com/HephzibahBehulahHQ/AdigunSPs/pull/476",
+  "productionMerged": false,
+  "preview": "https://adigunsps-cinematic-review-20261217.balancedgnat256.chatgpt.site/?cinema=1",
+  "previewAudience": "owner-private",
+  "previewSource": "bdff694deadb508f8ab0f2123b01ed1c1da00713",
+  "deployment": "appgdep_6b2431d612b481919a66c266ea403300",
+  "deploymentStatus": "succeeded",
+  "limits": [
+    "Static preview does not provision production account Worker or credentials.",
+    "Real native account restrictions preserved; no bypass.",
+    "Live authenticated edit/save/reopen not verified.",
+    "Other 22 product landings not redesigned yet.",
+    "Do not treat the repository\u2019s historical dedicated-project wording as proof of product-exclusive backend infrastructure."
+  ],
+  "backendStatus": "Managed Supabase project is shared in multiple owned product source configurations. Product-local account/product Worker code and migrations exist; required schema/credential/deployment lifecycle independence has not been fully verified.",
+  "deployedAt": "2026-12-17T19:02:57.475521+00:00",
+  "savedVersion": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_1266cd474a0c81919a172245c42aae36",
+  "educationalRevision": "Actual native PLC hold-to-run and seal-in tasks, I/O addresses, predictions, native scan outputs, Stop/no-restart/reset, task steps and scope in en/de/yo/pcm.",
+  "standards": {
+    "pr": "https://github.com/HephzibahBehulahHQ/HephzibahBehulahHQ-Brand-Rules/pull/11",
+    "merge": "200dce95a19a40d9008c847e1575dba7445664c4",
+    "publisher": "50132918172",
+    "publisherStatus": "success",
+    "publicVerified": "https://hephzibahbehulahhq.hephzibahbehulah.com/standards/global-landing-pages/release-review-gate/"
+  },
+  "releaseGate": {
+    "cinematic-clean": "passed",
+    "educational-product-truth": "pending",
+    "native-learning": "passed",
+    "functional-controls": "pending",
+    "native-studio-data": "pending",
+    "four-languages-themes": "pending",
+    "standalone-files-build": "pending",
+    "backend-ownership": "pending",
+    "privacy-auth": "pending",
+    "licensed-media": "passed",
+    "responsive-accessibility-motion": "pending",
+    "free-services": "passed",
+    "interactive-owner-review": "pending"
+  },
+  "productionDefaultSwitch": "Not enabled; explicit ?cinema=1 remains the reviewed candidate route until remaining gates and content approval."
+}

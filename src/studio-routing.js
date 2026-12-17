@@ -52,18 +52,18 @@ function connectPreview(canvas) {
   const ctx=canvas.getContext('2d');
   if(!ctx)return ()=>{};
   let model=createLandingScan(), visible=false, paused=true, timer, feedback='ready';
-  const figure=canvas.closest('figure');
+  const figure=canvas.closest('figure'),educational=new URLSearchParams(location.search).get('cinema')==='1';
   const lesson=document.createElement('section');lesson.className='plc-lesson-intro';
   lesson.innerHTML='<h2 id="plcLessonTitle"></h2><p id="plcLessonPurpose"></p><label><span id="plcProgramLabel"></span><select id="plcLessonMode"><option value="hold"></option><option value="latch"></option></select></label>';
-  canvas.before(lesson);
+  if(educational)canvas.before(lesson);
   const exercise=document.createElement('div');exercise.className='plc-lesson-exercise';
   exercise.innerHTML='<label><span id="plcPredictionLabel"></span><select id="plcPrediction"><option value=""></option><option value="on">ON</option><option value="off">OFF</option></select></label><button id="plcLessonReset" type="button"></button><p id="plcLessonFeedback" role="status"></p><details><summary id="plcLessonStepsLabel"></summary><p id="plcLessonRule"></p><p id="plcLessonIO"></p><ol id="plcLessonSteps"></ol><p id="plcLessonScope"></p></details>';
-  figure.append(exercise);
+  if(educational)figure.append(exercise);
   const mode=lesson.querySelector('select'),prediction=exercise.querySelector('select');
   function copy(){let lang;try{lang=localStorage.getItem('adigun-language');}catch{}return plcLessonCopy[lang]||plcLessonCopy.en;}
-  function renderLesson(){const t=copy();for(const [id,key]of [['plcLessonTitle','title'],['plcLessonPurpose','purpose'],['plcProgramLabel','mode'],['plcPredictionLabel','predict'],['plcLessonReset','reset'],['plcLessonStepsLabel','steps'],['plcLessonScope','scope'],['plcLessonIO','io']])document.getElementById(id).textContent=t[key];mode.options[0].textContent=t.hold;mode.options[1].textContent=t.latch;prediction.options[0].textContent=t.choose;document.getElementById('plcLessonRule').textContent=t[model.lesson+'Rule'];const list=document.getElementById('plcLessonSteps');list.replaceChildren(...t[model.lesson+'Steps'].map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));document.getElementById('plcLessonFeedback').textContent=t[feedback];canvas.setAttribute('aria-label',model.lesson==='latch'?t.latchRule:t.holdRule);}
+  function renderLesson(){if(!educational)return;const t=copy();for(const [id,key]of [['plcLessonTitle','title'],['plcLessonPurpose','purpose'],['plcProgramLabel','mode'],['plcPredictionLabel','predict'],['plcLessonReset','reset'],['plcLessonStepsLabel','steps'],['plcLessonScope','scope'],['plcLessonIO','io']])document.getElementById(id).textContent=t[key];mode.options[0].textContent=t.hold;mode.options[1].textContent=t.latch;prediction.options[0].textContent=t.choose;document.getElementById('plcLessonRule').textContent=t[model.lesson+'Rule'];const list=document.getElementById('plcLessonSteps');list.replaceChildren(...t[model.lesson+'Steps'].map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));document.getElementById('plcLessonFeedback').textContent=t[feedback];canvas.setAttribute('aria-label',model.lesson==='latch'?t.latchRule:t.holdRule);}
   function resetLesson(changed=false){paused=true;model=createLandingScan(mode.value);prediction.value='';feedback=changed?'changed':'ready';update();}
-  mode.addEventListener('change',()=>resetLesson(true));document.getElementById('plcLessonReset').onclick=()=>resetLesson();
+  mode.addEventListener('change',()=>resetLesson(true));exercise.querySelector('#plcLessonReset').onclick=()=>resetLesson();
   const control=document.querySelector('#overviewPreviewPause');
   const result=document.querySelector('#overviewScanResult');
   const start=document.querySelector('#overviewStartInput');
@@ -87,7 +87,7 @@ function connectPreview(canvas) {
     }
     let locale;try{locale=localStorage.getItem('adigun-language');}catch{}locale=locale||document.querySelector('#overviewView').lang;
     const words=({en:['Scan','native 100 ms PLC scan','Run preview','Pause preview'],de:['Zyklus','nativer 100-ms-SPS-Zyklus','Vorschau starten','Vorschau pausieren'],yo:['Yípo','yípo PLC abinibi 100 ms','Ṣí àwòrán','Dá àwòrán dúró'],pcm:['Scan','native 100 ms PLC scan','Run preview','Pause preview']})[locale]||['Scan','native 100 ms PLC scan','Run preview','Pause preview'];
-    result.textContent=`${words[0]} ${model.scans} · Start ${model.runtime.values?.Start?1:0} · Stop ${model.runtime.values?.Stop?1:0} · Motor ${active?'ON':'OFF'} · ${words[1]}`;
+    result.textContent=educational?`${words[0]} ${model.scans} · Start ${model.runtime.values?.Start?1:0} · Stop ${model.runtime.values?.Stop?1:0} · Motor ${active?'ON':'OFF'} · ${words[1]}`:`${words[0]} ${model.scans} · Motor ${active?'ON':'OFF'} · ${words[1]}`;
     control.textContent=paused?words[2]:words[3];control.setAttribute('aria-pressed',String(!paused));
     start.setAttribute('aria-pressed',String(model.inputs.Start));stop.setAttribute('aria-pressed',String(model.inputs.Stop));renderLesson();
   }
