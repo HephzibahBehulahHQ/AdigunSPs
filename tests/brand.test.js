@@ -17,10 +17,10 @@ assert.equal(brand.division.name, "HB Elektroniker");
 assert.equal(brand.division.accent, "#22D3EE");
 assert.equal(brand.products.adigunsps.name, "AdigunSPs");
 assert.deepEqual(brand.company.links.map(({ url }) => url), [
-  "https://hephzibahbehulah.com/contact",
-  "https://hephzibahbehulah.com/about",
+  "#company/contact",
+  "#company/about",
   "https://github.com/HephzibahBehulah",
-  "https://hephzibahbehulah.com/",
+  "./",
   "https://www.facebook.com/Hephzibahbehulah/",
   "https://x.com/HephzibaBehulah",
   "https://www.instagram.com/hephzibahbehulah/",

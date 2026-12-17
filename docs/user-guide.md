@@ -411,3 +411,8 @@ The learning landing has English, Deutsch, Yorùbá and Nigerian Pidgin controls
 The fixed phone landing keeps scan controls and their explanation above expanded contacts. FBD outline navigation reveals the selected native block through its scrolling ancestors without changing stored positions.
 
 Shared native dialogs sanitize their existing templates before display; imported XML text remains authored data. Dialog controls, project models and local storage retain their existing behavior.
+
+
+## Cinematic entry review
+
+Open `?cinema=1` to review the optional cinematic entrance. The centre arrow opens this application’s own Studio. The bottom controls open the genuine native PLC scan lesson, product film, language/theme/scene preferences, motion pause and media credits. Scenes, fonts, captions and the film are bundled locally. Brand icons open product-local information, without leaving or resetting your Studio project. Escape or the visible close button closes each panel. Motion respects reduced-motion/data-saving preferences; sound never starts automatically. The normal entry and every Studio workspace remain available.

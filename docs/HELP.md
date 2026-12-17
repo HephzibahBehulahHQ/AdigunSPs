@@ -27,7 +27,7 @@
 
 **Canvas panels** hides and restores Studio controls. **Window → Panel layout** resizes side panels. Clear a width for automatic sizing.
 
-1. Open the AdigunSPs website in your browser.
+1. Open AdigunSPs.
 2. Continue as guest. Guest access ends after four minutes; editing pauses, work remains in this tab.
 3. **Project → Account**: use email and password to sign in or **Create account**. Preview requires an emailed code. **Forgot password?** starts recovery.
 
@@ -36,14 +36,14 @@ Header: RUN SIMULATION.
 
 ## Taking the onboarding tour
 
-Welcome offers **Start quick tour** or **Continue**.
+Choose **Start quick tour** or **Continue**.
 
 1. Start the tour; reopen via **? → Safety and help → Start quick tour**.
 2. Use **Back/Next**; **Finish** exits.
 
 ## Navigating the interface
 
-Switch guides with **Help topics**, **2-minute start**, and **Full manual** in the Help menu.
+Help offers **Help topics**, **2-minute start**, and **Full manual**.
 
 | Workspace | Use it for | First move |
 | --- | --- | --- |
@@ -212,3 +212,6 @@ Device sources and simulation limits appear in Properties.
 ## Landing preferences
 
 Language/theme persist. Guide opens references; Contact expands links. FBD outlines reveal selected blocks. Dialogs strip markup.
+
+
+`?cinema=1`: Studio, lesson, film, preferences, motion, credits, local brands; Escape closes panels.

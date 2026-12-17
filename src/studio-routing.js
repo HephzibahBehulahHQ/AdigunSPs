@@ -38,7 +38,7 @@ export function connectStudioRoutes(onStudioRoute) {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (!location.hash && !location.search) return;
-      history.pushState(null, "", location.pathname);
+      history.pushState(null, "", location.pathname+(new URLSearchParams(location.search).get("cinema")==="1"?"?cinema=1":""));
       sync();
     });
   }

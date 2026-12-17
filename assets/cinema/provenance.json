@@ -1,0 +1,60 @@
+{
+  "bundledLocally": true,
+  "media": [
+    {
+      "file": "chicago-aerial.mp4",
+      "creator": "Life with Neil",
+      "source": "https://commons.wikimedia.org/wiki/File:EVERY_ANGLE_OF_DOWNTOWN_CHICAGO_CAPTURED_BY_DRONE!.webm",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "11.98-second excerpt resized to 1920x1080, audio excluded; local poster extracted."
+    },
+    {
+      "file": "energy-city-artwork.mp4",
+      "creator": "Hephzibah Behulah",
+      "description": "Original animated conceptual artwork, 1920x1080; not surveyed geography or an electrical simulation."
+    },
+    {
+      "file": "native-or-lesson.mp4",
+      "creator": "Hephzibah Behulah",
+      "description": "Actual AdigunSPs native Structured Text OR lesson recording, 1280x720, 25.84 seconds; synthetic example without customer content; English captions bundled."
+    }
+  ],
+  "integrity": [
+    {
+      "file": "chicago-aerial.jpg",
+      "bytes": 227202,
+      "sha256": "393e51569a3900c7aabd7dfdde6c6ed126315ae87a91631cf5decc804e633326"
+    },
+    {
+      "file": "chicago-aerial.mp4",
+      "bytes": 5083318,
+      "sha256": "c3a20e4d212650a80eb6d07a8c740cd037aaf5fe9f14d5aaa6063af7e785aeef"
+    },
+    {
+      "file": "energy-city-artwork.jpg",
+      "bytes": 371527,
+      "sha256": "1335fe87b7d4d8bbeb1b8582c5e7dc04b0efa614686a66a78ed5d9f70decce14"
+    },
+    {
+      "file": "energy-city-artwork.mp4",
+      "bytes": 3394113,
+      "sha256": "0305818e67a1c5edf0cc95a5baed3efb5bce88445a240dd28471c6b69ba448ac"
+    },
+    {
+      "file": "native-or-lesson.en.vtt",
+      "bytes": 592,
+      "sha256": "dd5948ab820fbd0e028013735b2171f664069cc459b78a83248d85a31edd3b67"
+    },
+    {
+      "file": "native-or-lesson.jpg",
+      "bytes": 57364,
+      "sha256": "514ae3b2b8dea9b1c4be2aa95172bac78f74b22f497f5d0b4a642f7feae014c2"
+    },
+    {
+      "file": "native-or-lesson.mp4",
+      "bytes": 813065,
+      "sha256": "dafcad7b590f24634372a0e5b58bde878f427f9b2ad61b5fdb3a9bf1611e9972"
+    }
+  ]
+}
