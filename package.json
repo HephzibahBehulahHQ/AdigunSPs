@@ -34,7 +34,8 @@
     "check:review": "node scripts/product-release-gate.mjs --report",
     "check:release": "node scripts/product-release-gate.mjs --release",
     "check:frontend-isolation": "node development/audit-frontend-isolation.mjs",
-    "check:review-ui": "node development/verify-review-controls.mjs"
+    "check:review-ui": "node development/verify-review-controls.mjs",
+    "check:owner-release": "node scripts/owner-authorized-release.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

@@ -1,6 +1,6 @@
 import {keepDialogFocus} from './dialog-focus.js';
 import {cinematicCopy} from './cinematic-copy.js';
-if(new URLSearchParams(location.search).get('cinema')==='1'){
+if(new URLSearchParams(location.search).get('cinema')!=='0'){
  const root=document.querySelector('#overviewView');root.classList.add('cinematic-mode');
  const reference=document.querySelector('#overviewReference'),hero=root.querySelector('.overview-hero-copy'),preview=root.querySelector('.overview-preview');
  const oldHeading=hero.querySelector('h1'),replacement=document.createElement('h2');replacement.id=oldHeading.id;replacement.innerHTML=oldHeading.innerHTML;oldHeading.replaceWith(replacement);

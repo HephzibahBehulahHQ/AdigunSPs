@@ -39,7 +39,7 @@ export function connectStudioRoutes(onStudioRoute) {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (!location.hash && !location.search) return;
-      history.pushState(null, "", location.pathname+(new URLSearchParams(location.search).get("cinema")==="1"?"?cinema=1":""));
+      history.pushState(null, "", location.pathname+location.search);
       sync();
     });
   }
@@ -52,7 +52,7 @@ function connectPreview(canvas) {
   const ctx=canvas.getContext('2d');
   if(!ctx)return ()=>{};
   let model=createLandingScan(), visible=false, paused=true, timer, feedback='ready';
-  const figure=canvas.closest('figure'),educational=new URLSearchParams(location.search).get('cinema')==='1';
+  const figure=canvas.closest('figure'),educational=new URLSearchParams(location.search).get('cinema')!=='0';
   const lesson=document.createElement('section');lesson.className='plc-lesson-intro';
   lesson.innerHTML='<h2 id="plcLessonTitle"></h2><p id="plcLessonPurpose"></p><label><span id="plcProgramLabel"></span><select id="plcLessonMode"><option value="hold"></option><option value="latch"></option></select></label>';
   if(educational)canvas.before(lesson);
