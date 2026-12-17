@@ -1471,11 +1471,11 @@ test("wide workspace header keeps five brands and native project/command control
     };
   });
   expect(layout.brandLinks.map(link=>link.name)).toEqual(["Elektroniker","Trading","AI","Evangelist","Politics"]);
-  for(const link of layout.brandLinks) { expect(link.href).toBe(`#brand/${link.name.toLowerCase()}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
-  await page.locator('#studioView > .topbar a[href="#brand/elektroniker"]').click();
-  await expect(page.locator("#productLocalInfo")).toBeVisible();
-  await expect(page.locator("#productLocalInfo h2")).toHaveText("Elektroniker");
-  await page.keyboard.press("Escape");
+  for(const link of layout.brandLinks) { expect(link.href).toBe(`https://hephzibahbehulah.com/brands/${link.name.toLowerCase()}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  const corporateLink=page.locator('#studioView > .topbar a[href="https://hephzibahbehulah.com/brands/elektroniker"]');
+  await expect(corporateLink).toHaveAttribute('target','_blank');
+  await expect(corporateLink).toHaveAttribute('rel','noopener noreferrer');
+  const popupPromise=page.waitForEvent('popup');await corporateLink.click();const popup=await popupPromise;await popup.close();
   await expect(page.locator("#productLocalInfo")).not.toBeVisible();
   await expect(page.locator("#studioView")).toBeVisible();
   await expect(page).toHaveURL(/#studio/);
