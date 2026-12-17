@@ -1471,7 +1471,14 @@ test("wide workspace header keeps five brands and native project/command control
     };
   });
   expect(layout.brandLinks.map(link=>link.name)).toEqual(["Elektroniker","Trading","AI","Evangelist","Politics"]);
-  for(const link of layout.brandLinks) { expect(link.href).toBe(`https://hephzibahbehulah.com/products?brand=${link.name}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  for(const link of layout.brandLinks) { expect(link.href).toBe(`#brand/${link.name.toLowerCase()}`);expect(link.right).toBeLessThanOrEqual(layout.identity.right); }
+  await page.locator('#studioView > .topbar a[href="#brand/elektroniker"]').click();
+  await expect(page.locator("#productLocalInfo")).toBeVisible();
+  await expect(page.locator("#productLocalInfo h2")).toHaveText("Elektroniker");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#productLocalInfo")).not.toBeVisible();
+  await expect(page.locator("#studioView")).toBeVisible();
+  await expect(page).toHaveURL(/#studio/);
   expect(layout.project.x).toBeGreaterThanOrEqual(layout.identity.right);
   expect(layout.project.right).toBeLessThanOrEqual(layout.offline.x);
   expect(layout.offline.x).toBeGreaterThan(1200);
