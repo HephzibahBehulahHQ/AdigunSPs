@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunSPs",
+  "candidate": "Cinematic entrance with genuine on-demand native PLC learning. Owner-private preview, not production release.",
+  "gates": [
+    {
+      "id": "cinematic-clean",
+      "status": "passed",
+      "verification": "manual",
+      "note": "Owner approved the cinematic appearance. This approval does not cover the new educational lesson or unverified account/backend functions.",
+      "evidence": [
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Owner, as relayed by coordinating agent",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "educational-product-truth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Concrete task, native I/O, steps, predictions/results, latch versus hold behavior and model scope are implemented in four languages. New educational content still awaits owner review.",
+      "evidence": [
+        "development/native-lesson-evidence.md"
+      ]
+    },
+    {
+      "id": "native-learning",
+      "status": "passed",
+      "verification": "automated",
+      "note": "Actual product PLC scan engine, isolated native projects and real hold/seal-in output verified. This is bounded Boolean learning, not physical hardware control.",
+      "evidence": [
+        "tests/landing-scan.test.js",
+        "development/verify-native-lesson.mjs",
+        "development/native-lesson-evidence.md"
+      ],
+      "verifiedAt": "2026-12-17",
+      "command": "node --test tests/landing-scan.test.js && node development/verify-native-lesson.mjs"
+    },
+    {
+      "id": "functional-controls",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
+      "evidence": []
+    },
+    {
+      "id": "native-studio-data",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
+      "evidence": []
+    },
+    {
+      "id": "four-languages-themes",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Four-language native lesson controls/instructions and theme/language reload persistence checked. Broader native Studio/account flows and new native-speaker review remain pending.",
+      "evidence": [
+        "development/native-lesson-evidence.md"
+      ]
+    },
+    {
+      "id": "standalone-files-build",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
+      "evidence": []
+    },
+    {
+      "id": "backend-ownership",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Product-local Worker/config/migrations exist, but the managed Supabase project is shared in multiple owned product configurations. Required schema/credential/deployment lifecycle independence has not been fully verified.",
+      "evidence": []
+    },
+    {
+      "id": "privacy-auth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Actual account restrictions remain enforced. The static owner-private preview does not provision production /api/account Worker/credentials. Live authenticated editing, save/reopen and cross-user privacy require separate authorized evidence.",
+      "evidence": []
+    },
+    {
+      "id": "licensed-media",
+      "status": "passed",
+      "verification": "manual",
+      "note": "All scene/film/caption/font files are product-local. Commons attribution/CC BY 3.0 and local Rajdhani OFL retained; company concept artwork is distinguished from real footage and native recording.",
+      "evidence": [
+        "assets/cinema/provenance.json",
+        "assets/fonts/Rajdhani-OFL.txt",
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Implementation licence/provenance review",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "responsive-accessibility-motion",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Required evidence remains pending; do not treat another product or appearance approval as verification.",
+      "evidence": []
+    },
+    {
+      "id": "free-services",
+      "status": "passed",
+      "verification": "manual",
+      "note": "No purchase, paid plan, billing increase or new paid service was requested or configured in this candidate.",
+      "evidence": [
+        "development/cinematic-review.md"
+      ],
+      "reviewer": "Implementation configuration review",
+      "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "interactive-owner-review",
+      "status": "pending",
+      "verification": "manual",
+      "note": "Appearance approved; new educational content must be reviewed in the updated actual website before production release.",
+      "evidence": []
+    }
+  ],
+  "postRelease": {
+    "status": "pending",
+    "note": "Product design remains unmerged; no production deployment claimed."
+  }
+}

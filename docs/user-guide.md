@@ -416,3 +416,10 @@ Shared native dialogs sanitize their existing templates before display; imported
 ## Cinematic entry review
 
 Open `?cinema=1` to review the optional cinematic entrance. The centre arrow opens this application’s own Studio. The bottom controls open the genuine native PLC scan lesson, product film, language/theme/scene preferences, motion pause and media credits. Scenes, fonts, captions and the film are bundled locally. Brand icons open product-local information, without leaving or resetting your Studio project. Escape or the visible close button closes each panel. Motion respects reduced-motion/data-saving preferences; sound never starts automatically. The normal entry and every Studio workspace remain available.
+
+
+### Native motor-control lesson
+
+The on-demand learning view uses this product’s actual PLC `scan` engine and a separate fresh project. Choose **Hold-to-run** to test `Motor = Start AND NOT Stop`, or **Seal-in latch** to test `(Start OR previous Motor) AND NOT Stop`. Start is `I0.0`, Stop is `I0.1`, Motor is `Q0.0`; input 1 means pressed, and Stop uses a logical NC contact. Changing an input does not run a scan. Predict ON/OFF, then use **Step scan** to observe the real output; the result also shows the last scan’s sampled inputs.
+
+For the latch: Start 1 / Stop 0 → ON; release Start → remains ON; press Stop → OFF; release Stop while Start remains 0 → stays OFF. Start 1 / Stop 1 → OFF. Reset creates a fresh lesson without changing the Studio document. The original hold-to-run study and continuous preview remain available. Translated task steps, expected results, prediction feedback and model scope are included for English, German, Yoruba and Nigerian Pidgin. This is Boolean learning with 100 ms simulated per scan, not physical hardware control, a voltage/current calculation or a certified emergency-stop circuit. Existing Studio authorization remains enforced.

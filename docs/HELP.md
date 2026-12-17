@@ -214,4 +214,4 @@ Device sources and simulation limits appear in Properties.
 Language/theme persist. Guide opens references; Contact expands links. FBD outlines reveal selected blocks. Dialogs strip markup.
 
 
-`?cinema=1`: Studio, lesson, film, preferences, motion, credits, local brands; Escape closes panels.
+`?cinema=1`: native hold/latch lesson, predictions/reset, film/preferences/credits; Escape closes panels.
