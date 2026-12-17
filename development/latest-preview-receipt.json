@@ -66,5 +66,20 @@
     "responsive-accessibility-motion": "passed",
     "free-services": "passed",
     "interactive-owner-review": "pending"
+  },
+  "independentGatePreview": {
+    "sourceCommit": "affda2679ba2c3a3e150bf45af585d71dd582967",
+    "packagedCommit": "df559ae4c818850b3641eff4ea5a6a2b16a3aca7",
+    "deploymentId": "appgdep_6b244124c1b08191bf29003b0441687e",
+    "versionId": "appgprj_6b24271d10c4819195ebd1a20dedbeb2~appgver_9bf31c538a508191a4250c8625b4f2aa",
+    "status": "succeeded",
+    "verifiedAt": "2026-12-17T20:08:16.703227+00:00",
+    "url": "https://adigunsps-cinematic-review-20261217.balancedgnat256.chatgpt.site/?cinema=1",
+    "requiredCI": {
+      "run": 50145678607,
+      "status": "in_progress"
+    },
+    "productionPR": "476 draft unmerged",
+    "gateSummary": "7 passed; 6 pending with exact owner/live-session evidence limitations"
   }
 }
