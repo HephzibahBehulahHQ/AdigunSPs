@@ -12,6 +12,7 @@ const browser=await chromium.launch({headless:true,...(process.env.ADIGUNSP_CHRO
 const context=await browser.newContext({serviceWorkers:'block'});
 let outcome;
 try{
+ for(let attempt=0;attempt<30;attempt++){try{const ready=await fetch(base);if(ready.ok)break;}catch{}if(attempt===29)throw new Error('Candidate unavailable');await new Promise(resolve=>setTimeout(resolve,200));}
  const page=await context.newPage();await page.goto(base,{waitUntil:'domcontentloaded'});
  outcome=await page.evaluate(async({credentials})=>{
   // No route interception, injected auth state, screenshots, traces, or account creation.
