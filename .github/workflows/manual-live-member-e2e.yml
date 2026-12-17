@@ -1,7 +1,15 @@
-name: Manual dedicated-member live isolation
+name: Manual live member checks (privacy requires two accounts)
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Single member leaves cross-user privacy unverified
+        type: choice
+        options:
+          - single-member
+          - two-member
+        default: single-member
+        required: true
       authorize_dedicated_accounts:
         description: Run real writes using two dedicated non-admin test accounts only
         type: boolean
@@ -11,6 +19,7 @@ permissions:
   contents: read
 jobs:
   live-member-isolation:
+    name: ${{ inputs.mode }} — scoped live checks only
     if: inputs.authorize_dedicated_accounts == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,6 +34,7 @@ jobs:
       - run: npm run build
       - name: Real direct-Supabase member checks (no artifact uploads)
         env:
+          SPS_E2E_MODE: ${{ inputs.mode }}
           SPS_E2E_LIVE_AUTHORIZED: dedicated-member-accounts-only
           SPS_E2E_MEMBER_A_EMAIL: ${{ secrets.SPS_E2E_MEMBER_A_EMAIL }}
           SPS_E2E_MEMBER_A_PASSWORD: ${{ secrets.SPS_E2E_MEMBER_A_PASSWORD }}

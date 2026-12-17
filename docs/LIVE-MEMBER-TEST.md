@@ -18,3 +18,9 @@ The runner signs A in through the product account service, creates a fresh `SPS-
 Separate remaining gates: native Studio button-level save/reopen/export interactions; private avatar storage isolation; anonymous *guest* sessions and expiry/upgrade require explicit additional authorization and suitable dedicated roles/time windows. Logged-out rejection is not an anonymous guest-expiry test. No guest account is created by this runner. Positive results are scoped to this candidate/configuration/run, not to all deployments or shared-provider tenants.
 
 If the owner prefers not to provide test credentials to automation, they can execute the same checks privately and report redacted outcomes. An agent cannot access the owner's in-app browser session without a real supported connected session.
+
+## One-account mode
+
+Choose `single-member` in the manual workflow (or set `SPS_E2E_MODE=single-member` locally). Only A email/password secrets are required. The account must still be explicitly authorized for test writes and non-admin; merely saying an account exists supplies no session or credentials. Prefer dedicated test credentials configured securely in Actions secrets, never chat. Single mode verifies A sign-in, a fresh native project save/reopen, logged-out rejection and exact-record cleanup. It does not create an anonymous guest account. A successful scoped result explicitly reports `crossUserPrivacy: unverified` and `releasePrivacyGateCleared: false`. Neither incognito nor logged-out access substitutes for a second authenticated member.
+
+`two-member` requires both distinct accounts and all four secrets; missing B or duplicate credentials cannot pass. All results remain scoped and do not automatically clear release/privacy gates. No live execution was performed while preparing either mode.
