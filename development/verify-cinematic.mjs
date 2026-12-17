@@ -18,9 +18,7 @@ try{
   await page.locator('[data-label="settings"]').click();await page.locator('#overviewLanguage').selectOption(language);
   assert.equal(await page.locator('#overviewView').getAttribute('lang'),language);
   await page.locator('#cinemaSettings .cinema-close').click();
-  await page.locator('.overview-nav a[href="#brand/elektroniker"]').click();
-  assert.equal(await page.locator('#productLocalInfo h2').textContent(),'Elektroniker');
-  await page.keyboard.press('Escape');
+  const a=page.locator('.overview-nav a[href="https://hephzibahbehulah.com/brands/elektroniker"]');assert.equal(await a.getAttribute('target'),'_blank');assert.equal(await a.getAttribute('rel'),'noopener noreferrer');
  }
  for(const [width,height]of [[390,844],[568,320],[1280,720]]){
   await page.setViewportSize({width,height});
