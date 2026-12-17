@@ -1,0 +1,37 @@
+name: Manual dedicated-member live isolation
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_dedicated_accounts:
+        description: Run real writes using two dedicated non-admin test accounts only
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  live-member-isolation:
+    if: inputs.authorize_dedicated_accounts == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Real direct-Supabase member checks (no artifact uploads)
+        env:
+          SPS_E2E_LIVE_AUTHORIZED: dedicated-member-accounts-only
+          SPS_E2E_MEMBER_A_EMAIL: ${{ secrets.SPS_E2E_MEMBER_A_EMAIL }}
+          SPS_E2E_MEMBER_A_PASSWORD: ${{ secrets.SPS_E2E_MEMBER_A_PASSWORD }}
+          SPS_E2E_MEMBER_B_EMAIL: ${{ secrets.SPS_E2E_MEMBER_B_EMAIL }}
+          SPS_E2E_MEMBER_B_PASSWORD: ${{ secrets.SPS_E2E_MEMBER_B_PASSWORD }}
+        run: |
+          python3 -m http.server 4300 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          SPS_SERVER_PID=$!
+          trap 'kill "$SPS_SERVER_PID"' EXIT
+          node scripts/live-e2e/member-isolation.mjs
