@@ -73,9 +73,9 @@ export function createAccountService(client) {
       return client.auth.updateUser({ password });
     },
     signOut() { return client.auth.signOut(); },
-    async beginGuestUpgradeEmail(user, email, emailRedirectTo) {
+    async beginGuestUpgradeEmail(user, email, emailRedirectTo, password) {
       if (!user?.id || !user.is_anonymous) throw new AccountError("guest-upgrade-not-guest", "Only a guest session can be upgraded.");
-      const result = await client.auth.updateUser({ email:email.trim(), ...(emailRedirectTo ? { options:{ emailRedirectTo } } : {}) });
+      const result = await client.auth.updateUser({ email:email.trim(), ...(password !== undefined ? { password } : {}), ...(emailRedirectTo ? { options:{ emailRedirectTo } } : {}) });
       if (result.error) {
         if (["email_exists", "user_already_exists", "identity_already_exists"].includes(result.error.code) || /already (?:registered|in use)|email.*already/i.test(result.error.message || "")) {
           throw new AccountError("guest-upgrade-email-exists", "That email already has an account. Sign in to that account instead.");

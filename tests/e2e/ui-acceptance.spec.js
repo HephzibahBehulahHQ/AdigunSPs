@@ -1503,6 +1503,41 @@ test("wide workspace header keeps five brands and native project/command control
   await expect(page.locator("#modal")).toBeVisible();
 });
 
+test("guest registration sends the chosen password and waits for email confirmation", async ({ page }) => {
+  const email="registration@example.test", password="Synthetic chosen password 42";
+  const cachedUser=await page.evaluate(ref=>JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`)).user,ADIGUN_SUPABASE_PROJECT_REF);
+  let submitted;
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/user/,async route=>{
+    if(route.request().method()!=="PUT")return route.fallback();
+    submitted=route.request().postDataJSON();
+    await route.fulfill({json:{...cachedUser,new_email:email},headers:{"access-control-allow-origin":"*"}});
+  });
+  await page.locator("#accountButton").click();await page.locator("#accountGuestSignIn").click();
+  await page.locator("#accountEmail").fill(email);await page.locator("#accountPassword").fill(password);
+  await page.locator("#accountRegister").click();
+  await expect(page.locator("#accountFeedback")).toHaveText("Check your email to confirm your account, then sign in with your password.");
+  expect(submitted).toMatchObject({email,password});
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","guest");
+  await expect(page.locator("#accountResendSignup")).toBeVisible();
+  expect(await page.evaluate(secret=>[localStorage,sessionStorage].some(storage=>Object.values(storage).some(value=>value.includes(secret))),password)).toBe(false);
+});
+
+test("rejected sign-in and duplicate registration keep password recovery and confirmation reachable", async ({ page }) => {
+  const email="registered@example.test",password="Synthetic rejected password 42";
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/token/,route=>route.fulfill({status:400,json:{code:"invalid_credentials",msg:"Invalid login credentials"},headers:{"access-control-allow-origin":"*"}}));
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/user/,route=>route.request().method()==="PUT"?route.fulfill({status:422,json:{code:"email_exists",msg:"Email already registered"},headers:{"access-control-allow-origin":"*"}}):route.fallback());
+  let resend;
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/resend/,async route=>{if(route.request().method()!=="POST")return route.fallback();resend=route.request().postDataJSON();await route.fulfill({json:{},headers:{"access-control-allow-origin":"*"}});});
+  await page.locator("#accountButton").click();await page.locator("#accountGuestSignIn").click();
+  await page.locator("#accountEmail").fill(email);await page.locator("#accountPassword").fill(password);await page.locator("#accountSignIn").click();
+  await expect(page.locator("#accountFeedback")).toContainText("Sign-in was not completed.");
+  await expect(page.locator("#accountSendReset")).toBeVisible();await page.locator("#accountRegister").click();
+  await expect(page.locator("#accountFeedback")).toContainText("Forgot password?");
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","guest");
+  await page.locator("#accountResendSignup").click();await expect(page.locator("#accountFeedback")).toContainText("Check your email to confirm");
+  expect(resend).toMatchObject({type:"signup",email});
+});
+
 test("global Run action matches the reference simulation label without losing its command", async ({ page }) => {
   await page.setViewportSize({ width: 1894, height: 850 });
   const run=page.locator("#globalQuickCommands [data-action=\"run\"]");

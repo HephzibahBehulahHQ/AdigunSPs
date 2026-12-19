@@ -53,6 +53,11 @@ await service.beginGuestUpgradeEmail({ id:"g1", is_anonymous:true }, " person@ex
 assert.deepEqual(authCalls.find((call) => call[0] === "updateUser")[1], { email:"person@example.test", options:{ emailRedirectTo:"https://app.example.test/" } }, "guest upgrade sends an email-confirmation link to the app");
 const duplicateAuth = { ...auth, updateUser:async () => ({ data:null, error:{ code:"email_exists", message:"Email already registered" } }) };
 await assert.rejects(() => createAccountService({ auth:duplicateAuth, from:client.from }).beginGuestUpgradeEmail({ id:"g1", is_anonymous:true }, "person@example.test"), (error) => error.code === "guest-upgrade-email-exists");
+await service.beginGuestUpgradeEmail({ id:"g1", is_anonymous:true }, " person@example.test ", "https://app.example.test/", "Synthetic chosen password 42");
+assert.deepEqual(authCalls.filter(call => call[0] === "updateUser").at(-1)[1], {
+  email:"person@example.test", password:"Synthetic chosen password 42", options:{ emailRedirectTo:"https://app.example.test/" }
+}, "Create account submits the chosen password with the guest email, instead of silently ignoring it");
+await assert.rejects(() => service.beginGuestUpgradeEmail({ id:"member", is_anonymous:false }, "person@example.test", undefined, "Synthetic chosen password 42"), error => error.code === "guest-upgrade-not-guest");
 assert.equal(service.isAdministrator({ is_anonymous:false, app_metadata:{ role:"admin" } }), true);
 assert.equal(service.isAdministrator({ is_anonymous:false, user_metadata:{ role:"admin" } }), false);
 
