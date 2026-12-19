@@ -42,6 +42,7 @@ jobs:
         run: npm run check:owner-release
       - name: Build static application
         env:
+          ADIGUN_PRODUCT_ACCOUNT: "true"
           ADIGUN_SUPABASE_PUBLISHABLE_KEY: sb_publishable_kUwuugYcMSOUVfSicQE1TQ_2j_B6P8o
           ADIGUN_AI_ENABLED: ${{ vars.ADIGUN_AI_ENABLED || 'true' }}
           ADIGUN_AI_WORKER_URL: ${{ vars.ADIGUN_AI_WORKER_URL || 'https://adigunsps-ai.hephzibah-behulah.workers.dev' }}
