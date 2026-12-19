@@ -28,6 +28,7 @@ export async function loadAdigunRuntimeConfig(root) {
   const local = await readLocalEnvironment(root);
   return {
     productAccount: process.env.ADIGUN_PRODUCT_ACCOUNT === "true",
+    productAccountForm: process.env.ADIGUN_PRODUCT_ACCOUNT_FORM === "true",
     supabase: {
       projectRef: ADIGUN_SUPABASE_PROJECT_REF,
       url: process.env.ADIGUN_SUPABASE_URL || local.ADIGUN_SUPABASE_URL || ADIGUN_SUPABASE_URL,

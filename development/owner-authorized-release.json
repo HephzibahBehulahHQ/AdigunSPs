@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-release-2026-12-17",
   "instruction": "Owner explicitly instructed: use my account for review; deploy merge and make live AdigunSPs. Owner review will occur on production. No secure authenticated session was supplied.",
-  "sourceDigest": "bb3bff3524a86441d18442fcb786b42797f8b19c4b749337a27229c06878ccbe",
+  "sourceDigest": "71a57e044a933664f06d1501bb8fe2238f3689d8118cb6780f4c4853af271eab",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -177,6 +177,6 @@
     "privacy-auth",
     "interactive-owner-review"
   ],
-  "limits": "Canonical pending statuses remain pending. No real email delivery/login, RLS or two-user tests claimed. Existing product-local Worker/OTP/RPC implementation is retained unchanged; production frontend now selects it. No provider secrets, database schemas, billing or other repositories are modified. Existing legacy sessions may need product-verified sign-in; saved project data is retained. The older SDK flow remains available only for builds with productAccount disabled. This scoped exception does not amend canonical gates.",
-  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation; compact Undo/Redo/Simulation icons with hover labels; green signed-in and grey signed-out indicator. Owner then explicitly required the existing product-local OTP service for both registration and every sign-in, matching EplanAI: registration verifies OTP but never logs in; sign-in requires another OTP."
+  "limits": "Canonical pending statuses remain pending. No real email delivery/login, RLS or two-user tests claimed. Existing product-local Worker/OTP/RPC implementation is retained unchanged; production selects its OTP form independently of the established cached/offline session policy. Fresh sign-in still checks product verification before access. No provider secrets, database schemas, billing or other repositories are modified. Saved project data and existing cached/offline access are retained. The older SDK form remains available only when both account feature flags are disabled. This scoped exception does not amend canonical gates.",
+  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation; compact Undo/Redo/Simulation icons with hover labels; green signed-in and grey signed-out indicator. Owner then explicitly required the existing product-local OTP service for both registration and every sign-in, matching EplanAI: registration verifies OTP but never logs in; sign-in requires another OTP. Preserve existing cached-session/offline project behavior while enabling OTP only for interactive registration/sign-in; do not activate a new online-only session policy."
 }
