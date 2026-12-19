@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-release-2026-12-17",
   "instruction": "Owner explicitly instructed: use my account for review; deploy merge and make live AdigunSPs. Owner review will occur on production. No secure authenticated session was supplied.",
-  "sourceDigest": "44227cd33d6478fa4b3ae98fbc3d7476f4d5e9854c6933d4b59f0b43c56a7b9a",
+  "sourceDigest": "cd1791d5d766e159da164a89bf8828cae03e20e1e028d82ddf68da1b9840ca0f",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -178,5 +178,5 @@
     "interactive-owner-review"
   ],
   "limits": "Pending statuses remain pending. No login, RLS or two-user tests claimed. No auth/provider/credential/schema/billing changes. This exact-source exception is product-local and does not amend canonical gates.",
-  "followUpAuthorization": "Owner explicitly instructed immediate restoration of the five existing corporate brand links; merge/deploy approved. Optional new-tab navigation does not supply a required runtime dependency."
+  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation, compact Undo/Redo/Simulation icons with hover labels, green signed-in and grey signed-out indicator. Existing auth/session/backend behavior unchanged; normal checks still required."
 }

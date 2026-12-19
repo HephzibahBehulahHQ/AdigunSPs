@@ -290,7 +290,7 @@ button.hmi-widget-title{width:100%;padding:0;border:0;background:transparent;col
 .statusbar-main{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.statusbar-main>span{flex:0 0 auto}.statusbar-main>.status-spacer{flex:1 1 auto;min-width:12px}.editor-ready-status{color:#86efac;font-weight:700;letter-spacing:.04em}.editor-ready-status .status-indicator{background:#86efac}
 @media(max-width:700px){.statusbar-main>#gridSizeStatus,.statusbar-main>#educationalStatus{display:none}.statusbar-main>.status-spacer{min-width:2px}}
 
-@media(min-width:1501px){.header-quick-commands button[data-action="run"]{min-width:210px;max-width:210px;text-transform:uppercase}}
+@media(min-width:1501px){.header-quick-commands button[data-action="run"]{text-transform:uppercase}}
 
 /* Match the approved 1894px workspace header and panel proportions. */
 @media (min-width: 761px) and (max-width: 1500px) {
@@ -307,10 +307,12 @@ button.hmi-widget-title{width:100%;padding:0;border:0;background:transparent;col
   .product-brand strong { font-size: 20px; }
   .product-brand small { font-size: 9px; }
   .topbar > .project-name { flex: 0 1 360px; }
-  .topbar > .top-actions { display: none; }
-  .header-quick-commands > .offline-label { margin-right: 56px; }
-  .header-quick-commands button[data-action="undo"],
-  .header-quick-commands button[data-action="redo"] { min-width: 76px; }
+  .topbar > .top-actions { display: flex; margin-left: 0; }
+  .topbar > .top-actions > :not(#accountButton) { display: none; }
+  .header-quick-commands > .offline-label { margin-right: 0; }
+  .header-quick-commands button:is([data-action="undo"],[data-action="redo"],[data-action="run"]) { min-width: 44px; max-width: 44px; min-height: 44px; padding: 6px; font-size: 19px; }
+  .header-quick-commands button:is([data-action="undo"],[data-action="redo"],[data-action="run"]) > span { display: none; }
+  .topbar > .top-actions > #accountButton { width: 44px; height: 44px; flex-basis: 44px; }
   .header-quick-commands button[data-action="save"] { min-width: 82px; }
   .app-menus { height: 39px; }
   .app-menus button { font-size: 13px; }
@@ -455,3 +457,9 @@ button.hmi-widget-title{width:100%;padding:0;border:0;background:transparent;col
 .electrical-canvas-context .electrical-canvas-primary-tools button,
 .electrical-canvas-context .electrical-canvas-secondary-tools>button{box-sizing:border-box;display:inline-flex;flex:0 0 30px;align-items:center;justify-content:center;width:30px;min-width:30px;height:28px;min-height:28px;margin:0;padding:0;font-size:11px;line-height:1;white-space:nowrap}
 @media(max-width:1050px){.electrical-canvas-context .electrical-canvas-primary-tools,.electrical-canvas-context .electrical-canvas-secondary-tools{width:auto;flex-wrap:nowrap}}
+
+/* Reuse the native account state; the header shortcut never creates a session. */
+.account-button.is-signed-in { color: #46c37b; border-color: #46c37b; }
+.account-button:not(.is-signed-in) { color: #879198; }
+.account-button:not(.is-signed-in) .account-status-dot { background: #879198; }
+@media (min-width: 1501px) { .header-quick-commands button[data-action="run"] { font-family: Arial, sans-serif; font-variant-emoji: text; } }

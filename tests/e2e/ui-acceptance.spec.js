@@ -1487,8 +1487,16 @@ test("wide workspace header keeps five brands and native project/command control
   expect(layout.tabs.height).toBe(52);
   expect(layout.left.width).toBe(270);
   expect(layout.right.width).toBe(339);
-  expect(layout.topActions).toBe("none");
-  expect(layout.commandLabels).toEqual(["↶ Undo", "↷ Redo", "▣ Save", "▶ RUN SIMULATION"]);
+  expect(layout.topActions).toBe("flex");
+  const account = page.locator("#accountButton");
+  await expect(account).toBeVisible();
+  const accountBox = await account.boundingBox();
+  expect(accountBox.x).toBeGreaterThanOrEqual(layout.commands.right);
+  expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(1894);
+  await account.click();
+  await expect(page.locator("#modal")).toBeVisible();
+  await page.locator("#modal .modal-close").click();
+  expect(layout.commandLabels).toEqual(["↶", "↷", "▣ Save", "▶"]);
 
   await page.locator('[data-app-menu="project"]').click();
   await page.getByRole("menuitem", { name: "Account", exact: true }).click();
@@ -1502,7 +1510,9 @@ test("global Run action matches the reference simulation label without losing it
   await expect(run).toHaveAttribute("aria-label","Run simulation");
   await expect(run.locator("span")).toHaveText("Run simulation");
   await expect(run).toHaveCSS("text-transform","uppercase");
-  expect((await run.boundingBox()).width).toBe(210);
+  expect((await run.boundingBox()).width).toBe(44);
+  await expect(run).toHaveAttribute("title", "Run simulation");
+  await expect(run.locator("span")).toBeHidden();
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(page.locator('.toolbar [data-action="run"]')).toHaveAccessibleName("Run");
 });
