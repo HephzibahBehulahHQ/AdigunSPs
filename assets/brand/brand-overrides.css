@@ -459,6 +459,7 @@ button.hmi-widget-title{width:100%;padding:0;border:0;background:transparent;col
 @media(max-width:1050px){.electrical-canvas-context .electrical-canvas-primary-tools,.electrical-canvas-context .electrical-canvas-secondary-tools{width:auto;flex-wrap:nowrap}}
 
 /* Reuse the native account state; the header shortcut never creates a session. */
+.top-actions > #accountButton { order: 1; }
 .account-button.is-signed-in { color: #46c37b; border-color: #46c37b; }
 .account-button:not(.is-signed-in) { color: #879198; }
 .account-button:not(.is-signed-in) .account-status-dot { background: #879198; }

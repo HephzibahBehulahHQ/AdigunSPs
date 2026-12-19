@@ -28,7 +28,7 @@
 **Canvas panels** hides and restores Studio controls. **Window → Panel layout** resizes side panels. Clear a width for automatic sizing.
 
 1. Open AdigunSPs.
-2. Guest access lasts four minutes; editing pauses, preserving temporary work.
+2. Guest access ends after four minutes; editing pauses, preserving temporary work.
 3. **User icon** or **Project → Account**: use email and password to sign in or **Create account**. Preview requires an emailed code. **Forgot password?** starts recovery.
 
 

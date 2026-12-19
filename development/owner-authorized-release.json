@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-release-2026-12-17",
   "instruction": "Owner explicitly instructed: use my account for review; deploy merge and make live AdigunSPs. Owner review will occur on production. No secure authenticated session was supplied.",
-  "sourceDigest": "cd1791d5d766e159da164a89bf8828cae03e20e1e028d82ddf68da1b9840ca0f",
+  "sourceDigest": "af51fb5d1ec3e3722f308c9f181816772717c0978bb960a3a7bb8e1328132308",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
