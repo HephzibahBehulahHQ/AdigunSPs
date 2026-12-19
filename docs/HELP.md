@@ -29,7 +29,7 @@
 
 1. Open AdigunSPs.
 2. Guest access ends after four minutes; editing pauses, preserving temporary work.
-3. **User icon** or **Project → Account**: use email and password to sign in or **Create account**. Preview requires an emailed code. **Forgot password?** starts recovery.
+3. **User icon** / **Project → Account**: email and password to sign in or **Create account**. Preview: emailed code. **Forgot password?**: recovery.
 
 
 Header icons: Undo, Redo, RUN SIMULATION; hover for labels.
