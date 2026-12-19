@@ -1,0 +1,48 @@
+{
+  "product": "AdigunSPs",
+  "status": "VERIFIED LIVE scoped account UI/OTP-form follow-up",
+  "publicUrl": "https://adigunsps.hephzibahbehulah.com/#studio",
+  "source": "1c3b2246f1e1400e4657958f3d21011ca59b0701",
+  "merge": "f4241845a67620371ad5c9fa3230afc0ea9b19e7",
+  "prs": [
+    478,
+    479
+  ],
+  "requiredPRCI": {
+    "run": 50497619653,
+    "conclusion": "success"
+  },
+  "publisher": {
+    "run": 50498557013,
+    "conclusion": "success"
+  },
+  "productionNativeOfflineUI": {
+    "run": 50498713248,
+    "conclusion": "success"
+  },
+  "publicProof": "public-result.json",
+  "syntheticClientContract": "otp-browser-result.json",
+  "liveFlags": {
+    "productAccount": false,
+    "productAccountForm": true
+  },
+  "behavior": [
+    "Rightmost native account shortcut after compact Undo/Redo/Simulation controls",
+    "Native Account dialog opens/closes at desktop and phone sizes",
+    "Interactive registration requires OTP then returns to sign-in; sign-in requires another OTP",
+    "Existing cached/offline session policy and saved projects retained",
+    "Green signed-in state checked in explicit synthetic provider/client fixture; grey anonymous state checked on actual public production"
+  ],
+  "providerOrSchemaChanges": false,
+  "liveEmailDeliveryAndRealAccountLogin": "NOT TESTED; no passwords/codes supplied or email requests initiated",
+  "privacyCertification": "PENDING; canonical gates unchanged",
+  "normalReleaseGatePassed": false,
+  "scopedOwnerAuthorization": "Exact product-local follow-up requested by owner; original pending gates remain pending",
+  "firstDeployment": {
+    "merge": "de346a8736df363464cae05ef8c6ef79d222b292",
+    "postDeployRun": 50497067662,
+    "outcome": "Six offline/cached-member regressions found; corrected in PR479. Not claimed passing."
+  },
+  "auditBranch": "docs/studio-account-otp-release",
+  "checkedAt": "2026-12-19T14:32:05.258609+00:00"
+}

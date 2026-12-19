@@ -1,0 +1,103 @@
+{
+  "scope": "Fresh anonymous canonical-production UI with actual public bytes transported by normal-CA curl. No synthetic auth, mail request, account creation or TLS bypass. Media excluded; offline behavior is covered separately by the original production suite.",
+  "checks": [
+    "Actual production account panel selects email/password + own OTP registration/sign-in/recovery controls.",
+    "Visible top-right user shortcut opens the original Account panel and Close works."
+  ],
+  "errors": [],
+  "blocked": [
+    {
+      "method": "GET",
+      "path": "/assets/cinema/chicago-aerial.mp4"
+    }
+  ],
+  "release": "f4241845a67620371ad5c9fa3230afc0ea9b19e7",
+  "flags": {
+    "productAccount": false,
+    "productAccountForm": true
+  },
+  "layouts": [
+    {
+      "width": 1894,
+      "account": {
+        "x": 1832,
+        "y": 2.5,
+        "w": 44,
+        "h": 44,
+        "right": 1876
+      },
+      "run": {
+        "x": 1772,
+        "y": 2.5,
+        "w": 44,
+        "h": 44,
+        "right": 1816
+      },
+      "overflow": false,
+      "color": "rgb(135, 145, 152)",
+      "dot": "rgb(135, 145, 152)"
+    },
+    {
+      "width": 1501,
+      "account": {
+        "x": 1439,
+        "y": 2.5,
+        "w": 44,
+        "h": 44,
+        "right": 1483
+      },
+      "run": {
+        "x": 1379,
+        "y": 2.5,
+        "w": 44,
+        "h": 44,
+        "right": 1423
+      },
+      "overflow": false,
+      "color": "rgb(135, 145, 152)",
+      "dot": "rgb(135, 145, 152)"
+    },
+    {
+      "width": 390,
+      "account": {
+        "x": 352,
+        "y": 44,
+        "w": 30,
+        "h": 30,
+        "right": 382
+      },
+      "run": {
+        "x": 533.75,
+        "y": 116,
+        "w": 40.234375,
+        "h": 29,
+        "right": 573.984375
+      },
+      "overflow": false,
+      "color": "rgb(135, 145, 152)",
+      "dot": "rgb(135, 145, 152)"
+    },
+    {
+      "width": 320,
+      "account": {
+        "x": 282,
+        "y": 44,
+        "w": 30,
+        "h": 30,
+        "right": 312
+      },
+      "run": {
+        "x": 533.75,
+        "y": 116,
+        "w": 40.234375,
+        "h": 29,
+        "right": 573.984375
+      },
+      "overflow": false,
+      "color": "rgb(135, 145, 152)",
+      "dot": "rgb(135, 145, 152)"
+    }
+  ],
+  "status": "passed",
+  "checkedAt": "2026-12-19T14:29:23.254Z"
+}

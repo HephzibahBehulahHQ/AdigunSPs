@@ -1,0 +1,52 @@
+{
+  "scope": "Actual product client and vendored SDK with explicitly synthetic provider/OTP responses. Tests UI/API contract and refusal of wrong OTP, not live mail delivery or real-account/privacy certification.",
+  "requests": [
+    {
+      "step": "begin",
+      "mode": "register",
+      "wrongCode": false
+    },
+    {
+      "step": "verify",
+      "wrongCode": false
+    },
+    {
+      "step": "begin",
+      "mode": "sign-in",
+      "wrongCode": false
+    },
+    {
+      "step": "verify",
+      "wrongCode": true
+    },
+    {
+      "step": "verify",
+      "wrongCode": false
+    }
+  ],
+  "errors": [],
+  "providerPaths": [
+    {
+      "path": "/rest/v1/rpc/adigun_ensure_guest_session",
+      "method": "POST"
+    },
+    {
+      "path": "/auth/v1/user",
+      "method": "GET"
+    },
+    {
+      "path": "/rest/v1/rpc/adigun_has_verified_product_session",
+      "method": "POST"
+    },
+    {
+      "path": "/rest/v1/adigun_profiles",
+      "method": "GET"
+    }
+  ],
+  "initialState": "guest",
+  "status": "passed",
+  "registrationDidNotSignIn": true,
+  "freshLoginOtpRequired": true,
+  "wrongOtpRefused": true,
+  "memberIconColor": "rgb(70, 195, 123)"
+}
