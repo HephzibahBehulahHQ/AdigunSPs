@@ -73,8 +73,6 @@ In the product-account preview, open the **user icon at the top right of Studio*
 
 Open **Project → Account** to open the account panel. Enter your email and password, then choose **Sign in**. To register, enter your details and choose **Create account**; confirm your address using the email before signing in. Select **Forgot password?** below the password field to request a recovery email; open it, set and confirm your new password on the **Reset password** page at `/reset-password`, and return to sign in. Expired recovery links can be replaced by requesting another email.
 
-When creating an account from the guest sign-in form, the email and chosen password are submitted together; confirm the email before signing in. **Keep this project** retains the separate email-first guest-upgrade flow. If registration reports an existing account, use **Forgot password?** or **Resend signup confirmation**; a rejected sign-in never grants access or changes another account.
-
 Guest access lasts four minutes. After it expires, editing pauses; temporary work remains in the current browser tab. Signed-in users can save a cloud copy from the account panel; guest work is temporary and is not uploaded.
 
 The user icon follows Simulation at the far right. Undo, Redo and Simulation use compact icons with hover labels on wide screens. Green indicates signed in; grey indicates guest access. Your saved profile picture replaces the person icon after loading; a missing or failed image uses the person icon. The status dot remains visible. Select a JPG, PNG, or WebP under 3 MB in Account and choose **Save profile** to upload a replacement.

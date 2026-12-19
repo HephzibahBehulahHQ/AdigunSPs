@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-release-2026-12-17",
   "instruction": "Owner explicitly instructed: use my account for review; deploy merge and make live AdigunSPs. Owner review will occur on production. No secure authenticated session was supplied.",
-  "sourceDigest": "419d66b4d488b235c74d95978900843fd8c690f5ab194f9c15317fcc691bed6c",
+  "sourceDigest": "af51fb5d1ec3e3722f308c9f181816772717c0978bb960a3a7bb8e1328132308",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -177,6 +177,6 @@
     "privacy-auth",
     "interactive-owner-review"
   ],
-  "limits": "Pending statuses remain pending. No real login, email delivery, RLS or two-user tests claimed. Client-only registration payload/recovery feedback and header layout follow the explicit owner request. Provider configuration, credentials, database schemas, sessions and billing are unchanged. This exact-source exception is product-local and does not amend canonical gates.",
-  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation, compact Undo/Redo/Simulation icons with hover labels, green signed-in and grey signed-out indicator. Existing auth/session/backend behavior unchanged; normal checks still required. Owner also reported new-account sign-in/registration failure and requested a fix: guest registration from the password form now submits that password with its email, with existing verification and recovery controls retained."
+  "limits": "Pending statuses remain pending. No login, RLS or two-user tests claimed. No auth/provider/credential/schema/billing changes. This exact-source exception is product-local and does not amend canonical gates.",
+  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation, compact Undo/Redo/Simulation icons with hover labels, green signed-in and grey signed-out indicator. Existing auth/session/backend behavior unchanged; normal checks still required."
 }
