@@ -1487,12 +1487,61 @@ test("wide workspace header keeps five brands and native project/command control
   expect(layout.tabs.height).toBe(52);
   expect(layout.left.width).toBe(270);
   expect(layout.right.width).toBe(339);
-  expect(layout.topActions).toBe("none");
-  expect(layout.commandLabels).toEqual(["↶ Undo", "↷ Redo", "▣ Save", "▶ RUN SIMULATION"]);
+  expect(layout.topActions).toBe("flex");
+  const account = page.locator("#accountButton");
+  await expect(account).toBeVisible();
+  const accountBox = await account.boundingBox();
+  expect(accountBox.x).toBeGreaterThanOrEqual(layout.commands.right);
+  expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(1894);
+  await account.click();
+  await expect(page.locator("#modal")).toBeVisible();
+  await page.locator("#modal .modal-close").click();
+  expect(layout.commandLabels).toEqual(["↶", "↷", "▣ Save", "▶"]);
 
   await page.locator('[data-app-menu="project"]').click();
   await page.getByRole("menuitem", { name: "Account", exact: true }).click();
   await expect(page.locator("#modal")).toBeVisible();
+});
+
+test.describe("Product OTP account flow", () => {
+ test.use({ serviceWorkers:"block" });
+ test("product account registration and sign-in each require their own email OTP", async ({ page }) => {
+  const email="otp-registration@example.test",password="Synthetic SPS password 42",memberId=randomUUID();
+  const member={id:memberId,email,is_anonymous:false,email_confirmed_at:new Date().toISOString(),app_metadata:{},user_metadata:{}};
+  const expiry=Math.floor(Date.now()/1000)+3600;
+  const token=[{alg:"HS256",typ:"JWT"},{sub:memberId,aud:"authenticated",role:"authenticated",exp:expiry},{fixture:"not-a-real-server-signature"}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
+  let registered=false,signedIn=false,challenge=null;const requests=[];
+  await page.route("**/runtime-config.js*",async route=>{const response=await route.fetch();const text=await response.text();expect(text).toContain('"productAccount":false');await route.fulfill({response,body:text.replace('"productAccount":false','"productAccount":true')});});
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/user/,route=>signedIn&&route.request().method()==="GET"?route.fulfill({json:member,headers:{"access-control-allow-origin":"*"}}):route.fallback());
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/rpc\/adigun_has_verified_product_session/,route=>route.request().method()==="POST"?route.fulfill({json:signedIn,headers:{"access-control-allow-origin":"*"}}):route.fallback());
+  await page.route("**/api/account",async route=>{
+    const body=route.request().postDataJSON();requests.push(body);
+    if(body.step==="begin"){
+      expect(body.email).toBe(email);expect(body.password).toBe(password);
+      expect(body.mode).toBe(registered?"sign-in":"register");challenge=body.mode;
+      return route.fulfill({json:{step:"verify"}});
+    }
+    expect(body.step).toBe("verify");expect(challenge).not.toBeNull();
+    if(body.code!=="123456")return route.fulfill({status:401,json:{error:"invalid-or-expired-email-code"}});
+    if(challenge==="register"){registered=true;challenge=null;return route.fulfill({json:{step:"registered"}});}
+    signedIn=true;challenge=null;return route.fulfill({json:{step:"signed-in",session:{access_token:token,refresh_token:"synthetic-refresh-only"}}});
+  });
+  await page.reload();
+  await page.locator("#accountButton").click();await page.locator("#accountEmail").fill(email);await page.locator("#accountPassword").fill(password);
+  await page.locator("#accountProductRegister").click();await expect(page.locator("#accountOtp")).toBeVisible();
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","guest");
+  await page.locator("#accountOtp").fill("123456");await page.locator("#accountVerifyOtp").click();
+  await expect(page.locator("#accountFeedback")).toHaveText("Account created. Sign in with your AdigunSPs password.");
+  expect(registered).toBe(true);expect(signedIn).toBe(false);
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","guest");
+  await page.locator("#accountPassword").fill(password);await page.locator("#accountProductSignIn").click();await expect(page.locator("#accountOtp")).toBeVisible();
+  await page.locator("#accountOtp").fill("000000");await page.locator("#accountVerifyOtp").click();
+  await expect(page.locator("#accountFeedback")).toHaveText("That code is incorrect or expired.");expect(signedIn).toBe(false);
+  await page.locator("#accountOtp").fill("123456");await page.locator("#accountVerifyOtp").click();
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","member");
+  await expect(page.locator("#accountButton")).toHaveCSS("color","rgb(70, 195, 123)");
+  expect(requests.map(request=>request.step==="begin"?request.mode:request.step)).toEqual(["register","verify","sign-in","verify","verify"]);
+});
 });
 
 test("global Run action matches the reference simulation label without losing its command", async ({ page }) => {
@@ -1502,7 +1551,9 @@ test("global Run action matches the reference simulation label without losing it
   await expect(run).toHaveAttribute("aria-label","Run simulation");
   await expect(run.locator("span")).toHaveText("Run simulation");
   await expect(run).toHaveCSS("text-transform","uppercase");
-  expect((await run.boundingBox()).width).toBe(210);
+  expect((await run.boundingBox()).width).toBe(44);
+  await expect(run).toHaveAttribute("title", "Run simulation");
+  await expect(run.locator("span")).toBeHidden();
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(page.locator('.toolbar [data-action="run"]')).toHaveAccessibleName("Run");
 });

@@ -17,7 +17,7 @@ assert.match(app, /await accountService.beginProductAccount\(mode,[\s\S]*?accoun
 assert.match(app, /await accountService.verifyProductAccount\(/);
 assert.match(service, /client\.auth\.setSession\(result\.session\)/);
 assert.match(form, /id="accountPassword"[\s\S]*?id="accountSendReset"[\s\S]*?accountAuthText\("forgotPassword"\)/);
-assert.doesNotMatch(form, /accountOtp|one-time-code|sign-in link|Magic Link/i, "main login has no OTP or magic-link flow");
+assert.doesNotMatch(form, /accountOtp|one-time-code|sign-in link|Magic Link/i, "the legacy fallback template contains no inline OTP or magic-link flow");
 assert.match(service, /client\.auth\.signInWithPassword\(\{ email:email\.trim\(\), password \}\)/, "sign-in uses email and password");
 assert.match(service, /client\.auth\.signUp\(\{ email:email\.trim\(\), password,/s, "registration uses email and password");
 assert.match(service, /client\.auth\.resetPasswordForEmail\(email\.trim\(\), redirectTo \? \{ redirectTo \} : undefined\)/, "recovery uses Supabase password reset email");
@@ -44,3 +44,5 @@ assert.match(cloudSaveHandler, /reportValidity\(\)/, "blank cloud names are reje
 assert.match(cloudSaveHandler, /saveCloudProject[\s\S]*loadCloudProjectList/, "successful writes refresh the cloud listing");
 
 assert.doesNotMatch(app, /latest\?\.version \|\| 0/, "cloud list does not fabricate version zero when version metadata is absent");
+
+assert.match(readFileSync(".github/workflows/deploy-pages.yml", "utf8"), /ADIGUN_PRODUCT_ACCOUNT: "true"/, "production explicitly enables its own OTP account service");

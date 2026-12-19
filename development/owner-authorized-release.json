@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-release-2026-12-17",
   "instruction": "Owner explicitly instructed: use my account for review; deploy merge and make live AdigunSPs. Owner review will occur on production. No secure authenticated session was supplied.",
-  "sourceDigest": "44227cd33d6478fa4b3ae98fbc3d7476f4d5e9854c6933d4b59f0b43c56a7b9a",
+  "sourceDigest": "bb3bff3524a86441d18442fcb786b42797f8b19c4b749337a27229c06878ccbe",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -177,6 +177,6 @@
     "privacy-auth",
     "interactive-owner-review"
   ],
-  "limits": "Pending statuses remain pending. No login, RLS or two-user tests claimed. No auth/provider/credential/schema/billing changes. This exact-source exception is product-local and does not amend canonical gates.",
-  "followUpAuthorization": "Owner explicitly instructed immediate restoration of the five existing corporate brand links; merge/deploy approved. Optional new-tab navigation does not supply a required runtime dependency."
+  "limits": "Canonical pending statuses remain pending. No real email delivery/login, RLS or two-user tests claimed. Existing product-local Worker/OTP/RPC implementation is retained unchanged; production frontend now selects it. No provider secrets, database schemas, billing or other repositories are modified. Existing legacy sessions may need product-verified sign-in; saved project data is retained. The older SDK flow remains available only for builds with productAccount disabled. This scoped exception does not amend canonical gates.",
+  "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation; compact Undo/Redo/Simulation icons with hover labels; green signed-in and grey signed-out indicator. Owner then explicitly required the existing product-local OTP service for both registration and every sign-in, matching EplanAI: registration verifies OTP but never logs in; sign-in requires another OTP."
 }

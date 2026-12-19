@@ -1,6 +1,6 @@
 {
-  "scope": "Static ownership/implementation audit of the ENABLED direct-Supabase fallback, not just the conditional Worker flow. No live credentials/data/provider settings used.",
-  "enabledConfig": "productAccount:false in actual public production config; actual private config checked separately with redacted booleans.",
+  "scope": "Static ownership audit of the retained development direct-Supabase fallback. Production now explicitly selects the product-local OTP Worker; this is not live email/account/privacy certification.",
+  "enabledConfig": "Production publisher builds productAccount:true for the existing own /api/account Worker. The public pre-change baseline was false; the release receipt must verify the published flag. Development defaults retain false.",
   "client": "src/account.js",
   "sdkAndSchema": "src/supabase-client.js creates own vendored SDK client with db.schema=adigunsps; validates configured product URL and rejects recognizable server-secret keys.",
   "managedOperations": [
