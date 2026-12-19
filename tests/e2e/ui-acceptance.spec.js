@@ -1511,7 +1511,7 @@ test.describe("Product OTP account flow", () => {
   const expiry=Math.floor(Date.now()/1000)+3600;
   const token=[{alg:"HS256",typ:"JWT"},{sub:memberId,aud:"authenticated",role:"authenticated",exp:expiry},{fixture:"not-a-real-server-signature"}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
   let registered=false,signedIn=false,challenge=null;const requests=[];
-  await page.route("**/runtime-config.js*",async route=>{const response=await route.fetch();const text=await response.text();expect(text).toContain('"productAccount":false');await route.fulfill({response,body:text.replace('"productAccount":false','"productAccount":true')});});
+  await page.route("**/runtime-config.js*",async route=>{const response=await route.fetch();const text=await response.text();expect(text).toContain('"productAccount":false');expect(text).toContain('"productAccountForm":false');await route.fulfill({response,body:text.replace('"productAccountForm":false','"productAccountForm":true')});});
   await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/user/,route=>signedIn&&route.request().method()==="GET"?route.fulfill({json:member,headers:{"access-control-allow-origin":"*"}}):route.fallback());
   await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/rpc\/adigun_has_verified_product_session/,route=>route.request().method()==="POST"?route.fulfill({json:signedIn,headers:{"access-control-allow-origin":"*"}}):route.fallback());
   await page.route("**/api/account",async route=>{

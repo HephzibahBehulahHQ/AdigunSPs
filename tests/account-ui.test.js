@@ -45,4 +45,7 @@ assert.match(cloudSaveHandler, /saveCloudProject[\s\S]*loadCloudProjectList/, "s
 
 assert.doesNotMatch(app, /latest\?\.version \|\| 0/, "cloud list does not fabricate version zero when version metadata is absent");
 
-assert.match(readFileSync(".github/workflows/deploy-pages.yml", "utf8"), /ADIGUN_PRODUCT_ACCOUNT: "true"/, "production explicitly enables its own OTP account service");
+assert.match(readFileSync(".github/workflows/deploy-pages.yml", "utf8"), /ADIGUN_PRODUCT_ACCOUNT_FORM: "true"/, "production explicitly enables its own OTP account form");
+
+assert.match(app,/const productAccountFormEnabled = productAccountEnabled \|\| globalThis\.ADIGUN_RUNTIME_CONFIG\?\.productAccountForm === true/);
+assert.match(readFileSync(".github/workflows/deploy-pages.yml", "utf8"), /ADIGUN_PRODUCT_ACCOUNT: "false"/, "the established cached/offline session policy remains unchanged");

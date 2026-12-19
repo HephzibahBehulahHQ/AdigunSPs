@@ -1,6 +1,6 @@
 {
-  "scope": "Static ownership audit of the retained development direct-Supabase fallback. Production now explicitly selects the product-local OTP Worker; this is not live email/account/privacy certification.",
-  "enabledConfig": "Production publisher builds productAccount:true for the existing own /api/account Worker. The public pre-change baseline was false; the release receipt must verify the published flag. Development defaults retain false.",
+  "scope": "Static ownership audit: production uses the product-local OTP Worker for interactive forms; existing SDK cached/offline session restoration remains unchanged. This is not live email/account/privacy certification.",
+  "enabledConfig": "Production publisher builds productAccountForm:true and retains productAccount:false to preserve cached/offline session policy. Development defaults keep both false. Fresh form sign-in requires product verification after OTP; the release receipt must verify both published flags.",
   "client": "src/account.js",
   "sdkAndSchema": "src/supabase-client.js creates own vendored SDK client with db.schema=adigunsps; validates configured product URL and rejects recognizable server-secret keys.",
   "managedOperations": [
