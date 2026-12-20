@@ -5,6 +5,7 @@ import { connectElectricalTerminals, createElectricalComponent } from "../../src
 
 const test = base.extend({ startInStudio:[true, { option:true }],memberIdentity:[false,{option:true}] });
 const memberTest=test.extend({memberIdentity:[true,{option:true}]});
+const controlledMemberIds = new WeakMap();
 
 const viewportCases = [
   { width: 1894, height: 704, minBoardHeight: 300 },
@@ -37,6 +38,7 @@ test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
     user_metadata: {},
     created_at: new Date().toISOString(),
   };
+  controlledMemberIds.set(page, user.id);
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const session = {
@@ -1381,12 +1383,13 @@ memberTest("opening a palette result uses the latest saved project and cannot re
     await writer.route("**/project-store-fixture", (route) => route.fulfill({
       contentType:"text/html", body:"<!doctype html><title>Second project tab</title>"
     }));
+    await writer.addInitScript(ownerId => { window.__controlledStoreOwner = ownerId; }, controlledMemberIds.get(page));
     await writer.goto(new URL("/project-store-fixture", page.url()).href);
     const fixture = { id:"shared-local-project", name:"Saved before search", editorType:"LD", rungs:[], tags:[],
       io:{ inputs:[], outputs:[] }, initialState:{} };
     const deleted = { ...fixture, id:"deleted-local-project", name:"Project removed in another tab" };
     await writer.evaluate(async (projects) => {
-      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       for (const project of projects) await store.save(project);
     }, [fixture, deleted]);
     const search = async (name) => {
@@ -1399,13 +1402,13 @@ memberTest("opening a palette result uses the latest saved project and cannot re
     const stale = await search(fixture.name);
     const updated = { ...fixture, name:"Saved in the second tab", properties:{ version:"2" } };
     await writer.evaluate(async (project) => {
-      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.save(project);
     }, updated);
     await stale.click();
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const record = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return { project:await store.get(id), revisions:(await store.history(id)).length };
     }, fixture.id);
     expect(record.project).toMatchObject({ name:updated.name, properties:{ version:"2" } });
@@ -1414,14 +1417,14 @@ memberTest("opening a palette result uses the latest saved project and cannot re
 
     const removed = await search(deleted.name);
     await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.remove(id);
     }, deleted.id);
     await removed.click();
     await expect(page.locator("#toast")).toContainText("Saved project is no longer available");
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const missing = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return await store.get(id);
     }, deleted.id);
     expect(missing).toBeUndefined();
