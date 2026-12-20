@@ -3465,16 +3465,7 @@ memberTest("saved projects repair overlapping schematic components when reopened
       inputStates:{}
     }
   };
-  await page.evaluate((saved)=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open("adigunsps-local.v2."+encodeURIComponent("adigunsps-recent-projects.user:"+encodeURIComponent(JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token")).user.id)),1);
-    request.onerror=()=>reject(request.error);
-    request.onsuccess=()=>{
-      const database=request.result,transaction=database.transaction("projects","readwrite");
-      transaction.objectStore("projects").put(saved);
-      transaction.oncomplete=()=>{database.close();resolve(true);};
-      transaction.onerror=()=>{database.close();reject(transaction.error);};
-    };
-  }),project);
+  await page.evaluate(async saved=>{const {store}=await import("/src/store.js");await store.save(saved);},project);
   await page.keyboard.press("Control+k");
   await page.locator("#paletteSearch").fill("Saved overlap recovery fixture");
   await page.locator("#paletteResults .palette-command").filter({hasText:name}).click();
@@ -3489,15 +3480,7 @@ memberTest("saved projects repair overlapping schematic components when reopened
   await expect(wire).toHaveAttribute("d",/L560 500/);
   const a=await first.boundingBox(),b=await second.boundingBox();
   expect(a.x+a.width+12<=b.x||b.x+b.width+12<=a.x||a.y+a.height+12<=b.y||b.y+b.height+12<=a.y,"saved project components open without overlapping").toBe(true);
-  const persisted=await page.evaluate((id)=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open("adigunsps-local.v2."+encodeURIComponent("adigunsps-recent-projects.user:"+encodeURIComponent(JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token")).user.id)),1);
-    request.onerror=()=>reject(request.error);
-    request.onsuccess=()=>{
-      const database=request.result,transaction=database.transaction("projects","readonly"),query=transaction.objectStore("projects").get(id);
-      query.onsuccess=()=>{database.close();resolve(query.result);};
-      query.onerror=()=>{database.close();reject(query.error);};
-    };
-  }),project.id);
+  const persisted=await page.evaluate(async id=>{const {store}=await import("/src/store.js");return store.get(id);},project.id);
   expect(persisted.electrical.components.find((item)=>item.id==="saved-h1").x).not.toBe(320);
   expect(persisted.electrical.wires[0]).toEqual(project.electrical.wires[0]);
 });
