@@ -171,3 +171,21 @@ body[data-theme="light"] .left-sidebar,body[data-theme="light"] .right-sidebar{b
 #modal.account-form-popup .modal-head,.account-save-dialog .modal-head{position:sticky;top:0;z-index:2;background:var(--panel,#0b1c29)}
 .account-save-dialog .field input:not([type=checkbox]),.account-save-dialog select{width:100%;min-width:0;box-sizing:border-box}
 .account-save-dialog [type=checkbox]{width:auto}
+
+/* Compact account presentation; native workspace and other dialogs retain their layout. */
+#modal.account-form-popup{width:min(440px,calc(100vw - 32px));max-height:90dvh;border-radius:12px;background:var(--panel);color:var(--text)}
+#modal.account-form-popup::backdrop{background:rgb(4 12 23 / 80%);backdrop-filter:none}
+#modal.account-form-popup .modal-head{padding:24px 24px 0;border-bottom:0;gap:12px}
+#modal.account-form-popup .modal-head h2{margin:0;font-size:24px;line-height:1.25;font-weight:700}
+#modal.account-form-popup .modal-body{padding:0 24px 24px}
+#modal.account-form-popup .account-sign-in-guide{margin:22px 0 18px;font-size:16px;line-height:1.4}
+#modal.account-form-popup .field{font-size:16px;color:var(--text);gap:8px;margin-block:0 12px}
+#modal.account-form-popup input:not([type=checkbox]){width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px;border-radius:6px}
+#modal.account-form-popup .field:has([type=checkbox]){display:flex;align-items:flex-start;font-size:12px;line-height:1.4}
+#modal.account-form-popup input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;accent-color:#d4af37}
+#modal.account-form-popup .modal-actions{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+#modal.account-form-popup button:not(.modal-close){max-width:100%;white-space:normal;min-height:38px;padding:8px 14px;border:1px solid var(--line);border-radius:5px;font-weight:600;background:var(--panel2);color:var(--text)}
+#modal.account-form-popup button.primary{background:#d4af37;border-color:#d4af37;color:#0b1220}
+#modal.account-form-popup #accountClose{background:var(--panel2);border-color:var(--line);color:var(--text)}
+#modal.account-form-popup .text-link{margin:0;padding:8px 14px;text-decoration:none}
+#modal.account-form-popup #accountGuestExport{margin-top:12px}

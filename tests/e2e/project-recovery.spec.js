@@ -19,7 +19,7 @@ async function useOfflineMember(page, context) {
       is_anonymous:false, app_metadata:{}, user_metadata:{}, created_at:new Date().toISOString()
     };
     localStorage.setItem(`sb-${projectRef}-auth-token`, JSON.stringify({
-      access_token:"local-offline-test-token", refresh_token:"local-offline-test-refresh",
+      access_token:[{alg:"HS256",typ:"JWT"},{sub:user.id,role:"authenticated",aud:"authenticated",is_anonymous:false,session_id:"00000000-0000-4000-8000-000000000003",exp:Math.floor(Date.now()/1000)+3600},{fixture:true}].map(part=>btoa(JSON.stringify(part)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_")).join("."), refresh_token:"local-offline-test-refresh",
       token_type:"bearer", expires_at:Math.floor(Date.now() / 1000) + 3600, user
     }));
     localStorage.setItem("adigun-safety-seen", "true");

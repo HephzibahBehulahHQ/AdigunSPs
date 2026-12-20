@@ -29,7 +29,7 @@
 
 1. Open AdigunSPs.
 2. Guest access ends after four minutes; editing pauses, preserving temporary work.
-3. **User icon** / **Project → Account**: email and password to sign in or **Create account**. Email OTP required. **Forgot password?**: recovery.
+3. **User icon** / **Project → Account**: compact email and password panel: **Sign in**, **Create account**, or **Forgot password?**. Email OTP required. **Close** returns to the Studio.
 
 
 Header icons: Undo, Redo, RUN SIMULATION; hover for labels.
@@ -217,3 +217,8 @@ Language/theme persist. Guide opens references; Contact expands links. FBD outli
 `?cinema=1`: native hold/latch lesson, predictions/reset, film/preferences/credits; Escape closes panels.
 
 Guest transfer needs consent before sign-in and confirmation afterward. Export a file first if needed.
+
+
+### Verified session lifecycle
+
+Private views lock during verification. **Sign out** retires the matching SDK session and product access; another account stays intact. [Details](user-guide.md#verified-session-lifecycle).

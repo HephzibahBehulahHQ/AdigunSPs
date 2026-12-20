@@ -5,6 +5,7 @@ import { connectElectricalTerminals, createElectricalComponent } from "../../src
 
 const test = base.extend({ startInStudio:[true, { option:true }],memberIdentity:[false,{option:true}] });
 const memberTest=test.extend({memberIdentity:[true,{option:true}]});
+const controlledMemberIds = new WeakMap();
 
 const viewportCases = [
   { width: 1894, height: 704, minBoardHeight: 300 },
@@ -37,10 +38,11 @@ test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
     user_metadata: {},
     created_at: new Date().toISOString(),
   };
+  controlledMemberIds.set(page, user.id);
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const session = {
-    access_token: "adigunsps-e2e-access-token",
+    access_token:[{alg:"HS256",typ:"JWT"},{sub:user.id,role:"authenticated",aud:"authenticated",is_anonymous:user.is_anonymous,session_id:"00000000-0000-4000-8000-000000000003",exp:Math.floor(now/1000)+3600},{fixture:true}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join("."),
     token_type: "bearer",
     expires_in: 3600,
     expires_at: Math.floor(now / 1000) + 3600,
@@ -63,6 +65,9 @@ test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
     const path = new URL(request.url()).pathname;
     if (path === "/auth/v1/signup") return route.fulfill({ json:session, headers });
     if (path === "/auth/v1/user") return route.fulfill({ json:user, headers });
+    if(path==="/rest/v1/rpc/adigun_session_info")return route.fulfill({json:memberIdentity?{userId:user.id,sessionEpoch:"00000000-0000-4000-8000-000000000003",serverNow:Date.now(),expiresAt:Date.now()+3600000}:null,headers});
+    if(path==="/rest/v1/rpc/adigun_revoke_product_session")return route.fulfill({json:true,headers});
+    if(path==="/auth/v1/logout")return route.fulfill({json:{},headers});
     if(path==="/rest/v1/rpc/adigun_has_verified_product_session")return route.fulfill({json:memberIdentity,headers});
     if(path==="/rest/v1/adigun_profiles")return route.fulfill({json:{user_id:user.id,display_name:"",avatar_path:null},headers});
     if (path === "/rest/v1/rpc/adigun_ensure_guest_session") {
@@ -1378,12 +1383,13 @@ memberTest("opening a palette result uses the latest saved project and cannot re
     await writer.route("**/project-store-fixture", (route) => route.fulfill({
       contentType:"text/html", body:"<!doctype html><title>Second project tab</title>"
     }));
+    await writer.addInitScript(ownerId => { window.__controlledStoreOwner = ownerId; }, controlledMemberIds.get(page));
     await writer.goto(new URL("/project-store-fixture", page.url()).href);
     const fixture = { id:"shared-local-project", name:"Saved before search", editorType:"LD", rungs:[], tags:[],
       io:{ inputs:[], outputs:[] }, initialState:{} };
     const deleted = { ...fixture, id:"deleted-local-project", name:"Project removed in another tab" };
     await writer.evaluate(async (projects) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       for (const project of projects) await store.save(project);
     }, [fixture, deleted]);
     const search = async (name) => {
@@ -1396,13 +1402,13 @@ memberTest("opening a palette result uses the latest saved project and cannot re
     const stale = await search(fixture.name);
     const updated = { ...fixture, name:"Saved in the second tab", properties:{ version:"2" } };
     await writer.evaluate(async (project) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.save(project);
     }, updated);
     await stale.click();
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const record = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return { project:await store.get(id), revisions:(await store.history(id)).length };
     }, fixture.id);
     expect(record.project).toMatchObject({ name:updated.name, properties:{ version:"2" } });
@@ -1411,14 +1417,14 @@ memberTest("opening a palette result uses the latest saved project and cannot re
 
     const removed = await search(deleted.name);
     await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.remove(id);
     }, deleted.id);
     await removed.click();
     await expect(page.locator("#toast")).toContainText("Saved project is no longer available");
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const missing = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const ownerId=window.__controlledStoreOwner;if(!ownerId)throw new Error("Missing controlled member identity");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return await store.get(id);
     }, deleted.id);
     expect(missing).toBeUndefined();
@@ -1514,12 +1520,13 @@ test.describe("Product OTP account flow", () => {
  test("product account registration and sign-in each require their own email OTP", async ({ page }) => {
   const email="otp-registration@example.test",password="Synthetic SPS password 42",memberId=randomUUID();
   const member={id:memberId,email,is_anonymous:false,email_confirmed_at:new Date().toISOString(),app_metadata:{},user_metadata:{}};
-  const expiry=Math.floor(Date.now()/1000)+3600;
-  const token=[{alg:"HS256",typ:"JWT"},{sub:memberId,aud:"authenticated",role:"authenticated",exp:expiry},{fixture:"not-a-real-server-signature"}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
+  const sessionEpoch=randomUUID(),expiry=Math.floor(Date.now()/1000)+3600;
+  const token=[{alg:"HS256",typ:"JWT"},{sub:memberId,aud:"authenticated",role:"authenticated",session_id:sessionEpoch,exp:expiry},{fixture:"not-a-real-server-signature"}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
   let registered=false,signedIn=false,challenge=null;const requests=[];
   await page.route("**/runtime-config.js*",async route=>{const response=await route.fetch();const text=await response.text();expect(text).toContain('"productAccount":false');expect(text).toContain('"productAccountForm":false');await route.fulfill({response,body:text.replace('"productAccountForm":false','"productAccountForm":true')});});
   await page.route(/https:\/\/[^/]+\.supabase\.co\/auth\/v1\/user/,route=>signedIn&&route.request().method()==="GET"?route.fulfill({json:member,headers:{"access-control-allow-origin":"*"}}):route.fallback());
   await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/rpc\/adigun_has_verified_product_session/,route=>route.request().method()==="POST"?route.fulfill({json:signedIn,headers:{"access-control-allow-origin":"*"}}):route.fallback());
+  await page.route(/https:\/\/[^/]+\.supabase\.co\/rest\/v1\/rpc\/adigun_session_info/,route=>route.fulfill({json:signedIn?{userId:memberId,sessionEpoch,serverNow:Date.now(),expiresAt:expiry*1000}:null,headers:{"access-control-allow-origin":"*"}}));
   await page.route("**/api/account",async route=>{
     const body=route.request().postDataJSON();requests.push(body);
     if(body.step==="begin"){

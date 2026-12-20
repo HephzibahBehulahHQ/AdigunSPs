@@ -12,7 +12,7 @@ assert.ok(formStart >= 0 && formEnd > formStart, "account form template exists")
 const form = app.slice(formStart, formEnd);
 assert.match(form, /id="accountEmail"/);
 assert.match(app, /const productForm = productAccountCodePending[\s\S]*?id="accountOtp"[^>]*autocomplete="one-time-code"/);
-assert.match(app, /productAccountEnabled[\s\S]*?await accountService.hasVerifiedProductSession\(\)/);
+assert.match(app,/await accountService\.verifySession\(user/);
 assert.match(app, /await accountService.beginProductAccount\(mode,[\s\S]*?accountPassword/);
 assert.match(app, /await accountService.verifyProductAccount\(/);
 assert.match(service, /client\.auth\.setSession\(result\.session\)/);
