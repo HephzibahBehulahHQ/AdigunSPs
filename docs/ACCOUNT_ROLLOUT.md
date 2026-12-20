@@ -33,3 +33,16 @@ Logout retires the matching envelope before any fallible SDK session/refresh loo
 Actual Chromium on the candidate advances the client clock to make its JWT nearly expired, disables networking, and verifies logout removes the SDK credential-key presence without a refresh request, blanks both tabs, and remains locked on reconnect/reload. The journey also passes delayed A Auth401 after B verification, named dirty native project/rung restoration only after fresh same-epoch foreground verification, and owner-only pending profile fields/files. Ordinary browser autosave/history is retained, but its completion no longer overwrites Unsaved changes with the misleading generic Saved locally label for explicit destinations. Existing physical-offline-new-document and separate registration/sign-in OTP acceptance assertions remain intact and pass. These controlled tests are not hosted two-account certification.
 
 Native browser/file writers and each device-store instance also capture the verified authority generation, not merely the device namespace. Same-UID/new-epoch SDK sign-in events clear the previous view; same-owner/same-epoch refresh hints do not impersonate a new login. Hints never grant authority. A matching existing verified B receiving an unrelated SDK sign-out notification is suspended and checked against the real server, rather than losing its newer credentials. Remote product revocation runs outside the SDK transition lock and is still attempted if local cleanup fails.
+
+### Compact account panel review — 20 December 2026
+
+The account panel follows the owner's compact CabinLighting reference: product
+heading, short sign-in guidance and a centred form, without the old in-panel
+corporate banner. Existing account, project, recovery and logout handlers remain.
+ROOT reviewed the actual desktop and German mobile captures. The maintained
+native journey verifies mobile bounds in EN/DE/YO/PCM before running its existing
+owner/session/SDK checks. All four locale bounds and the controlled native journey
+passed; the full repository test suite and production-mode static build passed.
+The existing explicit bounded account-release policy is retained. No canonical
+privacy, hosted two-owner, Storage, profile or translation acceptance is certified.
+Cached/offline policy and production account-form flags remain unchanged.
