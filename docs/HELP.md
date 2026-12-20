@@ -222,4 +222,3 @@ Guest transfer needs consent before sign-in and confirmation afterward. Export a
 ### Verified session lifecycle
 
 Private views lock during verification. **Sign out** retires the matching SDK session and product access; another account stays intact. [Details](user-guide.md#verified-session-lifecycle).
-
