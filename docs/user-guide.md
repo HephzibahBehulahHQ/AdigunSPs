@@ -441,3 +441,14 @@ The Studio verifies the signed-in account and this product's server session befo
 **Sign out** immediately clears the visible workspace and private lists. The app stops its supported SDK refresh, removes the matching persisted SDK session even when the network logout fails, and requests revocation of only the captured product session. A newer account opened in another tab is retained. Browser and native-file saves remain separate from cloud saves; explicit file opening is permitted. Browser storage must be available for a durable private-session denial.
 
 Existing SDK sessions are retained only after the provider verifies them. Logout retires matching browser SDK credentials before a near-expiry session can try to refresh; another account's newer login is retained. Browser policy that prevents removal is reported, not presented as confirmed erasure. On returning from another tab, the same verified owner and server session may resume the locked native draft and its dirty state; simulation stays stopped. A different login never receives that draft. Pending profile names/photos remain only in the current document's verified-owner draft and are uploaded only by **Save profile**. Ordinary browser autosave/history preserves recovery; it does not mark new edits as explicitly saved to cloud or a native file.
+
+
+### Compact account panel
+
+Account opens a centred panel over the native Studio. Its product heading and
+compact email/password form replace the old in-panel corporate banner; corporate
+identity remains in the workspace header. Sign in, Create account, Forgot password,
+Show password, guest export and existing verified-account project actions keep their
+existing behaviour. Close or the dialog's close icon dismisses the panel; account
+authority and project access still depend on the verified session. The panel follows
+the selected theme and the four existing interface languages.
