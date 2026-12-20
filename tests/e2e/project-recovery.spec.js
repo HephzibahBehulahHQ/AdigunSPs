@@ -17,7 +17,7 @@ async function useOfflineMember(page, context) {
     }));
     localStorage.setItem("adigun-safety-seen", "true");
   });
-  await context.setOffline(true);
+  // Each test verifies its member online before entering a physical offline phase.
 }
 
 const mixedOutputs = ["Ready", "Signal", "Permit", "Lamp"];
@@ -87,6 +87,7 @@ for (const { mode, logic, hmi, mixed } of [
     try {
       await page.goto("/?offline-program=author#studio", { waitUntil: "domcontentloaded" });
       await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
       const name = `${mixed ? "Mixed-language" : hmi ? "HMI" : mode} offline round-trip`;
       const project = { name, editorType: mode, rungs: [], initialState: { Start: false },
         tags: [{ name: "Start", type: "BOOL", role: "input" }, { name: "Lamp", type: "BOOL", role: "output" }],
@@ -182,9 +183,11 @@ for (const { mode, logic, hmi, mixed } of [
       await expect.poll(() => savedIds(page)).toHaveLength(1);
       const [originalId] = await savedIds(page);
 
+      await context.setOffline(false); // Fresh document must verify membership before private recovery.
       const reopened = await context.newPage();
       await reopened.goto("/?offline-program=reopen#studio", { waitUntil: "domcontentloaded" });
       await expect(reopened.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+      await context.setOffline(true);
       await reopened.locator("#projectMenu").click();
       await reopened.locator(`[data-open="${originalId}"]`).click();
       await expect(reopened.locator("#projectTitle")).toHaveText(name);
@@ -206,12 +209,13 @@ for (const { mode, logic, hmi, mixed } of [
   });
 }
 
-test("a verified fixture member can reopen and restore its scoped project with offline transport", async ({ page, context }) => {
+test("a verified fixture member can recover offline after online verification of each document", async ({ page, context }) => {
   test.setTimeout(60_000);
   await useOfflineMember(page, context);
   try {
     await page.goto("/?offline-project=author#studio", { waitUntil:"domcontentloaded" });
     await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
     const name = "Offline recovery exercise";
     const project = {
       name, editorType:"LD",
@@ -231,9 +235,11 @@ test("a verified fixture member can reopen and restore its scoped project with o
       return saved?.rungs[0].comment;
     }, name)).toBe("Edited offline");
 
+    await context.setOffline(false); // Re-authenticated fixture transport, not offline login.
     const reopened = await context.newPage();
     await reopened.goto("/?offline-project=recovery#studio", { waitUntil:"domcontentloaded" });
     await expect(reopened.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
     await reopened.locator("#projectMenu").click();
     await reopened.locator("[data-open]").filter({ hasText:name }).click();
     const reopenedComment = reopened.getByRole("textbox", { name:"Rung comment" });
@@ -321,6 +327,7 @@ test("snapshot comparison displays separated ST edits with independent line numb
   await useOfflineMember(page, context);
   await page.goto("/?offline-project=diff#studio", { waitUntil:"domcontentloaded" });
   await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
   const id = await page.evaluate(async () => {
     const { store } = await import("/src/store.js");
     const id = crypto.randomUUID();
@@ -342,6 +349,7 @@ test("local snapshot history records which revision was restored or copied", asy
   await useOfflineMember(page, context);
   await page.goto("/?offline-project=history#studio", { waitUntil:"domcontentloaded" });
   await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
   const { id, copy } = await page.evaluate(async () => {
     const { store } = await import("/src/store.js");
     const id = crypto.randomUUID();
@@ -371,11 +379,13 @@ test("local project metadata edits preserve saves from another tab", async ({ pa
   const writer = await context.newPage();
   try {
     await page.goto("/?offline-project=metadata#studio", { waitUntil:"domcontentloaded" });
-    await writer.goto("/?offline-project=metadata-writer", { waitUntil:"domcontentloaded" });
+    await writer.goto("/?offline-project=metadata-writer#studio", { waitUntil:"domcontentloaded" });
+    await expect(writer.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
     await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
+    await context.setOffline(true);
     const id = "local-metadata-fixture", name = "Shared local metadata fixture";
     await writer.evaluate(async ({ id, name }) => {
-      const module=await import("/src/store.js");const cached=JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token"));const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const {store}=await import("/src/store.js");
       await store.save({ id, name, editorType:"LD",
         tags:[{ name:"Start", type:"BOOL", role:"input" }, { name:"Lamp", type:"BOOL", role:"output" }],
         io:{ inputs:["Start"], outputs:["Lamp"] }, initialState:{},
@@ -511,4 +521,23 @@ test("local project writes and recovery snapshots commit together", async ({ pag
     newestSnapshotMatchesSavedVersion:true,
     deleted:true
   });
+});
+
+test("physically offline reload cannot authenticate a cached member or reveal its private project", async ({page,context})=>{
+  await useOfflineMember(page,context);
+  await page.goto("/?offline-project=verified-before-disconnect#studio");
+  await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","member");
+  await page.evaluate(async()=>{const {store}=await import("/src/store.js");await store.save({id:"private-offline-A",name:"A private offline fixture",editorType:"LD",tags:[],rungs:[],io:{inputs:[],outputs:[]},initialState:{}});});
+  // Remove all simulated provider replies before disconnecting. A new document must
+  // never turn a cached token into a newly verified private session without a server.
+  await context.unrouteAll({behavior:"wait"});
+  await context.setOffline(true);
+  const disconnected=await context.newPage();
+  try{
+    await disconnected.goto("/?offline-project=unverified-new-document#studio",{waitUntil:"domcontentloaded"});
+    await disconnected.waitForFunction(()=>["account-required","unavailable"].includes(document.querySelector("#accountButton")?.dataset.accountState));
+    await expect(disconnected.locator("#projectTitle")).toHaveText("Untitled project");
+    await expect(disconnected.getByText("A private offline fixture",{exact:true})).toHaveCount(0);
+    expect(await disconnected.locator(".workspace").evaluate(element=>element.inert)).toBe(true);
+  }finally{await disconnected.close();}
 });
