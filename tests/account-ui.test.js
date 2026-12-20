@@ -37,11 +37,9 @@ assert.doesNotMatch(app, /accountUpgradeEmail|accountPasswordVisibility|accountS
 console.log("Password account UI, custom-domain callbacks, recovery route, guest-preservation, and locale checks passed.");
 
 
-assert.match(app, /id="accountCloudProjectName"[^>]*maxlength="120"[^>]*required/);
-const cloudSaveHandler = app.slice(app.indexOf('$("#accountCloudSave")?.addEventListener'), app.indexOf('$("#accountCloudRefresh")?.addEventListener'));
-assert.doesNotMatch(cloudSaveHandler, /prompt\(/, "cloud naming works without native browser prompts");
-assert.match(cloudSaveHandler, /reportValidity\(\)/, "blank cloud names are rejected before saving");
-assert.match(cloudSaveHandler, /saveCloudProject[\s\S]*loadCloudProjectList/, "successful writes refresh the cloud listing");
+assert.doesNotMatch(app,/id="accountCloudProjectName"/,"account and native save share one actual name field");
+assert.match(app,/accountCloudSave[\s\S]*manualProjectSave\(serializeProject\(\),"cloud"\)/,"account cloud action delegates to the same explicit native Save flow");
+const manualSave=readFileSync("src/manual-save.js","utf8");assert.match(manualSave,/data-destination/);assert.match(manualSave,/showSaveFilePicker/);assert.match(manualSave,/durable:false/);
 
 assert.doesNotMatch(app, /latest\?\.version \|\| 0/, "cloud list does not fabricate version zero when version metadata is absent");
 

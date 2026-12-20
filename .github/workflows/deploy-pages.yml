@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -98,6 +100,8 @@ jobs:
     steps:
       - name: Check out the release source
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Download the validated build
         uses: actions/download-artifact@v4
         with:
@@ -107,6 +111,11 @@ jobs:
         run: test -s dist/.well-known/hb-product.json
       - name: Verify the worker asset release
         run: test "$(cat dist/release-sha.txt)" = "$GITHUB_SHA"
+      - name: Reject stale production source
+        shell: bash
+        run: |
+          CURRENT_MAIN="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$CURRENT_MAIN" = "$GITHUB_SHA"
       - name: Deploy to the AdigunSPs production Worker
         uses: cloudflare/wrangler-action@v4
         with:

@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { ADIGUN_SUPABASE_PROJECT_REF } from "../../src/supabase-client.js";
 import { connectElectricalTerminals, createElectricalComponent } from "../../src/electrical.js";
 
-const test = base.extend({ startInStudio:[true, { option:true }] });
+const test = base.extend({ startInStudio:[true, { option:true }],memberIdentity:[false,{option:true}] });
+const memberTest=test.extend({memberIdentity:[true,{option:true}]});
 
 const viewportCases = [
   { width: 1894, height: 704, minBoardHeight: 300 },
@@ -24,13 +25,13 @@ async function cycleLanguage(page) {
   await page.locator('#contextMenu [role="menuitem"]').last().click();
 }
 
-test.beforeEach(async ({ page, startInStudio }) => {
+test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
   const user = {
     id: randomUUID(),
     aud: "authenticated",
     role: "authenticated",
     email: "",
-    is_anonymous: true,
+    is_anonymous: !memberIdentity,
     app_metadata: { provider: "anonymous", providers: ["anonymous"] },
     user_metadata: {},
     created_at: new Date().toISOString(),
@@ -61,6 +62,8 @@ test.beforeEach(async ({ page, startInStudio }) => {
     const path = new URL(request.url()).pathname;
     if (path === "/auth/v1/signup") return route.fulfill({ json:session, headers });
     if (path === "/auth/v1/user") return route.fulfill({ json:user, headers });
+    if(path==="/rest/v1/rpc/adigun_has_verified_product_session")return route.fulfill({json:memberIdentity,headers});
+    if(path==="/rest/v1/adigun_profiles")return route.fulfill({json:{user_id:user.id,display_name:"",avatar_path:null},headers});
     if (path === "/rest/v1/rpc/adigun_ensure_guest_session") {
       return route.fulfill({
         headers,
@@ -84,6 +87,7 @@ test.beforeEach(async ({ page, startInStudio }) => {
   });
   if (!startInStudio) return;
   await page.goto("/#studio");
+  if(memberIdentity){await page.waitForFunction(()=>document.querySelector("#accountButton").dataset.accountState==="member");if(await page.locator("#modal").evaluate(d=>d.open))await page.locator("#modal .modal-close").click();return;}
   const welcomeContinue = page.locator("#welcomeContinue");
   await expect(welcomeContinue).toBeVisible();
   await expect(page.locator("#modal")).toHaveAccessibleName(/AdigunSPs/i);
@@ -1366,7 +1370,7 @@ test("PLCopen SFC sequence round-trips step actions, conditions, and the initial
   await expect(ready).toHaveClass(/active/);
 });
 
-test("opening a palette result uses the latest saved project and cannot restore a deleted one", async ({ page }) => {
+memberTest("opening a palette result uses the latest saved project and cannot restore a deleted one", async ({ page }) => {
   const writer = await page.context().newPage();
   try {
     await writer.route("**/project-store-fixture", (route) => route.fulfill({
@@ -1377,7 +1381,7 @@ test("opening a palette result uses the latest saved project and cannot restore 
       io:{ inputs:[], outputs:[] }, initialState:{} };
     const deleted = { ...fixture, id:"deleted-local-project", name:"Project removed in another tab" };
     await writer.evaluate(async (projects) => {
-      const { store } = await import("/src/store.js");
+      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       for (const project of projects) await store.save(project);
     }, [fixture, deleted]);
     const search = async (name) => {
@@ -1390,13 +1394,13 @@ test("opening a palette result uses the latest saved project and cannot restore 
     const stale = await search(fixture.name);
     const updated = { ...fixture, name:"Saved in the second tab", properties:{ version:"2" } };
     await writer.evaluate(async (project) => {
-      const { store } = await import("/src/store.js");
+      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       await store.save(project);
     }, updated);
     await stale.click();
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const record = await writer.evaluate(async (id) => {
-      const { store } = await import("/src/store.js");
+      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       return { project:await store.get(id), revisions:(await store.history(id)).length };
     }, fixture.id);
     expect(record.project).toMatchObject({ name:updated.name, properties:{ version:"2" } });
@@ -1405,14 +1409,14 @@ test("opening a palette result uses the latest saved project and cannot restore 
 
     const removed = await search(deleted.name);
     await writer.evaluate(async (id) => {
-      const { store } = await import("/src/store.js");
+      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       await store.remove(id);
     }, deleted.id);
     await removed.click();
     await expect(page.locator("#toast")).toContainText("Saved project is no longer available");
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const missing = await writer.evaluate(async (id) => {
-      const { store } = await import("/src/store.js");
+      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       return await store.get(id);
     }, deleted.id);
     expect(missing).toBeUndefined();
@@ -3445,7 +3449,7 @@ test("imported overlapping schematic components can be dragged clear without los
   await expect(wire).toHaveAttribute("d", /L240 400/);
 });
 
-test("saved projects repair overlapping schematic components when reopened", async ({ page }) => {
+memberTest("saved projects repair overlapping schematic components when reopened", async ({ page }) => {
   await page.setViewportSize({ width: 1894, height: 850 });
   const name="Saved overlap recovery fixture", project={
     id:"saved-overlap-"+randomUUID(),name,language:"en",updatedAt:Date.now(),tags:[],io:{inputs:[],outputs:[]},initialState:{},rungs:[],
@@ -3459,7 +3463,7 @@ test("saved projects repair overlapping schematic components when reopened", asy
     }
   };
   await page.evaluate((saved)=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open("adigunsps-local",1);
+    const request=indexedDB.open("adigunsps-local.v2."+encodeURIComponent("adigunsps-recent-projects.user:"+encodeURIComponent(JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token")).user.id)),1);
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
       const database=request.result,transaction=database.transaction("projects","readwrite");
@@ -3483,7 +3487,7 @@ test("saved projects repair overlapping schematic components when reopened", asy
   const a=await first.boundingBox(),b=await second.boundingBox();
   expect(a.x+a.width+12<=b.x||b.x+b.width+12<=a.x||a.y+a.height+12<=b.y||b.y+b.height+12<=a.y,"saved project components open without overlapping").toBe(true);
   const persisted=await page.evaluate((id)=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open("adigunsps-local",1);
+    const request=indexedDB.open("adigunsps-local.v2."+encodeURIComponent("adigunsps-recent-projects.user:"+encodeURIComponent(JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token")).user.id)),1);
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
       const database=request.result,transaction=database.transaction("projects","readonly"),query=transaction.objectStore("projects").get(id);

@@ -1,0 +1,13 @@
+{
+  "product": "AdigunSPs",
+  "provider": "fqcbfnktdvqojyezxeis",
+  "appliedBy": "/root",
+  "agentProviderWrites": 0,
+  "migrations": [
+    {"providerName":"20261220110445_adigunsps_member_verified_session","source":"supabase/migrations/20261220000350_adigunsps_member_verified_session.sql","sha256":"1cf7161facd8b875e2035b9f24bb7c7d95a4043d50731751753fb7bc5577b9ec"},
+    {"providerName":"20261220110458_adigunsps_minimal_table_privileges","source":"supabase/migrations/20261220000400_adigunsps_minimal_table_privileges.sql","sha256":"e37305601cf3cbf9298a70b129369f6e4709c002e47d306a6691b6db8fc070ed"}
+  ],
+  "postVerification": "Root confirmed three restrictive verified-product-session policies; authenticated member CRUD preserved on the three product tables, excess direct grants removed. No baseline replay.",
+  "instruction": "Already installed centrally under the provider names above. Do not replay these SQL sources.",
+  "pending": "Real controlled-account registration/sign-in/profile/avatar/direct-ID matrix; avatar bucket exclusivity and product-session enforcement remain unverified."
+}

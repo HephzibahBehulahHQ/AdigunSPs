@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import {installVerifiedMemberTransport} from "./verified-member-fixture.js";
 
 async function useOfflineMember(page, context) {
+  await installVerifiedMemberTransport(context);
   await page.goto("/?account=sign-in");
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.evaluate(() => {
@@ -89,12 +91,13 @@ for (const { mode, logic, hmi, mixed } of [
       const project = { name, editorType: mode, rungs: [], initialState: { Start: false },
         tags: [{ name: "Start", type: "BOOL", role: "input" }, { name: "Lamp", type: "BOOL", role: "output" }],
         io: { inputs: ["Start"], outputs: ["Lamp"] }, ...logic, ...(hmi && { hmi }) };
-      const importJson = (tab, filename, buffer) => tab.locator("#fileInput").setInputFiles({
+      const importJson = async (tab, filename, buffer, discardUnsaved=false) => {await tab.locator("#fileInput").setInputFiles({
         name: filename, mimeType: "application/json", buffer
-      });
+      });if(discardUnsaved)await tab.locator("[data-change-continue]").click();};
       const openMenuItem = async (tab, menu, label) => {
         await tab.locator(`[data-app-menu="${menu}"]`).click();
         await tab.getByRole("menuitem", { name: label, exact: true }).click();
+        if(label==="Save locally (JSON)"){await tab.locator(".account-save-dialog [type=submit]").click();await tab.locator(".account-save-dialog [data-close]").click();}
       };
       const checkExecution = async (tab) => {
         await tab.locator("#logicTab").click();
@@ -194,8 +197,8 @@ for (const { mode, logic, hmi, mixed } of [
       for await (const chunk of await download.createReadStream()) chunks.push(chunk);
       const exported = Buffer.concat(chunks);
       expect(JSON.parse(exported.toString("utf8"))).toMatchObject(project);
-      await importJson(reopened, download.suggestedFilename(), exported);
-      await expect.poll(() => savedIds(reopened)).toHaveLength(2);
+      await importJson(reopened, download.suggestedFilename(), exported,true);
+      await expect.poll(() => savedIds(reopened)).toHaveLength(2); // An owned ID collision opens a separate workspace copy.
       await checkExecution(reopened);
     } finally {
       await context.setOffline(false);
@@ -203,7 +206,7 @@ for (const { mode, logic, hmi, mixed } of [
   });
 }
 
-test("a cached member can reopen and restore a local project while offline", async ({ page, context }) => {
+test("a verified fixture member can reopen and restore its scoped project with offline transport", async ({ page, context }) => {
   test.setTimeout(60_000);
   await useOfflineMember(page, context);
   try {
@@ -276,20 +279,24 @@ test("a cached member can reopen and restore a local project while offline", asy
     await reopened.locator('[data-app-menu="file"]').click();
     const [download] = await Promise.all([
       reopened.waitForEvent("download"),
-      reopened.getByRole("menuitem", { name:"Save locally (JSON)", exact:true }).click()
+      (async()=>{await reopened.getByRole("menuitem",{name:"Save locally (JSON)",exact:true}).click();await reopened.locator(".account-save-dialog [type=submit]").click();await reopened.locator(".account-save-dialog [data-close]").click();})()
     ]);
     const contents = [];
     for await (const chunk of await download.createReadStream()) contents.push(chunk);
     const exported = JSON.parse(Buffer.concat(contents).toString("utf8"));
     expect(exported.name).toBe(name);
     expect(exported.rungs[0].comment).toBe("Original network");
+    const previousOriginal=await reopened.evaluate(async id=>(await import("/src/store.js")).store.get(id),originalId);
     await reopened.locator("#fileInput").setInputFiles({
       name:download.suggestedFilename(), mimeType:"application/json", buffer:Buffer.concat(contents)
     });
+    await reopened.locator("[data-change-continue]").click();
+    expect(exported.id).toBe(originalId);
+    await expect.poll(()=>reopened.evaluate(async id=>(await import("/src/store.js")).store.get(id),originalId)).toEqual(previousOriginal);
     await expect.poll(() => reopened.evaluate(async (projectName) => {
       const { store } = await import("/src/store.js");
       return (await store.all()).filter((item) => item.name === projectName).length;
-    }, name)).toBe(2);
+    }, name)).toBe(2); // Collision copy leaves the earlier owned record intact.
 
     await reopened.locator("#projectMenu").click();
     await reopened.locator(`[data-recover="${originalId}"]`).click();

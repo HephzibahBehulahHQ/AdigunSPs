@@ -21,7 +21,7 @@ assert.match(styles, /\.account-button \.account-avatar-image\{[^}]*border-radiu
 assert.match(app, /async function updateAccountAvatar\(user, avatarUrl\)[\s\S]*?accountService\.getProfile\(user\)[\s\S]*?image\.onerror[\s\S]*?showAccountAvatarFallback/, "profile avatar loads from the profile row and broken URLs fall back to the default icon");
 assert.match(app, /const showAvatar = \(\) => \{[\s\S]*?icon\.toggleAttribute\("hidden", true\);[\s\S]*?if \(image\.complete && image\.naturalWidth > 0\) showAvatar\(\)/, "cached avatars hide the default icon immediately after a successful image load");
 assert.match(app, /void updateAccountAvatar\(state === "member" \? accountUser : null\)/, "session restoration and sign-in reload the stored profile avatar");
-assert.match(app, /const profile = await accountService\.uploadAvatar\(accountUser, file\); await updateAccountAvatar\(accountUser, profile\.avatar_url\)/, "upload immediately refreshes the top-bar avatar");
+assert.match(app, /const profile=await accountService\.uploadAvatar\(user,file\);if\(!accountViewCurrent\(\)\)return;await updateAccountAvatar\(user,profile\.avatar_url\)/, "avatar upload uses captured owner and discards stale account responses before updating the top bar");
 assert.doesNotMatch(html, /id="accountButton"[^>]*>Account</, "top-bar account control does not render the Account word");
 assert.match(html, /id="languageButton"[^>]*>EN<\/button>/, "compact language toggle remains visible beside the profile icon");
 assert.match(app, /button\.dataset\.accountState = state;[\s\S]*?classList\.toggle\("is-signed-in", state === "member"\)/, "signed-in state is reflected on the profile control");
