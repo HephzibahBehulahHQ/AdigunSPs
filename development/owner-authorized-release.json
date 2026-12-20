@@ -2,12 +2,13 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-progressive-account-release-2026-12-20",
   "instruction": "Owner-directed account and native offline saving.",
-  "sourceDigest": "78588749c06691e4d18ce44be80ea06c4ca20e9f5224b10d3503b73fc16a211d",
+  "sourceDigest": "a942a5946372f45e9d8228d7c4283783a8a9fef75db4d70a4488afbeac5df4c5",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
     ".github/workflows/deploy-pages.yml",
     ".github/workflows/esp32-usb.yml",
+    ".github/workflows/local-account-mail.yml",
     ".github/workflows/manual-live-member-e2e.yml",
     ".github/workflows/notify-public-product.yml",
     ".github/workflows/production-ui-smoke.yml",
@@ -256,6 +257,9 @@
     "tests/industrial-components.test.js",
     "tests/io-allocator.test.js",
     "tests/landing-scan.test.js",
+    "tests/mailpit/config.json",
+    "tests/mailpit/otp.html",
+    "tests/mailpit/run.mjs",
     "tests/manual-save.test.js",
     "tests/menu-dismissal.test.js",
     "tests/product-release-gate.test.mjs",
@@ -301,8 +305,8 @@
   "scope": "account-device-ownership",
   "ownerInstruction": "every one should deploy and merge ans make live",
   "reviewedBy": "/root",
-  "reviewedAt": "2026-12-20T21:38:54.555Z",
-  "reviewedSourceCommit": "c4d9a73ef58b0f414e2a9fffcde7be32f36cc243",
-  "supersedesRecordBlob": "2641e132a743bf168598a2fc25545b484d3fe7c1",
-  "currentReview": "Compact account presentation based on the owner-provided reference; actual desktop/German mobile review and four-locale mobile bounds; full repository tests, static build and controlled native account/session/SDK journey passed. See docs/ACCOUNT_ROLLOUT.md and scripts/test-native-session-lifecycle.cjs. Existing serial publication additionally verifies canonical served source and four exact artifact files; three isolated verifier cases and the full repository suite/build passed. Live verification is pending publication."
+  "reviewedAt": "2026-12-20T22:51:01.243Z",
+  "reviewedSourceCommit": "74fe27a9389e52b5e65c0307e72bd7a827e21e1f",
+  "supersedesRecordBlob": "593704162b83ace9d90f55b35763016974c3f71e",
+  "currentReview": "Test-only isolated product Auth, Mailpit and account project metadata isolation. Run 50690551237 passed for the reviewed source. Existing runtime and publisher unchanged. No hosted account, profile, Storage or complete project-file certification."
 }
