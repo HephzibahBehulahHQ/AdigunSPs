@@ -26,6 +26,7 @@ async function cycleLanguage(page) {
 }
 
 test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
+  await page.route("**/__live",route=>route.fulfill({contentType:"text/event-stream",body:""})); // Development reloads are outside the product journey under test.
   const user = {
     id: randomUUID(),
     aud: "authenticated",

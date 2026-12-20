@@ -375,7 +375,7 @@ test("local project metadata edits preserve saves from another tab", async ({ pa
     await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state", "member");
     const id = "local-metadata-fixture", name = "Shared local metadata fixture";
     await writer.evaluate(async ({ id, name }) => {
-      const { store } = await import("/src/store.js");
+      const module=await import("/src/store.js");const cached=JSON.parse(localStorage.getItem("sb-fqcbfnktdvqojyezxeis-auth-token"));const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
       await store.save({ id, name, editorType:"LD",
         tags:[{ name:"Start", type:"BOOL", role:"input" }, { name:"Lamp", type:"BOOL", role:"output" }],
         io:{ inputs:["Start"], outputs:["Lamp"] }, initialState:{},
