@@ -1879,7 +1879,7 @@ function openOwnedRecovery(guestImport=false){
 function setAccountAccess(state, guestSession = null, consent=null) {
   accountAccess = state;
   applyWorkspaceAuthority(state,consent);
-  const locked = !["guest", "guest-expired", "member"].includes(state);
+  const locked = !["guest", "member"].includes(state);
   if (["guest", "guest-expired"].includes(state) && accountUser?.id) guestDraftStorageKey ||= `adigunsps-guest-draft-v2-${workspaceScope.recentDatabase}`;
   if (state !== "guest" && runTimer) { clearInterval(runTimer); runTimer = null; updateStatus(); }
   for (const selector of [".toolbar", ".app-menus", ".workspace", "#globalQuickCommands"]) { const element = document.querySelector(selector); if (element) element.inert = locked; }
