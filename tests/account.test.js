@@ -60,7 +60,7 @@ const memberA="00000000-0000-4000-8000-000000000001",memberB="00000000-0000-4000
 async function verifiedFixtureService(client,user){
  const values=new Map();let current=user;
  const fake={...client,auth:{...client.auth,getSession:async()=>({data:{session:{user:current,access_token:"fixture-captured-access"}}}),getUser:async()=>({data:{user:current}})},rpc:()=>({setHeader(name,value){assert.equal(name,"Authorization");assert.equal(value,"Bearer fixture-captured-access");return Promise.resolve({data:{userId:current.id,sessionEpoch:epochA,serverNow:1000,expiresAt:2000}})}})};
- const service=createAccountService(fake,{scopedClient:()=>client,storage:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)},now:()=>0,schedule:()=>0,cancel:()=>{},withLock:task=>task()});
+ const service=createAccountService(fake,{verifyCapturedUser:token=>fake.auth.getUser(token),authStorage:{capture:()=>({}),bindVerified:()=>true,prepareInstall:()=>true,retire:()=>({matched:true,durable:true})},scopedClient:()=>({...client,rpc:fake.rpc}),storage:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)},now:()=>0,schedule:()=>0,cancel:()=>{},withLock:task=>task()});
  await service.verifySession(user);
  return{service,async switchUser(user){service.invalidateAuthority();current=user;await service.verifySession(user);}};
 }

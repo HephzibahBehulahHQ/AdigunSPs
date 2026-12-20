@@ -28,7 +28,7 @@ function requirePermanentUser(user) {
   return user;
 }
 
-export function createAccountService(client,{scopedClient,withLock=withAccountTransitionLock,storage,now=()=>performance.now(),schedule,cancel}={}) {
+export function createAccountService(client,{scopedClient,authStorage,verifyCapturedUser,withLock=withAccountTransitionLock,storage,now=()=>performance.now(),schedule,cancel}={}) {
   if (!client?.auth || typeof client.from !== "function") return null;
 
   let authorityRevision=0,verified=null,challengeIdentity=null,authorityListener=()=>{};
@@ -36,8 +36,8 @@ export function createAccountService(client,{scopedClient,withLock=withAccountTr
   const fail=()=>new AccountError("verified-session-required","Sign in again to verify this product session.");
   function privateScope(user){const member=requirePermanentUser(user),isCurrent=authority.capture(),captured=verified,revision=authorityRevision;if(!captured||captured.userId!==member.id||!isCurrent()||typeof scopedClient!=="function")throw fail();const ensure=()=>{if(revision!==authorityRevision||verified!==captured||!isCurrent())throw new AccountError("account-changed","The account changed during this request.");};ensure();return{member,client:scopedClient(captured.accessToken),ensure,sessionEpoch:captured.sessionEpoch};}
   const jwtEpoch=token=>{try{const claims=JSON.parse(globalThis.atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return claims.session_id??null}catch{return null}};
-  async function capturedRpc(name,accessToken){const request=client.rpc(name);if(typeof request?.setHeader!=="function")throw fail();return requireResult(await request.setHeader("Authorization","Bearer "+accessToken));}
-  async function verifySession(user,{expectedEpoch}={}){const member=requirePermanentUser(user),revision=authorityRevision,started=now(),expectedActive=authority.activeRecord();const current=requireResult(await client.auth.getSession())?.session;if(revision!==authorityRevision||current?.user?.id!==member.id||!current.access_token)throw fail();const actual=requireResult(await client.auth.getUser(current.access_token))?.user;if(revision!==authorityRevision||actual?.id!==member.id||actual.is_anonymous===true)throw fail();const info=await capturedRpc("adigun_session_info",current.access_token);if(revision!==authorityRevision)throw fail();return withLock(()=>{if(revision!==authorityRevision)throw fail();const metadata=authority.bind(info,started,{expectedOwner:actual.id,expectedEpoch,expectedActive});verified={...metadata,accessToken:current.access_token};return {...metadata,user:actual};});}
+  async function capturedRpc(name,accessToken){if(typeof scopedClient!=="function")throw fail();const request=scopedClient(accessToken).rpc(name);if(typeof request?.setHeader!=="function")throw fail();return requireResult(await request.setHeader("Authorization","Bearer "+accessToken));}
+  async function verifySession(user,{expectedEpoch}={}){const member=requirePermanentUser(user),revision=authorityRevision,started=now(),expectedActive=authority.activeRecord();const current=requireResult(await client.auth.getSession())?.session,sdkHandle=authStorage?.capture();if(!sdkHandle)throw fail();if(revision!==authorityRevision||current?.user?.id!==member.id||!current.access_token)throw fail();if(typeof verifyCapturedUser!=="function")throw fail();const actual=requireResult(await verifyCapturedUser(current.access_token))?.user;if(revision!==authorityRevision||actual?.id!==member.id||actual.is_anonymous===true)throw fail();const info=await capturedRpc("adigun_session_info",current.access_token);if(revision!==authorityRevision)throw fail();return withLock(()=>{if(revision!==authorityRevision)throw fail();authStorage.bindVerified(sdkHandle,actual.id,info?.sessionEpoch);const metadata=authority.bind(info,started,{expectedOwner:actual.id,expectedEpoch,expectedActive});verified={...metadata,accessToken:current.access_token};return {...metadata,user:actual};});}
 
   async function requestProductAccount(body) {
     const response = await fetch("/api/account", {
@@ -73,16 +73,19 @@ export function createAccountService(client,{scopedClient,withLock=withAccountTr
       if (result.step !== "signed-in" || !result.session?.access_token || !result.session?.refresh_token) {
         throw new AccountError("account-unavailable", "The account service did not return a verified session.");
       }
-      return withLock(async()=>{if(revision!==authorityRevision||!expected)throw new AccountError("account-changed","The account changed during verification.");const current=requireResult(await client.auth.getSession())?.session;const same=(current?.user?.id??null)===expected.owner&&((expected.epoch&&jwtEpoch(current?.access_token??"")===expected.epoch)||(current?.access_token??null)===expected.accessToken);if(!same||revision!==authorityRevision)throw new AccountError("account-changed","A newer account session replaced this verification.");challengeIdentity=null;authority.beginTransition();const data = requireResult(await client.auth.setSession(result.session));if(revision!==authorityRevision)throw new AccountError("account-changed","The account changed during verification.");await client.auth.startAutoRefresh?.();return { step:result.step, user:data?.user || data?.session?.user };});
+      return withLock(async()=>{if(revision!==authorityRevision||!expected)throw new AccountError("account-changed","The account changed during verification.");const current=requireResult(await client.auth.getSession())?.session;const same=(current?.user?.id??null)===expected.owner&&((expected.epoch&&jwtEpoch(current?.access_token??"")===expected.epoch)||(current?.access_token??null)===expected.accessToken);if(!same||revision!==authorityRevision)throw new AccountError("account-changed","A newer account session replaced this verification.");if(!authStorage)throw fail();const install=authStorage.capture();authStorage.prepareInstall(install);challengeIdentity=null;authority.beginTransition();let data;try{data=requireResult(await client.auth.setSession(result.session));}finally{authStorage.finishInstall?.();}if(revision!==authorityRevision)throw new AccountError("account-changed","The account changed during verification.");await client.auth.startAutoRefresh?.();return { step:result.step, user:data?.user || data?.session?.user };});
     },
     async hasVerifiedProductSession() {
       return requireResult(await client.rpc("adigun_has_verified_product_session")) === true;
     },
     signInWithPassword(email, password) {
-      return client.auth.signInWithPassword({ email:email.trim(), password });
+      if(!authStorage)return client.auth.signInWithPassword({ email:email.trim(), password });
+      return withLock(async()=>{await client.auth.getSession();authStorage.prepareInstall(authStorage.capture());authority.beginTransition();try{return await client.auth.signInWithPassword({ email:email.trim(), password });}finally{authStorage.finishInstall?.();}});
     },
     signUpWithPassword(email, password, displayName = "", emailRedirectTo) {
-      return client.auth.signUp({ email:email.trim(), password, options:{ ...(displayName.trim() ? { data:{ display_name:displayName.trim().slice(0, 120) } } : {}), ...(emailRedirectTo ? { emailRedirectTo } : {}) } });
+      const options={...(displayName.trim()?{data:{display_name:displayName.trim().slice(0,120)}}:{}),...(emailRedirectTo?{emailRedirectTo}:{})};
+      if(!authStorage)return client.auth.signUp({ email:email.trim(), password,options });
+      return withLock(async()=>{await client.auth.getSession();authStorage.prepareInstall(authStorage.capture());authority.beginTransition();try{return await client.auth.signUp({email:email.trim(),password,options});}finally{authStorage.finishInstall?.();}});
     },
     resendSignupConfirmation(email, emailRedirectTo) {
       return client.auth.resend({ type:"signup", email:email.trim(), ...(emailRedirectTo ? { options:{ emailRedirectTo } } : {}) });
@@ -98,7 +101,24 @@ export function createAccountService(client,{scopedClient,withLock=withAccountTr
       const captured=verified;authorityRevision++;if(captured)authority.deny(captured.sessionEpoch);authority.lock();verified=null;authorityListener("signed-out",captured?.sessionEpoch);
       // Supported SDK cleanup is serialized with this product's setSession.
       // Never retire a newer owner/session installed by a peer while this awaited.
-      return withLock(async()=>{const current=requireResult(await client.auth.getSession())?.session;const same=captured&&current?.user?.id===captured.userId&&(jwtEpoch(current.access_token)===captured.sessionEpoch||current.access_token===captured.accessToken);let cleanup={error:null};if(same){await client.auth.stopAutoRefresh?.();cleanup=await client.auth.signOut({scope:"local"});}let remoteConfirmed=false;try{if(captured)remoteConfirmed=await capturedRpc("adigun_revoke_product_session",captured.accessToken)===true;}catch{}return{...cleanup,remoteConfirmed};});
+      const localCleanup=withLock(async()=>{
+        let cleanup={error:null};
+        try{
+          if(!captured||!authStorage)throw fail();
+          const retired=authStorage.retire(captured.userId,captured.sessionEpoch);
+          if(retired.stopLocal)await client.auth.stopAutoRefresh?.();
+          if(retired.matched){await client.auth.stopAutoRefresh?.();cleanup=await client.auth.signOut({scope:"local"});}
+          if(!retired.durable&&!cleanup.error)cleanup={error:new AccountError("session-storage-unavailable","This browser could not confirm credential removal.")};
+        }catch(error){cleanup={error};}
+        finally{if(captured)authStorage?.finishRetire?.(captured.userId,captured.sessionEpoch);}
+        return cleanup;
+      }).catch(error=>({error}));
+      // A slow remote revoke never holds the SDK transition lock or inspects B.
+      return localCleanup.then(async cleanup=>{
+        let remoteConfirmed=false;
+        try{if(captured)remoteConfirmed=await capturedRpc("adigun_revoke_product_session",captured.accessToken)===true;}catch{}
+        return{...cleanup,remoteConfirmed};
+      });
     },
     async beginGuestUpgradeEmail(user, email, emailRedirectTo) {
       if (!user?.id || !user.is_anonymous) throw new AccountError("guest-upgrade-not-guest", "Only a guest session can be upgraded.");

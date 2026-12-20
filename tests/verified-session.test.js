@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createVerifiedSessionAuthority,sessionDenialPrefix} from '../src/verified-session.js';
+import {createVerifiedSessionAuthority,sessionDenialPrefix,sdkSessionEpoch} from '../src/verified-session.js';
 const owner='00000000-0000-4000-8000-000000000001',epoch='00000000-0000-4000-8000-000000000002';
 const info={userId:owner,sessionEpoch:epoch,serverNow:1000,expiresAt:2000};
 function fixture(values=new Map()){let clock=10,expire;const writes=[],storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>{writes.push(value);values.set(key,value)}};const authority=createVerifiedSessionAuthority({storage,now:()=>clock,schedule:fn=>{expire=fn;return 0},cancel:()=>{}});return{values,writes,storage,authority,advance:n=>clock=n,expire:()=>expire()};}
@@ -12,3 +12,7 @@ test('quota or same-value-only storage never unlocks a restored private session'
 test('an interrupted probe and fallback permanent denial cannot be adopted on reload',()=>{for(const marker of ['0','2','3']){const f=fixture(new Map([[sessionDenialPrefix+epoch,marker]]));assert.throws(()=>f.authority.bind(info,10,{expectedOwner:owner}),/signed-out/);}const f=fixture();f.authority.bind(info,10,{expectedOwner:owner});const original=f.storage.setItem;f.storage.setItem=(key,value)=>{if(value==='0')throw Error('Selective failure');original(key,value);};assert.equal(f.authority.deny(epoch),true);assert.equal(f.values.get(sessionDenialPrefix+epoch),'3');const next=fixture(f.values);assert.throws(()=>next.authority.bind(info,10,{expectedOwner:owner}),/signed-out/);});
 
 test('a different active owner fences old private callbacks even before storage/broadcast handlers run',()=>{const f=fixture(),g=fixture(f.values);f.authority.bind(info,10,{expectedOwner:owner});const valid=f.authority.capture(),opening=f.authority.activeRecord();g.authority.beginTransition();assert.equal(valid(),false);g.authority.bind({...info,userId:epoch,sessionEpoch:owner},10,{expectedOwner:epoch});assert.equal(valid(),false);assert.throws(()=>f.authority.bind(info,10,{expectedOwner:owner,expectedActive:opening}),/account-changed/);});
+
+test('concurrent publication accepts only an identical actually verified owner and epoch',()=>{const f=fixture(),g=fixture(f.values),opening=f.authority.activeRecord();f.authority.bind(info,10,{expectedOwner:owner,expectedActive:opening});g.authority.bind(info,10,{expectedOwner:owner,expectedActive:opening});assert.equal(f.authority.capture()(),true);assert.equal(g.authority.capture()(),true);assert.throws(()=>g.authority.bind({...info,sessionEpoch:owner},10,{expectedOwner:owner,expectedActive:opening}),/account-changed/);});
+
+test('SDK epoch metadata comparison rejects missing/malformed session hints without granting authority',()=>{const token=[{}, {session_id:epoch},{}].map(part=>Buffer.from(JSON.stringify(part)).toString('base64url')).join('.');assert.equal(sdkSessionEpoch({access_token:token}),epoch);assert.equal(sdkSessionEpoch({access_token:'opaque'}),null);const f=fixture();assert.equal(f.authority.state,null);});

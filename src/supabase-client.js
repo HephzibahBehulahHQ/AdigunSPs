@@ -1,3 +1,4 @@
+import {createOwnedSdkStorage} from './sdk-session-storage.js';
 export const ADIGUN_SUPABASE_PROJECT_REF = "fqcbfnktdvqojyezxeis";
 export const ADIGUN_SUPABASE_URL = `https://${ADIGUN_SUPABASE_PROJECT_REF}.supabase.co`;
 
@@ -36,9 +37,11 @@ export function createAdigunSupabaseClient(runtimeConfig = globalThis.ADIGUN_RUN
     return { client:null, status };
   }
 
+  const storageKey=`sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+  const authStorage=createOwnedSdkStorage({key:storageKey});
   const client = sdk.createClient(url, publishableKey, {
     db: { schema:"adigunsps" },
-    auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true },
+    auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true,storage:authStorage.adapter,storageKey },
   });
   // Captured-token database/storage client: no Auth object, persistence or refresh.
   const scopedClient = accessToken => {
@@ -46,7 +49,13 @@ export function createAdigunSupabaseClient(runtimeConfig = globalThis.ADIGUN_RUN
     return sdk.createClient(url,publishableKey,{db:{schema:"adigunsps"},accessToken:async()=>accessToken,
       auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
   };
-  return { client, scopedClient, status:{ ready:true, projectRef:ADIGUN_SUPABASE_PROJECT_REF, reason:"ready" } };
+  let verificationClient;
+  const verifyCapturedUser=async accessToken=>{
+    const isolated=verificationClient??=sdk.createClient(url,publishableKey,{db:{schema:"adigunsps"},
+      auth:{storageKey:"adigunsps-verification-memory-v1",autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
+    try{return await isolated.auth.getUser(accessToken)}finally{await isolated.auth.stopAutoRefresh?.();}
+  };
+  return { client, scopedClient, authStorage, verifyCapturedUser, status:{ ready:true, projectRef:ADIGUN_SUPABASE_PROJECT_REF, reason:"ready" } };
 }
 
 const initialized = createAdigunSupabaseClient();
@@ -54,3 +63,7 @@ export const supabaseClient = initialized.client;
 export const supabaseStatus = initialized.status;
 
 export const scopedSupabaseClient = initialized.scopedClient;
+
+export const ownedAuthStorage = initialized.authStorage;
+
+export const verifyCapturedSupabaseUser = initialized.verifyCapturedUser;

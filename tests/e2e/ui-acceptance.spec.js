@@ -40,7 +40,7 @@ test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const session = {
-    access_token: "adigunsps-e2e-access-token",
+    access_token:[{alg:"HS256",typ:"JWT"},{sub:user.id,role:"authenticated",aud:"authenticated",is_anonymous:user.is_anonymous,session_id:"00000000-0000-4000-8000-000000000003",exp:Math.floor(now/1000)+3600},{fixture:true}].map(part=>Buffer.from(JSON.stringify(part)).toString("base64url")).join("."),
     token_type: "bearer",
     expires_in: 3600,
     expires_at: Math.floor(now / 1000) + 3600,
@@ -1386,7 +1386,7 @@ memberTest("opening a palette result uses the latest saved project and cannot re
       io:{ inputs:[], outputs:[] }, initialState:{} };
     const deleted = { ...fixture, id:"deleted-local-project", name:"Project removed in another tab" };
     await writer.evaluate(async (projects) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       for (const project of projects) await store.save(project);
     }, [fixture, deleted]);
     const search = async (name) => {
@@ -1399,13 +1399,13 @@ memberTest("opening a palette result uses the latest saved project and cannot re
     const stale = await search(fixture.name);
     const updated = { ...fixture, name:"Saved in the second tab", properties:{ version:"2" } };
     await writer.evaluate(async (project) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.save(project);
     }, updated);
     await stale.click();
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const record = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return { project:await store.get(id), revisions:(await store.history(id)).length };
     }, fixture.id);
     expect(record.project).toMatchObject({ name:updated.name, properties:{ version:"2" } });
@@ -1414,14 +1414,14 @@ memberTest("opening a palette result uses the latest saved project and cannot re
 
     const removed = await search(deleted.name);
     await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       await store.remove(id);
     }, deleted.id);
     await removed.click();
     await expect(page.locator("#toast")).toContainText("Saved project is no longer available");
     await expect(page.locator("#projectTitle")).toHaveText(updated.name);
     const missing = await writer.evaluate(async (id) => {
-      const module = await import("/src/store.js");const cached=JSON.parse(localStorage.getItem(`sb-${new URL(globalThis.ADIGUN_RUNTIME_CONFIG?.supabase?.url||"https://fqcbfnktdvqojyezxeis.supabase.co").hostname.split(".")[0]}-auth-token`)||"null");const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(cached.user.id)});
+      const module = await import("/src/store.js");const sdk=await import("/src/supabase-client.js");const current=await sdk.supabaseClient.auth.getUser();if(current.error)throw current.error;const ownerId=current.data.user.id;const store=module.selectProjectStoreWorkspace({namespace:"adigunsps-recent-projects.user:"+encodeURIComponent(ownerId)});
       return await store.get(id);
     }, deleted.id);
     expect(missing).toBeUndefined();

@@ -32,9 +32,9 @@ import { isHistoricalBreakpoint, shiftHistoricalBreakpoints, traceSectionValues 
 import { sortProjectsByRecent } from "./project-list.js";
 import { recordOperationsScan, calculateOperations, createOperationsReportCsv } from "./operations.js";
 import { resolveProjectLanguage } from "./project-language.js";
-import { supabaseClient, supabaseStatus, scopedSupabaseClient } from "./supabase-client.js";
+import { supabaseClient, supabaseStatus, scopedSupabaseClient, ownedAuthStorage, verifyCapturedSupabaseUser } from "./supabase-client.js";
 import { createAccountService } from "./account.js";
-import {sessionDenialPrefix,activeSessionKey} from "./verified-session.js";
+import {sessionDenialPrefix,activeSessionKey,sdkSessionEpoch} from "./verified-session.js";
 import { ensureHmiScreens, addHmiScreen, selectHmiScreen, renameHmiScreen, deleteActiveHmiScreen } from "./hmi-screens.js";
 
 let examplesPromise;
@@ -67,7 +67,7 @@ import { electricalSignalDisplay, renderElectricalWorkspace } from "./electrical
 import { allocateIoAddresses, ioHardwareProfiles, validateIoAllocation } from "./io-allocator.js";
 const $ = (s) => document.querySelector(s);
 const workspaceScope=createAccountProjectScope();
-const scopedStore=()=>selectProjectStoreWorkspace({namespace:workspaceScope.recentDatabase,isCurrent:workspaceScope.capture()});
+const scopedStore=()=>{const workspaceCurrent=workspaceScope.capture(),privateCurrent=workspaceScope.owner==="guest"?()=>true:accountService.captureVerifiedSession();return selectProjectStoreWorkspace({namespace:workspaceScope.recentDatabase,isCurrent:()=>workspaceCurrent()&&privateCurrent()});};
 scopedStore();
 let identityRevision=0;
 
@@ -96,8 +96,8 @@ let soundEnabled = false, soundContext = null, motorHumOscillator = null, motorH
 let runTimer = null, scans = 0, zoom = 100, selection = null, selectedHmiWidgetId = null, selectedContacts = new Set(), history = [], future = [], grid = true, copiedRung = null, copiedFbdBlocks = null, panSpaceHeld = false, canvasPan = null, viewProjectId = null;
 let traceFrames = [], traceRecording = false, traceReplay = false, traceCursor = 0, traceInitial = null, traceInitialFaults = [], traceProjectKey = "", traceMismatches = [], traceBreakpoints = new Set();
 let simulationFaults = [], contactPointerDrag = null, suppressContactClick = false, sessionOperations = { elapsedMs:0, outputRuntimeMs:{} };
-const accountService = createAccountService(supabaseClient,{scopedClient:scopedSupabaseClient});
-let foregroundGeneration=0,pausedVerifiedEpoch=null,resumeVerification=false;
+const accountService = createAccountService(supabaseClient,{scopedClient:scopedSupabaseClient,authStorage:ownedAuthStorage,verifyCapturedUser:verifyCapturedSupabaseUser});
+let foregroundGeneration=0,pausedVerifiedEpoch=null,pausedVerifiedWorkspace=null,resumeVerification=false;
 const accountProfileDrafts=new Map();
 const productAccountEnabled = globalThis.ADIGUN_RUNTIME_CONFIG?.productAccount === true;
 // OTP form selection does not change established cached/offline session access.
@@ -161,7 +161,7 @@ async function persist(show = false, force = false, options = {}) {
   if (adigunBotCanvasPreview) return false;
   if (!project) return false;
   if (options.markDirty !== false) setUnsavedChanges(true);
-  if (!preferences.autosave && !force) { $("#saveState").textContent = language === "de" ? "Nicht gespeichert" : "Unsaved changes"; return false; }
+  if (!preferences.autosave && !force) { setUnsavedChanges(hasUnsavedChanges); return false; }
   project.updatedAt = Date.now(); $("#saveState").textContent = t("saving");
   try {
     const storedProject = serializeProject();
@@ -174,8 +174,8 @@ async function persist(show = false, force = false, options = {}) {
     }
     await store.save(storedProject);
     if(!isCurrent())return false;
-    if (options.markSaved) setUnsavedChanges(false); else $("#saveState").textContent = t("saved");
-    if (show) toast(t("savedToast"));
+    if (options.markSaved) setUnsavedChanges(false); else setUnsavedChanges(true);
+    if (show) toast($("#saveState").textContent);
     return true;
   } catch { if(!isCurrent())return false; $("#saveState").textContent = "Storage unavailable"; toast("Project storage unavailable"); return false; }
 }
@@ -1574,7 +1574,7 @@ async function showRecovery(projectId, focusSnapshot) {
   });
 }
 function manualProjectSave(snapshot,preferred="",separateCopy=false) {
-  const isCurrent=workspaceScope.capture(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme()),expiredGuestExport=accountAccess==="guest-expired";
+  const workspaceCurrent=workspaceScope.capture(),privateCurrent=accountAccess==="member"?accountService.captureVerifiedSession():()=>true,isCurrent=()=>workspaceCurrent()&&privateCurrent(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme()),expiredGuestExport=accountAccess==="guest-expired";
   return openManualSave({document,window,project:structuredClone(snapshot),locale:language,ownerEmail:accountAccess==="member"?user.email||"":({en:"Guest workspace",de:"Gast-Arbeitsbereich",yo:"Ibi iṣẹ́ àlejò",pcm:"Guest workspace"})[language],fileOnly:accountAccess!=="member",preferred,separateCopy,branding:{product:identity.productName,company:identity.companyName,attribution:identity.attribution},isCurrent,
     saveBrowser:async candidate=>{if(!isCurrent())throw Error("Account changed.");await targetStore.save(candidate);return{durable:true};},
     saveCloud:async candidate=>{if(!isCurrent())throw Error("Account changed.");const saved=await accountService.saveCloudProject(user,candidate,{isCurrent});if(!saved?.id||saved.title!==candidate.name)throw Error("Unconfirmed save.");return{durable:true};},
@@ -1950,9 +1950,10 @@ async function initializeAccountAccess({expectedEpoch=null}={}) {
   try {
     const { data, error } = await supabaseClient.auth.getSession();if(!current())return;if(error)throw error;
     const user=data?.session?.user;
+    if(expectedEpoch&&!user){accountUser=null;setAccountAccess("account-required");return;}
     if(new URLSearchParams(location.search).get("account") === "sign-in"&&!user){accountUser=null;setAccountAccess("account-required");return;}
     if(user?.is_anonymous){const session=await accountService.ensureGuestSession(user);if(!current())return;accountUser=user;setAccountAccess(session.remainingMs>0?"guest":"guest-expired",session);delete project.__adigunGuestExpiresAt;return;}
-    if(user){const verified=await accountService.verifySession(user,{expectedEpoch});if(!current())return;accountUser=verified.user;pausedVerifiedEpoch=null;resumeVerification=false;setAccountAccess("member");delete project.__adigunGuestExpiresAt;return;}
+    if(user){const verified=await accountService.verifySession(user,{expectedEpoch});if(!current())return;const resume=pausedVerifiedWorkspace;pausedVerifiedWorkspace=null;accountUser=verified.user;pausedVerifiedEpoch=null;resumeVerification=false;setAccountAccess("member");if(expectedEpoch&&resume?.ownerId===verified.userId&&resume.sessionEpoch===verified.sessionEpoch){project=normalizeImportedProject(structuredClone(resume.project));lastSaveDestination=resume.destination;resetProjectSimulation(true);setUnsavedChanges(resume.dirty);render();}delete project.__adigunGuestExpiresAt;return;}
     if(new URLSearchParams(location.search).get("account") === "sign-in"){accountUser=null;setAccountAccess("account-required");return;}
     const session=await accountService.startGuestSession();if(!current())return;const actual=await supabaseClient.auth.getUser();if(!current())return;if(actual.error)throw actual.error;accountUser=actual.data?.user||null;
     setAccountAccess(accountUser?.is_anonymous?session.remainingMs>0?"guest":"guest-expired":"account-required",session);
@@ -1962,7 +1963,7 @@ async function initializeAccountAccess({expectedEpoch=null}={}) {
 async function updateAccountAfterAuth(user, consent=null) {
   const revision=++identityRevision;
   if(user?.is_anonymous){const session=await accountService.ensureGuestSession(user);if(revision!==identityRevision)return;accountUser=user;setAccountAccess(session.remainingMs>0?"guest":"guest-expired",session);}
-  else if(user){const verified=await accountService.verifySession(user);if(revision!==identityRevision||document.visibilityState==="hidden")throw Error("Account changed.");accountUser=verified.user;pausedVerifiedEpoch=null;resumeVerification=false;setAccountAccess("member",null,consent);}
+  else if(user){const verified=await accountService.verifySession(user);if(revision!==identityRevision||document.visibilityState==="hidden")throw Error("Account changed.");accountUser=verified.user;pausedVerifiedEpoch=null;pausedVerifiedWorkspace=null;resumeVerification=false;setAccountAccess("member",null,consent);}
 }
 async function loadCloudProjectList() {
   const isCurrent=workspaceScope.capture(),user=accountUser;
@@ -2108,7 +2109,7 @@ function showAccount() {
   $("#accountResendGuestConfirmation")?.addEventListener("click", async () => { try { const { error } = await accountService.resendGuestUpgradeEmail(pendingGuestEmail, emailRedirectTo); if (error) throw error; setFeedback(accountAuthText("guestUpgradeSent")); } catch (error) { setFeedback(`${accountText("error")}: ${error.message}`); } });
   $("#accountChangeGuestEmail")?.addEventListener("click", () => { clearGuestUpgradeEmail(); showAccount(); $("#accountEmail")?.focus(); });
   $("#accountStartGuest")?.addEventListener("click",async()=>{const revision=++identityRevision;try{const guestSession=await accountService.startGuestSession();if(revision!==identityRevision)return;const current=await supabaseClient.auth.getUser();if(revision!==identityRevision)return;if(current.error||!current.data?.user?.is_anonymous)throw Error("Guest identity changed.");accountUser=current.data.user;setAccountAccess(guestSession.remainingMs>0?"guest":"guest-expired",guestSession);$("#modal").close();}catch(error){if(revision===identityRevision&&$("#accountFeedback"))$("#accountFeedback").textContent=`${accountText("authDisabled")} ${error.message}`;}});
-  if(signedIn){const profileUser={...accountUser},nameField=$("#accountName"),fileField=$("#accountAvatar"),existing=accountProfileDrafts.get(profileUser.id);let edited=Boolean(existing);const pending=document.createElement("p");pending.className="safety-copy";fileField?.parentElement.append(pending);const paint=()=>{const file=accountProfileDrafts.get(profileUser.id)?.file;pending.textContent=file?accountText("pendingPhoto")+file.name:"";pending.hidden=!file;};const preserve=()=>{if(!accountViewCurrent())return;edited=true;accountProfileDrafts.set(profileUser.id,{name:nameField.value,file:fileField.files?.[0]??accountProfileDrafts.get(profileUser.id)?.file??null});paint();};nameField?.addEventListener("input",preserve);fileField?.addEventListener("change",preserve);paint();void accountService.getProfile(profileUser).then(profile=>{if(accountViewCurrent()&&!edited&&nameField)nameField.value=profile.display_name||"";}).catch(()=>{});}
+  if(signedIn){const profileUser={...accountUser},nameField=$("#accountName"),fileField=$("#accountAvatar"),existing=accountProfileDrafts.get(profileUser.id);let edited=Boolean(existing);const pending=document.createElement("p");pending.className="safety-copy";pending.style.overflowWrap="anywhere";fileField?.parentElement.append(pending);const paint=()=>{const file=accountProfileDrafts.get(profileUser.id)?.file;pending.textContent=file?accountText("pendingPhoto")+file.name:"";pending.hidden=!file;};const preserve=()=>{if(!accountViewCurrent())return;edited=true;accountProfileDrafts.set(profileUser.id,{name:nameField.value,file:fileField.files?.[0]??accountProfileDrafts.get(profileUser.id)?.file??null});paint();};nameField?.addEventListener("input",preserve);fileField?.addEventListener("change",preserve);paint();void accountService.getProfile(profileUser).then(profile=>{if(accountViewCurrent()&&!edited&&nameField)nameField.value=profile.display_name||"";}).catch(()=>{});}
   $("#accountProfileSave")?.addEventListener("click",async()=>{const user={...accountUser},name=$("#accountName").value,file=$("#accountAvatar").files?.[0]??accountProfileDrafts.get(user.id)?.file;try{if(!accountViewCurrent())return;await accountService.updateProfile(user,name);if(!accountViewCurrent())return;if(file){const profile=await accountService.uploadAvatar(user,file);if(!accountViewCurrent())return;await updateAccountAvatar(user,profile.avatar_url);}if(accountViewCurrent()){accountProfileDrafts.delete(user.id);toast(accountText("profileSaved"));}}catch(error){if(accountViewCurrent())toast(`${accountText("error")}: ${error.message}`);}});
   $("#accountCloudSave")?.addEventListener("click",async()=>{await manualProjectSave(serializeProject(),"cloud");});
   $("#accountCloudRefresh")?.addEventListener("click", async () => { try { await loadCloudProjectList(); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
@@ -2869,10 +2870,28 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 
 
 
-if(supabaseClient){supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||(event==="TOKEN_REFRESHED"&&session?.user?.id===accountUser?.id))return;if(!nativeAuthTransition){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;accountService?.invalidateAuthority();}identityRevision++;if(event==="SIGNED_OUT"||session?.user?.id!==accountUser?.id){accountUser=null;setAccountAccess("checking");}if(nativeAuthTransition)return;setTimeout(()=>{if(event==="SIGNED_OUT")setAccountAccess("account-required");else void initializeAccountAccess();},0);});}
+if(supabaseClient){supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="INITIAL_SESSION")return;
+ if(event==="SIGNED_OUT"&&accountAccess==="member"&&accountService.captureVerifiedSession()()){
+  const expectedEpoch=accountService.verifiedSession.sessionEpoch;suspendVerifiedWorkspace();setTimeout(()=>void initializeAccountAccess({expectedEpoch}),0);return;
+ }
+ const known=accountService.verifiedSession,epoch=known?.sessionEpoch??pausedVerifiedEpoch,owner=known?.userId??pausedVerifiedWorkspace?.ownerId??accountUser?.id;
+ const same=Boolean(epoch&&owner&&session?.user?.id===owner&&sdkSessionEpoch(session)===epoch);
+ if(same&&["SIGNED_IN","TOKEN_REFRESHED"].includes(event)){
+  if(accountAccess==="member"&&accountService.captureVerifiedSession()())return;
+  if(!nativeAuthTransition)setTimeout(()=>void initializeAccountAccess({expectedEpoch:epoch}),0);
+  return;
+ }
+ if(!nativeAuthTransition){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;if(same)suspendVerifiedWorkspace();else{pausedVerifiedWorkspace=null;pausedVerifiedEpoch=null;resumeVerification=false;}accountService.invalidateAuthority();}
+ identityRevision++;accountUser=null;setAccountAccess("checking");
+ if(nativeAuthTransition)return;
+ setTimeout(()=>{if(event==="SIGNED_OUT")setAccountAccess("account-required");else void initializeAccountAccess({expectedEpoch:same?epoch:null});},0);
+});}
+
 const suspendVerifiedWorkspace=()=>{
  if(accountAccess!=="member"&&accountAccess!=="checking")return false;
  resumeVerification=true;
+ const session=accountService.verifiedSession;if(accountAccess==="member"&&session&&project)pausedVerifiedWorkspace={ownerId:session.userId,sessionEpoch:session.sessionEpoch,project:structuredClone(serializeProject()),dirty:hasUnsavedChanges,destination:lastSaveDestination};
  pausedVerifiedEpoch=accountService.verifiedSession?.sessionEpoch??pausedVerifiedEpoch;foregroundGeneration++;identityRevision++;accountService.invalidateAuthority();accountUser=null;setAccountAccess("checking");return true;
 };
 const revalidateWorkspace=async()=>{
@@ -2880,7 +2899,7 @@ const revalidateWorkspace=async()=>{
  if(document.visibilityState==="hidden"){suspendVerifiedWorkspace();return;}
  const expectedEpoch=accountService.verifiedSession?.sessionEpoch??pausedVerifiedEpoch;suspendVerifiedWorkspace();await initializeAccountAccess({expectedEpoch});
 };
-accountService?.setAuthorityListener((reason,epoch)=>{identityRevision++;foregroundGeneration++;pausedVerifiedEpoch=null;resumeVerification=false;workspaceScope.cancelGuestImportConsent();guestImportConsent=null;accountUser=null;setAccountAccess("account-required");if(reason==="signed-out"&&epoch)try{accountDenials?.postMessage({epoch})}catch{}});
+accountService?.setAuthorityListener((reason,epoch)=>{identityRevision++;foregroundGeneration++;pausedVerifiedEpoch=null;pausedVerifiedWorkspace=null;resumeVerification=false;workspaceScope.cancelGuestImportConsent();guestImportConsent=null;accountUser=null;setAccountAccess("account-required");if(reason==="signed-out"&&epoch)try{accountDenials?.postMessage({epoch})}catch{}});
 let accountDenials=null;try{accountDenials=new BroadcastChannel("adigunsps.verified-denials");accountDenials.onmessage=event=>{if(typeof event.data?.epoch==="string")accountService?.acceptSessionDenial(event.data.epoch)}}catch{}
 window.addEventListener("storage",event=>{if(event.key===activeSessionKey)accountService?.acceptActiveChange();if(event.key?.startsWith(sessionDenialPrefix)&&["0","3"].includes(event.newValue))accountService?.acceptSessionDenial(event.key.slice(sessionDenialPrefix.length));});
 window.addEventListener("pageshow",event=>{if(event.persisted){suspendVerifiedWorkspace();void revalidateWorkspace();}});

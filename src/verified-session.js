@@ -1,6 +1,8 @@
 // Product-local session metadata and denial only. No credential is stored here.
 export const sessionDenialPrefix='adigunsps.verified-denial.v1.',activeSessionKey='adigunsps.verified-active.v1';
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+// SDK-supplied JWT metadata is used only for refusal/comparison, never authority.
+export function sdkSessionEpoch(session){try{const claims=JSON.parse(globalThis.atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return uuid(claims.session_id)?claims.session_id:null}catch{return null}}
 export function createVerifiedSessionAuthority({storage,now=()=>performance.now(),schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id),onExpire=()=>{}}={}){
  if(storage===undefined)try{storage=globalThis.localStorage}catch{storage=null;}
  let current=null,generation=0,timer=null;
@@ -15,12 +17,13 @@ export function createVerifiedSessionAuthority({storage,now=()=>performance.now(
   beginTransition(){const value='transition:'+globalThis.crypto.randomUUID();if(!writeActive(value))throw Error('session-storage-unavailable');lock();return value;},
   bind(info,started,{expectedOwner,expectedEpoch,expectedActive=activeRecord()}={}){
    if(!info||!uuid(info.userId)||!uuid(info.sessionEpoch)||info.userId!==expectedOwner||expectedEpoch&&info.sessionEpoch!==expectedEpoch||!Number.isSafeInteger(info.serverNow)||!Number.isSafeInteger(info.expiresAt)||info.expiresAt<=info.serverNow)throw Error('verified-session-required');
-   if(activeRecord()!==expectedActive)throw Error('account-changed');
+   const target=JSON.stringify({userId:info.userId,sessionEpoch:info.sessionEpoch});
+   if(activeRecord()!==expectedActive&&activeRecord()!==target)throw Error('account-changed');
    const marker=read(info.sessionEpoch);if(denied.has(info.sessionEpoch)||marker!==null&&marker!=='1')throw Error('signed-out-session');
    // A probe never emits the permanent logout marker to an observing peer.
    if(!write(info.sessionEpoch,'2')||!write(info.sessionEpoch,'1'))throw Error('session-storage-unavailable');
    const deadline=started+info.expiresAt-info.serverNow;if(now()>=deadline)throw Error('expired-session');
-   const active=JSON.stringify({userId:info.userId,sessionEpoch:info.sessionEpoch});if(!writeActive(active))throw Error('session-storage-unavailable');
+   const active=target;if(!writeActive(active))throw Error('session-storage-unavailable');
    lock();current=Object.freeze({...info,deadline,active});const version=generation;timer=schedule(()=>{if(generation===version){lock();onExpire(info)}},deadline-now());return current;
   },
   capture(){const version=generation,session=current;return()=>Boolean(session)&&version===generation&&current===session&&now()<session.deadline&&!denied.has(session.sessionEpoch)&&read(session.sessionEpoch)==='1'&&activeRecord()===session.active},
