@@ -39,6 +39,19 @@ jobs:
             tar -xOf "$RUNNER_TEMP/$SUPABASE_ARCHIVE" package/dist/umd/supabase.js > "$bundle"
           fi
           test -s "$bundle"
+      - name: Diagnose controlled WebKit account bootstrap (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          HB_ACCOUNT_DIAGNOSTIC_OUTPUT: ${{ runner.temp }}/account-webkit-diagnostic.json
+        run: node scripts/diagnose-account-webkit.mjs
+      - name: Upload safe WebKit diagnostic (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-webkit-diagnostic
+          path: ${{ runner.temp }}/account-webkit-diagnostic.json
+          if-no-files-found: warn
       - name: Run automated suite
         run: npm test
       - name: Run browser acceptance checks
