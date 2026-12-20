@@ -46,8 +46,20 @@ jobs:
           cp supabase/migrations/20261220000350_adigunsps_member_verified_session.sql "$stage/supabase/migrations/20261220000350_adigunsps_member_verified_session.sql"
           cp supabase/migrations/20261220000400_adigunsps_minimal_table_privileges.sql "$stage/supabase/migrations/20261220000400_adigunsps_minimal_table_privileges.sql"
           cp supabase/migrations/20261220000700_adigunsps_session_lifecycle.sql "$stage/supabase/migrations/20261220000700_adigunsps_session_lifecycle.sql"
+          chmod 644 "$stage/supabase/otp.html"
           cd "$stage"
           trap 'supabase stop --no-backup >/dev/null 2>&1 || true' EXIT
           network=$(docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 sps-mailpit-ci)
           supabase start --network-id "$network" --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >/dev/null
+          # Auth may cache the default link-only mail if it loads before Kong.
+          project=$(node -p "require('./supabase/config.json').project_id")
+          for template in confirmation magic_link recovery; do
+            docker exec "supabase_kong_$project" cat "/home/kong/templates/email/$template.html" | cmp - supabase/otp.html
+          done
+          docker restart "supabase_auth_$project" >/dev/null
+          for i in {1..30}; do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' "supabase_auth_$project")" = healthy ]; then break; fi
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' "supabase_auth_$project")" = healthy
           node "$root/tests/mailpit/run.mjs"
