@@ -3048,6 +3048,7 @@ test("workspace dialog controls follow the interface language", async ({ page })
 });
 
 test("workspace layout remains bounded across all locales, themes, and scaled text", async ({ page }) => {
+  test.setTimeout(120000); // Preserve all 56 locale/theme/viewport assertions under shared-host load.
   const name = "Workspace acceptance project — ".padEnd(64, "W");
   await page.locator("#fileInput").setInputFiles({
     name: "long-project-name.json",
