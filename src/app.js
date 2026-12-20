@@ -1571,14 +1571,14 @@ async function showRecovery(projectId, focusSnapshot) {
   });
 }
 function manualProjectSave(snapshot,preferred="",separateCopy=false) {
-  const isCurrent=workspaceScope.capture(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme());
+  const isCurrent=workspaceScope.capture(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme()),expiredGuestExport=accountAccess==="guest-expired";
   return openManualSave({document,window,project:structuredClone(snapshot),locale:language,ownerEmail:accountAccess==="member"?user.email||"":({en:"Guest workspace",de:"Gast-Arbeitsbereich",yo:"Ibi iṣẹ́ àlejò",pcm:"Guest workspace"})[language],fileOnly:accountAccess!=="member",preferred,separateCopy,branding:{product:identity.productName,company:identity.companyName,attribution:identity.attribution},isCurrent,
     saveBrowser:async candidate=>{if(!isCurrent())throw Error("Account changed.");await targetStore.save(candidate);return{durable:true};},
     saveCloud:async candidate=>{if(!isCurrent())throw Error("Account changed.");const saved=await accountService.saveCloudProject(user,candidate,{isCurrent});if(!saved?.id||saved.title!==candidate.name)throw Error("Unconfirmed save.");return{durable:true};},
-    onCommit:(candidate,{destination,durable})=>{if(!isCurrent())return;project=candidate;lastSaveDestination=destination;setUnsavedChanges(!durable);render();}
+    onCommit:(candidate,{destination,durable})=>{if(!isCurrent()||expiredGuestExport)return;project=candidate;lastSaveDestination=destination;setUnsavedChanges(!durable);render();}
   });
 }
-function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } if(accountAccess==="guest-expired"){const draft=workspaceScope.readDraft();if(draft)try{projectToExport=normalizeImportedProject(JSON.parse(draft));}catch{toast(t("invalidFile"));return false;}} return manualProjectSave(projectToExport,"file"); }
+function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } if(accountAccess==="guest-expired"){const draft=workspaceScope.readDraft();if(!draft){toast(({en:"No guest draft is available to export.",de:"Kein Gastentwurf zum Exportieren vorhanden.",yo:"Kò sí àkọ́pamọ́ àlejò láti gbé jáde.",pcm:"No guest draft dey to export."})[language]);return false;}try{projectToExport=normalizeImportedProject(JSON.parse(draft));}catch{toast(t("invalidFile"));return false;}} return manualProjectSave(projectToExport,"file"); }
 async function saveProject() { if (accountAccess !== "member") { showAccount(); return false; } return manualProjectSave(serializeProject()); }
 function exportPlcopenProject() { try { const data = new Blob([createPlcopenXml(serializeProject())], { type:"application/xml;charset=utf-8" }), link = document.createElement("a"); link.href = URL.createObjectURL(data); link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.plcopen.xml`; link.click(); URL.revokeObjectURL(link.href); toast(t("exported")); } catch (error) { toast(error.message); } }
 function importProject() { $("#fileInput").click(); }
