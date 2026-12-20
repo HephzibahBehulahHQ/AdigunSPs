@@ -1,10 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
+import {startLocalMemberServices,CONTROLLED_APP_URL} from "./local-member-provider.js";
+const test=base.extend({controlledMemberServices:[async({},use)=>{const services=await startLocalMemberServices();try{await use(services);}finally{await services.close();}},{auto:true}]});
+test.use({baseURL:CONTROLLED_APP_URL});
+// This spec owns the fixed existing-emulator port; default mode runs its tests
+// sequentially without serial-mode failure skipping. Every test starts/stops its own services.
+test.describe.configure({mode:"default"});
 import {installVerifiedMemberTransport} from "./verified-member-fixture.js";
 
 async function useOfflineMember(page, context) {
   await installVerifiedMemberTransport(context);
   await page.goto("/?account=sign-in");
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  expect(await page.evaluate(()=>globalThis.ADIGUN_RUNTIME_CONFIG.supabase.url)).toBe("http://127.0.0.1:54321");
   await page.evaluate(() => {
     const projectRef = new URL(globalThis.ADIGUN_RUNTIME_CONFIG.supabase.url).hostname.split(".")[0];
     const user = {
@@ -523,7 +530,7 @@ test("local project writes and recovery snapshots commit together", async ({ pag
   });
 });
 
-test("physically offline reload cannot authenticate a cached member or reveal its private project", async ({page,context})=>{
+test("physically offline reload cannot authenticate a cached member or reveal its private project", async ({page,context,controlledMemberServices})=>{
   await useOfflineMember(page,context);
   await page.goto("/?offline-project=verified-before-disconnect#studio");
   await expect(page.locator("#accountButton")).toHaveAttribute("data-account-state","member");
@@ -531,6 +538,7 @@ test("physically offline reload cannot authenticate a cached member or reveal it
   // Remove all simulated provider replies before disconnecting. A new document must
   // never turn a cached token into a newly verified private session without a server.
   await context.unrouteAll({behavior:"wait"});
+  await controlledMemberServices.disconnectProvider(); // No reachable verifier, even on loopback.
   await context.setOffline(true);
   const disconnected=await context.newPage();
   try{
