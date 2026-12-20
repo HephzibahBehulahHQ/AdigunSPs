@@ -1578,7 +1578,7 @@ function manualProjectSave(snapshot,preferred="",separateCopy=false) {
     onCommit:(candidate,{destination,durable})=>{if(!isCurrent())return;project=candidate;lastSaveDestination=destination;setUnsavedChanges(!durable);render();}
   });
 }
-function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } return manualProjectSave(projectToExport,"file"); }
+function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } if(accountAccess==="guest-expired"){const draft=workspaceScope.readDraft();if(draft)try{projectToExport=normalizeImportedProject(JSON.parse(draft));}catch{toast(t("invalidFile"));return false;}} return manualProjectSave(projectToExport,"file"); }
 async function saveProject() { if (accountAccess !== "member") { showAccount(); return false; } return manualProjectSave(serializeProject()); }
 function exportPlcopenProject() { try { const data = new Blob([createPlcopenXml(serializeProject())], { type:"application/xml;charset=utf-8" }), link = document.createElement("a"); link.href = URL.createObjectURL(data); link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.plcopen.xml`; link.click(); URL.revokeObjectURL(link.href); toast(t("exported")); } catch (error) { toast(error.message); } }
 function importProject() { $("#fileInput").click(); }
