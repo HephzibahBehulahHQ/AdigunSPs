@@ -122,3 +122,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.account-preview.toml --env production --keep-vars
+      - name: Verify served production revision and validated assets
+        run: node scripts/verify-live-release.mjs

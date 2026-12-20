@@ -46,3 +46,9 @@ passed; the full repository test suite and production-mode static build passed.
 The existing explicit bounded account-release policy is retained. No canonical
 privacy, hosted two-owner, Storage, profile or translation acceptance is certified.
 Cached/offline policy and production account-form flags remain unchanged.
+
+The existing serial publisher now checks the canonical public revision and exact
+HTML, stylesheet, application and runtime-config bytes against its validated
+artifact after deployment. Three isolated verifier tests cover matching bytes,
+a stale revision and mixed assets. Live verification remains pending until that
+publisher step actually succeeds; no backend configuration or feature flag changes.
