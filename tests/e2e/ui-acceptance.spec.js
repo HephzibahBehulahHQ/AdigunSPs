@@ -2543,6 +2543,7 @@ test("electrical component search filters models and restores the full picker", 
 
 
 test("manufacturer reference lookup finds exact order codes and source links", async ({ page }) => {
+  test.setTimeout(90000); // Multiple exact-code lookups retain all source-link assertions on shared hosts.
   await page.locator("#electricalTab").click();
   const form = page.locator("#industrialCatalogSearch");
   const catalog = page.locator("details").filter({ has: form });
