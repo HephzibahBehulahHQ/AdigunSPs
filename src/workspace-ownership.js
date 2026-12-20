@@ -8,7 +8,7 @@ export function deviceProjectNamespace(owner='guest') {
 export function createAccountProjectScope({storage,sessionStorage,newGuestId=()=>globalThis.crypto.randomUUID()}={}) {
   if(storage===undefined)try{storage=globalThis.localStorage}catch{storage=null;}
   if(sessionStorage===undefined)try{sessionStorage=globalThis.sessionStorage}catch{sessionStorage=null;}
-  let owner='guest',generation=0,locked=false;
+  let owner='guest',generation=0,locked=false,consent=null,staged=null;
   const memory=new Map(),sessionKey=prefix+'.guest-continuity.v2';
   const read=key=>{try{return storage?.getItem(key)??null}catch{return null}};
   const write=(key,value)=>{memory.set(key,value);try{storage.setItem(key,value);return true}catch{return false}};
@@ -26,6 +26,14 @@ export function createAccountProjectScope({storage,sessionStorage,newGuestId=()=
     get savedKey(){return owner==='guest'?key('project'):priorUserKey('project')},
     get recentDatabase(){return `${prefix}-recent-projects.${namespace()}`},
     capture(){const ticket=generation;return ()=>ticket===generation},
+    beginGuestImportConsent(){consent=owner==='guest'?Object.freeze({guest}):null;staged=null;return consent;},
+    cancelGuestImportConsent(){consent=null;staged=null;},
+    confirmGuestImport(){
+      if(!staged)return owner==='guest'?null:value(key('confirmed-guest'));
+      if(staged.owner!==owner||staged.generation!==generation)return null;
+      const draft=staged.draft;staged=null;
+      return write(key('confirmed-guest'),draft)?draft:null;
+    },
     transition(state,serializedDraft=null){
       const suspend=state.status==='loading'&&['ACCOUNT_SWITCH_CHECK','BFCACHE_REVALIDATE'].includes(state.event);
       if(state.status==='loading'&&!suspend)return {changed:false,persisted:true};
@@ -35,18 +43,20 @@ export function createAccountProjectScope({storage,sessionStorage,newGuestId=()=
       let persisted=true;
       if(typeof serializedDraft==='string')persisted=write(key('draft'),serializedDraft);
       if(owner==='guest'&&next!=='guest'){
-        // Only a draft created in this tab's current anonymous continuity can be offered,
-        // and it is bound to the FIRST verified owner before any preview/import.
+        // Only this document's explicit, single-attempt consent may offer bytes.
+        // A peer-tab sign-in cannot bind guest work to its account.
+        const allowed=consent&&state.guestConsent===consent&&consent.guest===guest;
         const claimed=read(prefix+'.guest-claimed.'+guest);
-        const draft=claimed?null:typeof serializedDraft==='string'?serializedDraft:value(key('draft'))??value(key('project'));
-        if(draft){const pending=key('pending-guest',next),old=value(pending);if(old&&old!==draft)write(pending+'.retained.'+newGuestId(),old);persisted=write(pending,draft)&&persisted;}
+        const draft=allowed&&!claimed?(typeof serializedDraft==='string'?serializedDraft:value(key('draft'))??value(key('project'))):null;
+        staged=draft?{owner:next,draft,generation:generation+1}:null;
+        consent=null;
         if(!claimed)write(prefix+'.guest-claimed.'+guest,next);guest=freshGuest();
-      }else if(owner!=='guest'&&next==='guest')guest=freshGuest();
+      }else if(owner!=='guest'&&next==='guest'){guest=freshGuest();consent=null;staged=null;}
       owner=next;locked=lock;generation++;return {changed:true,persisted};
     },
     checkpoint(serialized){return typeof serialized==='string'?write(key('draft'),serialized):false;},
     readDraft({guestImport=false}={}){
-      if(guestImport)return owner==='guest'?null:value(key('pending-guest'));
+      if(guestImport)return owner==='guest'?null:(staged?.owner===owner&&staged.generation===generation?staged.draft:value(key('confirmed-guest')));
       // Earlier member-scoped drafts stay readable only by that same verified ID.
       // Unassigned legacy/global guest saves are quarantined: never read or preview them.
       return value(key('draft'))??(owner!=='guest'?read(priorUserKey('draft')):null);

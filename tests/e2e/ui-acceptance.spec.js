@@ -98,6 +98,7 @@ test.beforeEach(async ({ page, startInStudio,memberIdentity }) => {
 test.describe("Overview and Studio", () => {
   test.use({ startInStudio:false, serviceWorkers:"block" });
   test("landing preferences keep the native scan and company controls on screen at all release sizes", async ({page}) => {
+    test.setTimeout(120000); // Twenty locale/viewport combinations retain all assertions on shared CI hosts.
     for (const [width,height] of [[1440,900],[390,844],[320,568],[568,320],[844,390]]) {
       await page.setViewportSize({width,height});await page.goto("/?cinema=0");
       for(const locale of ["en","de","yo","pcm"]){

@@ -99,7 +99,7 @@ const accountService = createAccountService(supabaseClient);
 const productAccountEnabled = globalThis.ADIGUN_RUNTIME_CONFIG?.productAccount === true;
 // OTP form selection does not change established cached/offline session access.
 const productAccountFormEnabled = productAccountEnabled || globalThis.ADIGUN_RUNTIME_CONFIG?.productAccountForm === true;
-let productAccountCodePending = false, productAccountRecovery = false, nativeAuthTransition=false;
+let productAccountCodePending = false, productAccountRecovery = false, nativeAuthTransition=false, guestImportConsent=null, suppressedAccountClose=false;
 let productAccountEmail = "";
 let accountUser = null, accountAccess = "checking", guestTimer = null, guestDeadline = 0, guestDraftStorageKey = null, accountAvatarRequestId = 0, accountGuestSignInMode = false;
 const guestUpgradeStorageKey = "adigunsps-guest-upgrade-email";
@@ -1572,13 +1572,13 @@ async function showRecovery(projectId, focusSnapshot) {
 }
 function manualProjectSave(snapshot,preferred="",separateCopy=false) {
   const isCurrent=workspaceScope.capture(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme());
-  return openManualSave({document,window,project:structuredClone(snapshot),locale:language,ownerEmail:user.email||"",preferred,separateCopy,branding:{product:identity.productName,company:identity.companyName,attribution:identity.attribution},isCurrent,
+  return openManualSave({document,window,project:structuredClone(snapshot),locale:language,ownerEmail:accountAccess==="member"?user.email||"":({en:"Guest workspace",de:"Gast-Arbeitsbereich",yo:"Ibi iṣẹ́ àlejò",pcm:"Guest workspace"})[language],fileOnly:accountAccess!=="member",preferred,separateCopy,branding:{product:identity.productName,company:identity.companyName,attribution:identity.attribution},isCurrent,
     saveBrowser:async candidate=>{if(!isCurrent())throw Error("Account changed.");await targetStore.save(candidate);return{durable:true};},
     saveCloud:async candidate=>{if(!isCurrent())throw Error("Account changed.");const saved=await accountService.saveCloudProject(user,candidate,{isCurrent});if(!saved?.id||saved.title!==candidate.name)throw Error("Unconfirmed save.");return{durable:true};},
     onCommit:(candidate,{destination,durable})=>{if(!isCurrent())return;project=candidate;lastSaveDestination=destination;setUnsavedChanges(!durable);render();}
   });
 }
-function exportProject(projectToExport = serializeProject()) { if (accountAccess !== "member") { showAccount(); return false; } return manualProjectSave(projectToExport,"file"); }
+function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } return manualProjectSave(projectToExport,"file"); }
 async function saveProject() { if (accountAccess !== "member") { showAccount(); return false; } return manualProjectSave(serializeProject()); }
 function exportPlcopenProject() { try { const data = new Blob([createPlcopenXml(serializeProject())], { type:"application/xml;charset=utf-8" }), link = document.createElement("a"); link.href = URL.createObjectURL(data); link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.plcopen.xml`; link.click(); URL.revokeObjectURL(link.href); toast(t("exported")); } catch (error) { toast(error.message); } }
 function importProject() { $("#fileInput").click(); }
@@ -1849,10 +1849,11 @@ async function updateAccountAvatar(user, avatarUrl) {
   image.src = url;
   if (image.complete && image.naturalWidth > 0) showAvatar();
 }
-function applyWorkspaceAuthority(state) {
+function applyWorkspaceAuthority(state, consent=null) {
+  if((state==="checking"&&!nativeAuthTransition)||["account-required","unavailable","unconfigured"].includes(state)){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;}
   const snapshot=project && (hasUnsavedChanges || project.rungs?.length || project.electrical?.components?.length || project.name!=="Untitled project")?JSON.stringify(serializeProject()):null;
   const status=state==="member"?"signed-in":state==="guest"?"guest":state==="guest-expired"?"guest-expired":state==="checking"?"loading":"account-required";
-  const change=workspaceScope.transition({status,user:accountUser,event:state==="checking"?"ACCOUNT_SWITCH_CHECK":"ACCOUNT_STATE"},snapshot);
+  const change=workspaceScope.transition({status,user:accountUser,event:state==="checking"?"ACCOUNT_SWITCH_CHECK":"ACCOUNT_STATE",guestConsent:consent},snapshot);
   if(!change.changed)return;
   scopedStore();guestDraftStorageKey=null;accountAvatarRequestId++;if(!nativeAuthTransition){productAccountCodePending=false;productAccountEmail="";productAccountRecovery=false;}
   if(!project)return;
@@ -1862,7 +1863,7 @@ function applyWorkspaceAuthority(state) {
   protocolMemory=createProtocolMemory();protocolTraffic=[];compiledST=null;compiledSTSignature="";ladderRungHeights.clear();fbdBlockHeights.clear();
   copilotGoal="";copilotGoalPending=false;copilotFirstSeen.clear();copilotActiveState={active:null,lastShownAt:0,dismissed:new Set()};clearGuestUpgradeEmail();hideContextMenu();
   stCompilerWorker?.terminate();stCompilerWorker=null;for(const pending of pendingSTCompiles.values())clearTimeout(pending.timeout);pendingSTCompiles.clear();
-  for(const dialog of document.querySelectorAll("dialog[open]"))dialog.close();
+  for(const dialog of document.querySelectorAll("dialog[open]")){if(dialog.id==="modal")suppressedAccountClose=true;dialog.close();}
   $("#modalContent").replaceChildren();
   project=emptyProject();lastSaveDestination="recovery";selection=null;selectedHmiWidgetId=null;viewProjectId=null;copiedRung=null;copiedFbdBlocks=null;selectedContacts.clear();fbdSelection.clear();breakpoints.clear();eventLog.length=0;
   resetProjectSimulation(true);setUnsavedChanges(false);render();
@@ -1870,13 +1871,14 @@ function applyWorkspaceAuthority(state) {
 function openOwnedRecovery(guestImport=false){
   const isCurrent=workspaceScope.capture(),saved=workspaceScope.readDraft({guestImport});
   if(!saved || !isCurrent())return;
-  if(guestImport&&!confirm(({en:"Import the guest draft bound to this verified account? This does not save to cloud.",de:"Den diesem verifizierten Konto zugeordneten Gastentwurf importieren? Keine Cloud-Speicherung.",yo:"Ṣé kí a kó àkọ́pamọ́ àlejò tí a so mọ́ àkọọ́lẹ̀ yìí wọlé? Kì í ṣe ìfipamọ́ awọsánmà.",pcm:"Import guest draft wey belong to this verified account? E no save for cloud."})[language]))return;
+  if(guestImport&&!confirm(({en:"Import the guest draft from this sign-in into this verified account? This does not save to cloud.",de:"Den diesem verifizierten Konto zugeordneten Gastentwurf importieren? Keine Cloud-Speicherung.",yo:"Ṣé kí a kó àkọ́pamọ́ àlejò tí a so mọ́ àkọọ́lẹ̀ yìí wọlé? Kì í ṣe ìfipamọ́ awọsánmà.",pcm:"Import guest draft wey belong to this verified account? E no save for cloud."})[language])){workspaceScope.cancelGuestImportConsent();return;}
   if(!isCurrent())return;
+  if(guestImport&&!workspaceScope.confirmGuestImport())return;
   try{const next=normalizeImportedProject(JSON.parse(saved));if(!isCurrent())return;project=next;lastSaveDestination="recovery";resetProjectSimulation(true);setUnsavedChanges(true);$("#modal").close();render();}catch{toast(t("invalidFile"));}
 }
-function setAccountAccess(state, guestSession = null) {
+function setAccountAccess(state, guestSession = null, consent=null) {
   accountAccess = state;
-  applyWorkspaceAuthority(state);
+  applyWorkspaceAuthority(state,consent);
   const locked = !["guest", "guest-expired", "member"].includes(state);
   if (["guest", "guest-expired"].includes(state) && accountUser?.id) guestDraftStorageKey ||= `adigunsps-guest-draft-v2-${workspaceScope.recentDatabase}`;
   if (state !== "guest" && runTimer) { clearInterval(runTimer); runTimer = null; updateStatus(); }
@@ -1910,7 +1912,7 @@ function setAccountAccess(state, guestSession = null) {
     clearInterval(guestTimer); guestDeadline = 0;
     if (status) status.hidden = true;
     if (notice) notice.hidden = true;
-    $("#saveState").textContent = state === "member" ? "Saved locally" : accountText("authDisabled");
+    $("#saveState").textContent = state === "member" ? ({en:"Choose a Save destination",de:"Speicherziel wählen",yo:"Yan ibi ìfipamọ́",pcm:"Choose where to save"})[language] : accountText("authDisabled");
   }
 }
 function startGuestTrialPrompt(guestSession) {
@@ -1965,10 +1967,10 @@ async function initializeAccountAccess() {
     setAccountAccess("account-required");
   }
 }
-async function updateAccountAfterAuth(user) {
+async function updateAccountAfterAuth(user, consent=null) {
   const revision=++identityRevision;
   if(user?.is_anonymous){const session=await accountService.ensureGuestSession(user);if(revision!==identityRevision)return;accountUser=user;setAccountAccess(session.remainingMs>0?"guest":"guest-expired",session);}
-  else if(user){if(!await accountService.hasVerifiedProductSession() || revision!==identityRevision)throw new Error("Verified product sign-in required.");const verified=await supabaseClient.auth.getUser();if(revision!==identityRevision||verified.error||verified.data?.user?.id!==user.id||verified.data.user.is_anonymous===true)throw Error("Account changed.");accountUser=verified.data.user;setAccountAccess("member");}
+  else if(user){if(!await accountService.hasVerifiedProductSession() || revision!==identityRevision)throw new Error("Verified product sign-in required.");const verified=await supabaseClient.auth.getUser();if(revision!==identityRevision||verified.error||verified.data?.user?.id!==user.id||verified.data.user.is_anonymous===true)throw Error("Account changed.");accountUser=verified.data.user;setAccountAccess("member",null,consent);}
 }
 async function loadCloudProjectList() {
   const isCurrent=workspaceScope.capture(),user=accountUser;
@@ -2013,6 +2015,13 @@ function showAccount() {
   if (!productAccountFormEnabled && !signedIn && !isGuest) $("#accountForm")?.insertAdjacentHTML("beforeend", `<div class="modal-actions"><button class="secondary" id="accountResendSignup" type="button">${accountAuthText("resendSignupConfirmation")}</button></div>`);
   $("#modal").classList.add("account-form-popup");
   $("#accountClose").onclick = () => $("#modal").close();
+  const guestConsentCopy=({en:["Offer this tab's guest draft after this sign-in (confirmation required).","Export guest project before signing in"],de:["Gastentwurf dieses Tabs nach dieser Anmeldung anbieten (Bestätigung erforderlich).","Gastprojekt vor der Anmeldung exportieren"],yo:["Pèsè àkọ́pamọ́ àlejò taabu yìí lẹ́yìn ìwọlé yìí (ìmúdájú ṣe pàtàkì).","Gbe iṣẹ́ àlejò jáde kí o tó wọlé"],pcm:["Offer this tab guest draft after this sign-in (you must confirm again).","Export guest project before sign-in"]})[language];
+  if(!signedIn&&workspaceScope.owner==="guest"&&!productAccountCodePending){
+    const form=$("#accountForm");if(form){const label=document.createElement("label");label.className="field";const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.id="accountGuestConsent";label.append(checkbox,document.createTextNode(guestConsentCopy[0]));form.prepend(label);}
+    const exportButton=document.createElement("button");exportButton.type="button";exportButton.id="accountGuestExport";exportButton.textContent=guestConsentCopy[1];exportButton.onclick=()=>exportProject();$("#modalContent .modal-body")?.append(exportButton);
+  }
+  $("#modal").onclose=()=>{if(suppressedAccountClose){suppressedAccountClose=false;return;}workspaceScope.cancelGuestImportConsent();guestImportConsent=null;};
+
   $("#accountGuestSignIn")?.addEventListener("click", () => { accountGuestSignInMode = true; showAccount(); $("#accountEmail")?.focus(); });
   $("#accountBackToGuestCreate")?.addEventListener("click", () => { accountGuestSignInMode = false; showAccount(); });
   $("#productPasswordToggle")?.addEventListener("click",()=>{const field=$("#accountPassword"),button=$("#productPasswordToggle"),visible=field.type==="password";field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.textContent=({en:visible?"Hide password":"Show password",de:visible?"Passwort verbergen":"Passwort anzeigen",yo:visible?"Fi ọ̀rọ̀ aṣínà pamọ́":"Fi ọ̀rọ̀ aṣínà hàn",pcm:visible?"Hide password":"Show password"})[language];});
@@ -2035,6 +2044,7 @@ function showAccount() {
       showAccount();
     });
     $("#accountRestart")?.addEventListener("click", () => {
+      workspaceScope.cancelGuestImportConsent();guestImportConsent=null;
       productAccountCodePending = false;
       showAccount();
     });
@@ -2058,13 +2068,14 @@ function showAccount() {
           if (!result.user || result.user.is_anonymous || !await accountService.hasVerifiedProductSession()) {
             throw new Error("The account service did not grant access.");
           }
-          await updateAccountAfterAuth(result.user);
+          await updateAccountAfterAuth(result.user,guestImportConsent);guestImportConsent=null;if(workspaceScope.readDraft({guestImport:true}))openOwnedRecovery(true);
           if (new URLSearchParams(location.search).has("account")) history.replaceState(null, "", location.pathname + (location.hash.startsWith("#studio") ? location.hash : "#studio"));
           $("#modal").close();
         } else {
           const mode = productAccountRecovery ? "reset-password"
             : submitter.id === "accountProductRegister" ? "register" : "sign-in";
           const pendingEmail = $("#accountEmail").value.trim();
+          workspaceScope.cancelGuestImportConsent();guestImportConsent=mode==="sign-in"&&$("#accountGuestConsent")?.checked?workspaceScope.beginGuestImportConsent():null;
           await accountService.beginProductAccount(mode, pendingEmail, $("#accountPassword").value);
           productAccountEmail = pendingEmail;
           productAccountCodePending = true;
@@ -2072,6 +2083,7 @@ function showAccount() {
           $("#accountOtp")?.focus();
         }
       } catch (error) {
+        workspaceScope.cancelGuestImportConsent();guestImportConsent=null;
         if (error.code === "email-code-request-required") {
           productAccountCodePending = false;
           showAccount();
@@ -2107,7 +2119,7 @@ function showAccount() {
   $("#accountCloudSave")?.addEventListener("click",async()=>{await manualProjectSave(serializeProject(),"cloud");});
   $("#accountCloudRefresh")?.addEventListener("click", async () => { try { await loadCloudProjectList(); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
   $("#accountAdminShow")?.addEventListener("click", async () => { try { const profiles = await accountService.listProfilesForAdministrator(accountUser);if(!accountViewCurrent()||!$("#accountAdminList"))return; $("#accountAdminList").innerHTML = `<h3>${accountText("admin")}</h3>${profiles.map((profile) => `<div class="project-row"><span><b>${escapeHtml(profile.display_name || profile.user_id)}</b><small>${escapeHtml(profile.created_at)}</small></span></div>`).join("") || `<p class="safety-copy">0</p>`}`; } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
-  $("#accountSignOut")?.addEventListener("click", async () => { identityRevision++;accountUser=null;setAccountAccess("account-required");productAccountCodePending=false;productAccountEmail="";try{const {error}=await accountService.signOut();if(error)throw error;showAccount();}catch(error){toast(`${accountText("error")}: ${error.message}`);} });
+  $("#accountSignOut")?.addEventListener("click", async () => { workspaceScope.cancelGuestImportConsent();guestImportConsent=null; identityRevision++;accountUser=null;setAccountAccess("account-required");productAccountCodePending=false;productAccountEmail="";try{const {error}=await accountService.signOut();if(error)throw error;showAccount();}catch(error){toast(`${accountText("error")}: ${error.message}`);} });
   if (signedIn) loadCloudProjectList().catch((error) => { if(!accountViewCurrent())return;const list = $("#cloudProjectList"); if (list) list.textContent = `${accountText("error")}: ${error.message}`; });
 }
 document.addEventListener("keydown", (event) => {
@@ -2865,7 +2877,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 
 
 
-if(supabaseClient){supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||(event==="TOKEN_REFRESHED"&&session?.user?.id===accountUser?.id))return;if(!nativeAuthTransition)accountService?.invalidateAuthority();identityRevision++;if(event==="SIGNED_OUT"||session?.user?.id!==accountUser?.id){accountUser=null;setAccountAccess("checking");}if(nativeAuthTransition)return;setTimeout(()=>{if(event==="SIGNED_OUT")setAccountAccess("account-required");else void initializeAccountAccess();},0);});}
+if(supabaseClient){supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||(event==="TOKEN_REFRESHED"&&session?.user?.id===accountUser?.id))return;if(!nativeAuthTransition){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;accountService?.invalidateAuthority();}identityRevision++;if(event==="SIGNED_OUT"||session?.user?.id!==accountUser?.id){accountUser=null;setAccountAccess("checking");}if(nativeAuthTransition)return;setTimeout(()=>{if(event==="SIGNED_OUT")setAccountAccess("account-required");else void initializeAccountAccess();},0);});}
 const revalidateWorkspace=async(suspend=false)=>{
  if(accountAccess!=="member")return;const expected=accountUser?.id,revision=++identityRevision;
  if(suspend)setAccountAccess("checking");

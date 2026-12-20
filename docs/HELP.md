@@ -215,3 +215,5 @@ Language/theme persist. Guide opens references; Contact expands links. FBD outli
 
 
 `?cinema=1`: native hold/latch lesson, predictions/reset, film/preferences/credits; Escape closes panels.
+
+Guest transfer needs consent before sign-in and confirmation afterward. Export a file first if needed.
