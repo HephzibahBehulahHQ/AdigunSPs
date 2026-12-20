@@ -1,8 +1,8 @@
 {
   "product": "AdigunSPs",
   "authorization": "explicit-owner-progressive-account-release-2026-12-20",
-  "instruction": "Owner-directed incremental product account isolation, guest consent and native saving changes.",
-  "sourceDigest": "2283fb7d5900b94a64ac2ea371fb80bb78a0e19b8215f7edddad70a42596d325",
+  "instruction": "Reviewed account isolation and offline project recovery tests, including no fresh offline login.",
+  "sourceDigest": "ef51e414c6571ea38832cc309fba939ad21c4c8e4a2429f1c4e195d4c6327696",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -284,12 +284,12 @@
     "privacy-auth",
     "interactive-owner-review"
   ],
-  "limits": "Source review only. Pending gates remain open. Local browser cases passed across runs. Product membership and table grants updated separately. Real two-account privacy, live email and owner review remain pending.",
+  "limits": "Hosted cross-browser tests required on this exact revision. Earlier Firefox offline setup failed. No privacy certification or change to pending gates.",
   "followUpAuthorization": "Owner explicitly requested restoring the Studio account icon at the extreme right after Simulation; compact Undo/Redo/Simulation icons with hover labels; green signed-in and grey signed-out indicator. Owner then explicitly required the existing product-local OTP service for both registration and every sign-in, matching EplanAI: registration verifies OTP but never logs in; sign-in requires another OTP. Preserve existing cached-session/offline project behavior while enabling OTP only for interactive registration/sign-in; do not activate a new online-only session policy.",
   "scope": "account-device-ownership",
   "ownerInstruction": "every one should deploy and merge ans make live",
   "reviewedBy": "/root",
-  "reviewedAt": "2026-12-20T11:50:32.083039+00:00",
-  "reviewedSourceCommit": "e474e0f2eb8ca773829d2c27d1942fff3cb0bdea",
-  "supersedesRecordBlob": "c8c7c600963a0f0515aa5b664cb2c6351e1f84ef"
+  "reviewedAt": "2026-12-20T12:07:00.238547+00:00",
+  "reviewedSourceCommit": "60980b113ffb9d76b9ce4de188cb29bd422709b9",
+  "supersedesRecordBlob": "a0326bb779c516371afbee9b4c57a3115517c018"
 }
