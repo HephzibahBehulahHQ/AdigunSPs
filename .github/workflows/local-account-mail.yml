@@ -1,0 +1,53 @@
+name: Isolated account email
+on:
+  push:
+    branches: ['test/sps-local-mail']
+  pull_request:
+    paths:
+      - .github/workflows/local-account-mail.yml
+      - tests/mailpit/**
+      - cloudflare/adigun-account-worker.js
+      - supabase/migrations/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-email:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pinned local Supabase CLI
+        run: npm install --prefix "$RUNNER_TEMP/local-cli" --no-fund --no-audit supabase@3.7.0
+      - name: Exercise local Auth, product Worker and disposable Mailpit
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/local-cli/node_modules/.bin:$PATH"
+          root="$PWD"
+          stage="$(mktemp -d)"
+          mkdir -p "$stage/supabase/migrations"
+          cp tests/mailpit/{config.json,otp.html} "$stage/supabase/"
+          cp supabase/migrations/20261030131133_adigunsps_auth_cloud.sql "$stage/supabase/migrations/20261030131133_adigunsps_auth_cloud.sql"
+          cp supabase/migrations/20261030131611_index_cloud_version_owner.sql "$stage/supabase/migrations/20261030131611_index_cloud_version_owner.sql"
+          cp supabase/migrations/20261101075618_adigunsps_schema_and_guest_upgrade.sql "$stage/supabase/migrations/20261101075618_adigunsps_schema_and_guest_upgrade.sql"
+          cp supabase/migrations/20261101085102_enforce_guest_session_expiry.sql "$stage/supabase/migrations/20261101085102_enforce_guest_session_expiry.sql"
+          cp supabase/migrations/20261101114255_adigunsps_rls_query_performance.sql "$stage/supabase/migrations/20261101114255_adigunsps_rls_query_performance.sql"
+          cp supabase/migrations/20261101151429_adigunsps_four_minute_guest_access.sql "$stage/supabase/migrations/20261101151429_adigunsps_four_minute_guest_access.sql"
+          cp supabase/migrations/20261101161849_adigunsps_hardware_command_delivery.sql "$stage/supabase/migrations/20261101161849_adigunsps_hardware_command_delivery.sql"
+          cp supabase/migrations/20261122151124_adigunsps_verified_product_sessions.sql "$stage/supabase/migrations/20261122151124_adigunsps_verified_product_sessions.sql"
+          cp supabase/migrations/20261122152121_adigunsps_product_auth_rpc.sql "$stage/supabase/migrations/20261122152121_adigunsps_product_auth_rpc.sql"
+          cp supabase/migrations/20261122152445_adigunsps_require_verified_product_session.sql "$stage/supabase/migrations/20261122152445_adigunsps_require_verified_product_session.sql"
+          cp supabase/migrations/20261122153408_adigunsps_product_password_recovery.sql "$stage/supabase/migrations/20261122153408_adigunsps_product_password_recovery.sql"
+          cp supabase/migrations/20261220000350_adigunsps_member_verified_session.sql "$stage/supabase/migrations/20261220000350_adigunsps_member_verified_session.sql"
+          cp supabase/migrations/20261220000400_adigunsps_minimal_table_privileges.sql "$stage/supabase/migrations/20261220000400_adigunsps_minimal_table_privileges.sql"
+          cp supabase/migrations/20261220000700_adigunsps_session_lifecycle.sql "$stage/supabase/migrations/20261220000700_adigunsps_session_lifecycle.sql"
+          cd "$stage"
+          trap 'supabase stop --no-backup >/dev/null 2>&1 || true' EXIT
+          network=$(docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 sps-mailpit-ci)
+          supabase start --network-id "$network" --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >/dev/null
+          node "$root/tests/mailpit/run.mjs"
