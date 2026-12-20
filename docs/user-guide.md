@@ -432,3 +432,10 @@ Signing in does not silently adopt the previous canvas. Projects offers the veri
 
 ### Guest transfer consent
 Before a local sign-in attempt, optionally select the guest-draft offer. After verification, confirm the import separately. Other-tab sign-ins, dismissal, failed attempts and logout cancel the offer. Unconfirmed bytes remain quarantined, never automatically assigned. Export the guest project before signing in if needed; only file export is available to guests.
+
+
+### Verified session lifecycle
+
+The Studio verifies the signed-in account and this product's server session before opening private work. Switching tabs or restoring a suspended page locks private views while that same session is checked again. Old callbacks cannot restore a previous session. If verification fails, your own recovery draft stays preserved; signing in as someone else does not display or import it.
+
+**Sign out** immediately clears the visible workspace and private lists. The app stops its supported SDK refresh, removes the matching persisted SDK session even when the network logout fails, and requests revocation of only the captured product session. A newer account opened in another tab is retained. Browser and native-file saves remain separate from cloud saves; explicit file opening is permitted. Browser storage must be available for a durable private-session denial.

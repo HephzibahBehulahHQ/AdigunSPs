@@ -13,7 +13,11 @@ const client = { auth:{}, from(table) {
   chain.then = (resolve,reject) => Promise.resolve(responses.shift()).then(resolve,reject);
   return chain;
 } };
-const service=createAccountService(client), owner={id:"owner"}, admin={id:"reviewer",app_metadata:{role:"admin"}};
+const owner={id:"00000000-0000-4000-8000-000000000001"},admin={id:"00000000-0000-4000-8000-000000000002",app_metadata:{role:"admin"}},epoch="00000000-0000-4000-8000-000000000003";
+let fixtureIdentity=owner;const values=new Map();client.auth.getSession=async()=>({data:{session:{user:fixtureIdentity,access_token:"fixture-approval-access"}}});client.auth.getUser=async()=>({data:{user:fixtureIdentity}});client.rpc=()=>({setHeader:()=>Promise.resolve({data:{userId:fixtureIdentity.id,sessionEpoch:epoch,serverNow:1,expiresAt:1001}})});
+const verifiedService=createAccountService(client,{scopedClient:()=>client,storage:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)},now:()=>0,schedule:()=>0,cancel:()=>{},withLock:task=>task()});
+// These tests cover approval semantics, not hosted authentication/privacy.
+const service=new Proxy(verifiedService,{get(target,key){const fn=target[key];if(typeof fn!=="function"||key==="isAdministrator")return fn;return async(user,...args)=>{if(user&&!user.is_anonymous){fixtureIdentity=user;target.invalidateAuthority();await target.verifySession(user);}return fn.call(target,user,...args);};}});
 await assert.rejects(service.submitRecipeApproval({id:"guest",is_anonymous:true},"Pump",{}), /Sign in/);
 await assert.rejects(service.submitRecipeApproval(owner,"Pump",{name:"Bad",version:1,values:{Speed:NaN}}), /typed input/);
 responses.push({data:{id:"submission",recipe_version:2}});

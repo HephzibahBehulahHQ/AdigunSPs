@@ -217,3 +217,8 @@ Language/theme persist. Guide opens references; Contact expands links. FBD outli
 `?cinema=1`: native hold/latch lesson, predictions/reset, film/preferences/credits; Escape closes panels.
 
 Guest transfer needs consent before sign-in and confirmation afterward. Export a file first if needed.
+
+
+### Verified session lifecycle
+
+Private views lock during verification. **Sign out** retires the matching SDK session and product access; another account stays intact. [Details](user-guide.md#verified-session-lifecycle).

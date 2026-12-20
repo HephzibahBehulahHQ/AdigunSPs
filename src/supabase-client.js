@@ -40,9 +40,17 @@ export function createAdigunSupabaseClient(runtimeConfig = globalThis.ADIGUN_RUN
     db: { schema:"adigunsps" },
     auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true },
   });
-  return { client, status:{ ready:true, projectRef:ADIGUN_SUPABASE_PROJECT_REF, reason:"ready" } };
+  // Captured-token database/storage client: no Auth object, persistence or refresh.
+  const scopedClient = accessToken => {
+    if(typeof accessToken!=="string"||!accessToken)throw Error("verified-session-required");
+    return sdk.createClient(url,publishableKey,{db:{schema:"adigunsps"},accessToken:async()=>accessToken,
+      auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}});
+  };
+  return { client, scopedClient, status:{ ready:true, projectRef:ADIGUN_SUPABASE_PROJECT_REF, reason:"ready" } };
 }
 
 const initialized = createAdigunSupabaseClient();
 export const supabaseClient = initialized.client;
 export const supabaseStatus = initialized.status;
+
+export const scopedSupabaseClient = initialized.scopedClient;

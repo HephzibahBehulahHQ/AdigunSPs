@@ -32,6 +32,13 @@ assert.equal(received[1], "sb_publishable_test");
 assert.deepEqual(received[2].db, { schema:"adigunsps" });
 assert.deepEqual(received[2].auth, { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true });
 
+const captured=ready.scopedClient("fixture-captured-access");
+assert.equal(captured.marker,"client");
+assert.equal(await received[2].accessToken(),"fixture-captured-access");
+assert.deepEqual(received[2].db,{schema:"adigunsps"});
+assert.deepEqual(received[2].auth,{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false});
+assert.throws(()=>ready.scopedClient(""),/verified-session-required/);
+
 const noSdk = createAdigunSupabaseClient(config(), null);
 assert.equal(noSdk.client, null);
 assert.equal(noSdk.status.reason, "sdk-unavailable");

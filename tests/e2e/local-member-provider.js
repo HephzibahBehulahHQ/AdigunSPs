@@ -8,7 +8,7 @@ export async function startLocalMemberServices(){
   const path=new URL(request.url,'http://127.0.0.1').pathname;
   const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':request.headers.origin||'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':request.headers['access-control-request-headers']||'*','Cache-Control':'no-store'};
   if(request.method==='OPTIONS'){response.writeHead(204,headers);response.end();return;}
-  const body=path==='/auth/v1/user'?fixtureMember:path==='/rest/v1/rpc/adigun_has_verified_product_session'?true:path==='/rest/v1/adigun_profiles'?{user_id:fixtureMember.id,display_name:'',avatar_path:null}:null;
+  const body=path==='/auth/v1/user'?fixtureMember:path==='/auth/v1/logout'?{}:path==='/rest/v1/rpc/adigun_session_info'?{userId:fixtureMember.id,sessionEpoch:'00000000-0000-4000-8000-000000000003',serverNow:Date.now(),expiresAt:Date.now()+3600000}:path==='/rest/v1/rpc/adigun_revoke_product_session'?true:path==='/rest/v1/rpc/adigun_has_verified_product_session'?true:path==='/rest/v1/adigun_profiles'?{user_id:fixtureMember.id,display_name:'',avatar_path:null}:null;
   response.writeHead(body===null?503:200,headers);response.end(JSON.stringify(body??{error:'Controlled fixture endpoint unavailable'}));
  });
  await new Promise((resolve,reject)=>{provider.once('error',reject);provider.listen(54321,'127.0.0.1',resolve);});

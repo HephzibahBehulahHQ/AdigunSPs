@@ -56,6 +56,14 @@ await assert.rejects(() => createAccountService({ auth:duplicateAuth, from:clien
 assert.equal(service.isAdministrator({ is_anonymous:false, app_metadata:{ role:"admin" } }), true);
 assert.equal(service.isAdministrator({ is_anonymous:false, user_metadata:{ role:"admin" } }), false);
 
+const memberA="00000000-0000-4000-8000-000000000001",memberB="00000000-0000-4000-8000-000000000002",epochA="00000000-0000-4000-8000-000000000003";
+async function verifiedFixtureService(client,user){
+ const values=new Map();let current=user;
+ const fake={...client,auth:{...client.auth,getSession:async()=>({data:{session:{user:current,access_token:"fixture-captured-access"}}}),getUser:async()=>({data:{user:current}})},rpc:()=>({setHeader(name,value){assert.equal(name,"Authorization");assert.equal(value,"Bearer fixture-captured-access");return Promise.resolve({data:{userId:current.id,sessionEpoch:epochA,serverNow:1000,expiresAt:2000}})}})};
+ const service=createAccountService(fake,{scopedClient:()=>client,storage:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)},now:()=>0,schedule:()=>0,cancel:()=>{},withLock:task=>task()});
+ await service.verifySession(user);
+ return{service,async switchUser(user){service.invalidateAuthority();current=user;await service.verifySession(user);}};
+}
 const cloud = { projects:[], versions:[], nextId:0 };
 function cloudClient() {
   return { auth, from(table) {
@@ -90,8 +98,8 @@ function cloudClient() {
     return builder;
   } };
 }
-const cloudService = createAccountService(cloudClient());
-const cloudUser = { id:"member-1", is_anonymous:false };
+const cloudUser = { id:memberA, is_anonymous:false };
+const cloudFixture=await verifiedFixtureService(cloudClient(),cloudUser),cloudService=cloudFixture.service;
 const saved = await cloudService.saveCloudProject(cloudUser, { name:"Pump station", version:1 });
 assert.equal(saved.title, "Pump station");
 assert.equal(cloud.projects[0].user_id, cloudUser.id, "cloud project records bind to the authenticated owner");
@@ -127,7 +135,7 @@ const avatarClient = {
     };
   } },
 };
-const avatarService = createAccountService(avatarClient);
+const avatarService = (await verifiedFixtureService(avatarClient,cloudUser)).service;
 assert.equal((await avatarService.getProfile(cloudUser)).avatar_url, null, "profiles without a picture have no signed image URL");
 const uploadedAvatar = await avatarService.uploadAvatar(cloudUser, { type:"image/png", size:16 });
 assert.match(uploadedAvatar.avatar_path, new RegExp(`^${cloudUser.id}/avatar-[^/]+\\.png$`), "new uploads use a fresh per-user path to avoid stale image caches");
@@ -137,8 +145,8 @@ const replacedAvatar = await avatarService.uploadAvatar(cloudUser, { type:"image
 assert.notEqual(replacedAvatar.avatar_path, uploadedAvatar.avatar_path, "replacing an avatar produces a cache-safe object path");
 assert.ok(avatarCalls.some(([kind, path]) => kind === "remove" && path === uploadedAvatar.avatar_path), "the previous avatar object is removed after replacement");
 assert.equal(avatarProfile.avatar_path, replacedAvatar.avatar_path, "the profile row stores the current avatar object path");
-assert.equal((await avatarService.getProfile({ ...cloudUser, id:"other-user" })).avatar_url, null, "avatar paths outside the signed-in user's folder are never signed");
-const failedAvatarLookup = createAccountService({ ...avatarClient, storage:{ from:() => ({ createSignedUrl:async () => { throw new Error("temporary storage error"); } }) } });
+await assert.rejects(()=>avatarService.getProfile({...cloudUser,id:memberB}),/verify this product session/,"another claimed owner cannot query the private profile");
+const failedAvatarLookup=(await verifiedFixtureService({ ...avatarClient, storage:{ from:() => ({ createSignedUrl:async () => { throw new Error("temporary storage error"); } }) } },cloudUser)).service;
 assert.equal((await failedAvatarLookup.getProfile(cloudUser)).avatar_url, null, "temporary signed-URL errors preserve the default avatar fallback");
 
 console.log("Password auth, recovery email, guest identity upgrade and authorization boundary checks passed.");
@@ -150,5 +158,5 @@ const firstNative=await cloudService.saveCloudProject(cloudUser,native);
 const secondNative=await cloudService.saveCloudProject(cloudUser,{...native,name:"Renamed native PLC"});
 assert.equal(secondNative.id,firstNative.id,"Save retains cloud identity for the same owner/native document");assert.equal(secondNative.version,2);assert.equal(secondNative.title,"Renamed native PLC");assert.equal(cloud.versions.filter(row=>row.project_id===firstNative.id).length,2,"Save appends an actual revision");
 const copyNative=await cloudService.saveCloudProject(cloudUser,{...native,id:"explicit-native-copy"});assert.notEqual(copyNative.id,firstNative.id,"explicit native copy gets a separate cloud project");
-const otherNative=await cloudService.saveCloudProject({...cloudUser,id:"member-B"},native);assert.notEqual(otherNative.id,firstNative.id,"same native ID is scoped to the current owner");await assert.rejects(cloudService.openCloudProject({...cloudUser,id:"member-B"},firstNative.id),/owned row/);
+await cloudFixture.switchUser({...cloudUser,id:memberB});const otherNative=await cloudService.saveCloudProject({...cloudUser,id:memberB},native);assert.notEqual(otherNative.id,firstNative.id,"same native ID is scoped to the current owner");await assert.rejects(cloudService.openCloudProject({...cloudUser,id:memberB},firstNative.id),/owned row/);
 console.log("Native cloud identity, revision append, separate-copy and owner-filter transport checks passed; not hosted privacy certification.");
