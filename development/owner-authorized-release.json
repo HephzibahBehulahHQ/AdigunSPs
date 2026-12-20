@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-progressive-account-release-2026-12-20",
   "instruction": "Owner-directed account and native offline saving.",
-  "sourceDigest": "d04bf22b90f0c1426adde82b9d15a4daeb3721a0282364f2d4486357f0f92e76",
+  "sourceDigest": "78588749c06691e4d18ce44be80ea06c4ca20e9f5224b10d3503b73fc16a211d",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -121,6 +121,7 @@
     "scripts/test-session-lifecycle-pglite.mjs",
     "scripts/validate-examples.js",
     "scripts/verify-live-component-bank.js",
+    "scripts/verify-live-release.mjs",
     "scripts/verify-plcopen-schema.ps1",
     "scripts/version-public-assets.js",
     "service-worker.js",
@@ -279,6 +280,7 @@
     "tests/supabase-client.test.js",
     "tests/supabase-schema.test.js",
     "tests/verified-session.test.js",
+    "tests/verify-live-release.test.mjs",
     "tests/version-public-assets.test.js",
     "tests/workspace-ownership.test.js",
     "update/index.html",
@@ -299,8 +301,8 @@
   "scope": "account-device-ownership",
   "ownerInstruction": "every one should deploy and merge ans make live",
   "reviewedBy": "/root",
-  "reviewedAt": "2026-12-20T21:29:54.716Z",
-  "reviewedSourceCommit": "88c323a9f115a38077a686737e40095fc1d45252",
-  "supersedesRecordBlob": "7171c6449d3933e453fc295b86b4570dbc011a86",
-  "currentReview": "Compact account presentation based on the owner-provided reference; actual desktop/German mobile review and four-locale mobile bounds; full repository tests, static build and controlled native account/session/SDK journey passed. See docs/ACCOUNT_ROLLOUT.md and scripts/test-native-session-lifecycle.cjs."
+  "reviewedAt": "2026-12-20T21:38:54.555Z",
+  "reviewedSourceCommit": "c4d9a73ef58b0f414e2a9fffcde7be32f36cc243",
+  "supersedesRecordBlob": "2641e132a743bf168598a2fc25545b484d3fe7c1",
+  "currentReview": "Compact account presentation based on the owner-provided reference; actual desktop/German mobile review and four-locale mobile bounds; full repository tests, static build and controlled native account/session/SDK journey passed. See docs/ACCOUNT_ROLLOUT.md and scripts/test-native-session-lifecycle.cjs. Existing serial publication additionally verifies canonical served source and four exact artifact files; three isolated verifier cases and the full repository suite/build passed. Live verification is pending publication."
 }
