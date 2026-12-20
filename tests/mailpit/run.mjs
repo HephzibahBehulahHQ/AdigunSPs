@@ -1,3 +1,4 @@
+import {defaultProject} from '../../src/engine.js';
 import console from 'node:console';
 const {Request,fetch}=globalThis;
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
@@ -67,9 +68,9 @@ async function authenticate(person,mode){
 }
 const person=()=>({email:'sps-'+randomUUID()+'@example.com',password:randomUUID()});
 const a=person(),b=person();
-async function rest(session,path,body){
+async function rest(session,path,body,method=body?'POST':'GET'){
   const response=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{
-    method:body?'POST':'GET',redirect:'error',headers:{
+    method,redirect:'error',headers:{
       apikey:key,Authorization:'Bearer '+session.access_token,
       'Accept-Profile':'adigunsps','Content-Profile':'adigunsps',
       'Content-Type':'application/json',Prefer:'return=representation'
@@ -87,21 +88,36 @@ await authenticate(a,'register');
 const first=(await authenticate(a,'sign-in')).session;
 const owner=(await infoFor(first)).userId;
 assert.ok(owner);
-const [row]=await rest(first,'adigun_cloud_projects',{user_id:owner,title:'PLC test'});
+const profilePath='adigun_profiles?user_id=eq.'+owner;
+await rest(first,'adigun_profiles',{user_id:owner,display_name:'PLC author'});
+const nativeProject=JSON.parse(JSON.stringify(defaultProject()));
+assert.ok(nativeProject.id && nativeProject.rungs.length);
+const [row]=await rest(first,'adigun_cloud_projects',{user_id:owner,title:nativeProject.name});
 assert.ok(row.id);
 const projectPath='adigun_cloud_projects?id=eq.'+row.id;
+const versionsPath='adigun_cloud_project_versions?project_id=eq.'+row.id+'&order=version.asc';
+const versionBody={project_id:row.id,user_id:owner};
+await rest(first,'adigun_cloud_project_versions',{...versionBody,version:1,payload:nativeProject});
+const renamed={...nativeProject,name:'Renamed PLC test'};
+await rest(first,'adigun_cloud_project_versions',{...versionBody,version:2,payload:renamed});
+await rest(first,projectPath,{title:renamed.name},'PATCH');
 await logout(first);
 await authenticate(b,'register');
 const second=(await authenticate(b,'sign-in')).session;
 const other=(await infoFor(second)).userId;
 assert.ok(other&&owner!==other);
 assert.deepEqual(await rest(second,projectPath),[]);
+assert.deepEqual(await rest(second,versionsPath),[]);
+assert.deepEqual(await rest(second,profilePath),[]);
 await logout(second);
 a.password=randomUUID();
 await authenticate(a,'reset-password');
 const recovered=(await authenticate(a,'sign-in')).session;
 assert.equal((await infoFor(recovered)).userId,owner);
-assert.equal((await rest(recovered,projectPath))[0].title,'PLC test');
+assert.equal((await rest(recovered,projectPath))[0].title,renamed.name);
+const versions=await rest(recovered,versionsPath);
+assert.deepEqual(versions.map(v=>v.payload),[nativeProject,renamed]);
+assert.equal((await rest(recovered,profilePath))[0].display_name,'PLC author');
 await logout(recovered);
 assert.equal(seen.size,6);
-console.log('PASS local SPs mail, recovery, A/B/A and project metadata isolation');
+console.log('PASS local SPs mail, recovery, A/B/A and native PLC versions and profile isolation');

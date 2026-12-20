@@ -2,7 +2,7 @@
   "product": "AdigunSPs",
   "authorization": "explicit-owner-progressive-account-release-2026-12-20",
   "instruction": "Owner-directed account and native offline saving.",
-  "sourceDigest": "a942a5946372f45e9d8228d7c4283783a8a9fef75db4d70a4488afbeac5df4c5",
+  "sourceDigest": "9e1bfc23626df4953fcce6bc44f4496eed8d98a2704cd8d3db729a2ad97cb9c9",
   "files": [
     ".env.example",
     ".github/workflows/ci.yml",
@@ -305,8 +305,8 @@
   "scope": "account-device-ownership",
   "ownerInstruction": "every one should deploy and merge ans make live",
   "reviewedBy": "/root",
-  "reviewedAt": "2026-12-20T22:51:01.243Z",
-  "reviewedSourceCommit": "74fe27a9389e52b5e65c0307e72bd7a827e21e1f",
-  "supersedesRecordBlob": "593704162b83ace9d90f55b35763016974c3f71e",
-  "currentReview": "Test-only isolated product Auth, Mailpit and account project metadata isolation. Run 50690551237 passed for the reviewed source. Existing runtime and publisher unchanged. No hosted account, profile, Storage or complete project-file certification."
+  "reviewedAt": "2026-12-20T23:27:48.004Z",
+  "reviewedSourceCommit": "4cc7541d3a9f10a8a9baeb2fe425ef99d6e3a2ad",
+  "supersedesRecordBlob": "2ffb21c389ce46a84226511bc52081f5becdeded",
+  "currentReview": "Test-only native PLC payload versions and profile isolation across isolated email recovery. Exact checks required. No runtime, production identity, privacy or storage certification."
 }
