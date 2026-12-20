@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -37,6 +39,19 @@ jobs:
             tar -xOf "$RUNNER_TEMP/$SUPABASE_ARCHIVE" package/dist/umd/supabase.js > "$bundle"
           fi
           test -s "$bundle"
+      - name: Diagnose controlled WebKit account bootstrap (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          HB_ACCOUNT_DIAGNOSTIC_OUTPUT: ${{ runner.temp }}/account-webkit-diagnostic.json
+        run: node scripts/diagnose-account-webkit.mjs
+      - name: Upload safe WebKit diagnostic (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-webkit-diagnostic
+          path: ${{ runner.temp }}/account-webkit-diagnostic.json
+          if-no-files-found: warn
       - name: Run automated suite
         run: npm test
       - name: Run browser acceptance checks
@@ -45,7 +60,7 @@ jobs:
         shell: bash
         run: |
           for browser in firefox webkit; do
-            ADIGUNSP_TEST_BROWSER="$browser" npm run test:e2e -- --grep 'Studio navigation|offline PWA navigation|recovery snapshots commit together|cached member|offline program round-trip|opening a palette result|metadata edits preserve|touch workspace|mobile drawer keyboard|Issues tab shows|large imported ladder|continuous scans preserve|trace history exports|HMI alarm hysteresis|analog input fault offsets|wired analog current feeds|reviewed HMI recipe|PLCopen TON XML|PLCopen LD TOF|PLCopen Structured Text body|PLCopen Boolean FBD|all application menus|without overlap|core LD|retains its viewport|Ladder and Function Block outlines|SFC starts and resets|project explorer switches|project header shows the reference breadcrumb|electrical duplicate placement|electrical component search filters|editor visual matrix|workspace layout remains bounded|canvas toolbars stay compact|side-panel layout changes|wire endpoints track'
+            ADIGUNSP_TEST_BROWSER="$browser" npm run test:e2e -- --grep 'Studio navigation|offline PWA navigation|physically offline reload|recovery snapshots commit together|cached member|verified fixture member|offline program round-trip|opening a palette result|metadata edits preserve|touch workspace|mobile drawer keyboard|Issues tab shows|large imported ladder|continuous scans preserve|trace history exports|HMI alarm hysteresis|analog input fault offsets|wired analog current feeds|reviewed HMI recipe|PLCopen TON XML|PLCopen LD TOF|PLCopen Structured Text body|PLCopen Boolean FBD|all application menus|without overlap|core LD|retains its viewport|Ladder and Function Block outlines|SFC starts and resets|project explorer switches|project header shows the reference breadcrumb|electrical duplicate placement|electrical component search filters|editor visual matrix|workspace layout remains bounded|canvas toolbars stay compact|side-panel layout changes|wire endpoints track'
           done
       - name: Build static application
         run: npm run build

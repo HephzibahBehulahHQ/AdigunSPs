@@ -59,15 +59,17 @@ assert.equal(service.isAdministrator({ is_anonymous:false, user_metadata:{ role:
 const cloud = { projects:[], versions:[], nextId:0 };
 function cloudClient() {
   return { auth, from(table) {
-    const query = { table, action:null, values:null, filters:[], orderBy:null, limit:null };
+    const query = { table, action:null, values:null, filters:[], contains:[], orderBy:null, limit:null };
     const execute = (one) => {
       let rows = cloud[table === "adigun_cloud_projects" ? "projects" : "versions"];
       if (query.action === "insert") {
         const values = Array.isArray(query.values) ? query.values : [query.values];
-        rows = values.map((value) => ({ id:`cloud-${++cloud.nextId}`, created_at:"2030-01-01T00:00:00.000Z", updated_at:"2030-01-01T00:00:00.000Z", ...value }));
+        rows = values.map((value) => ({ id:`cloud-${++cloud.nextId}`, created_at:new Date(Date.UTC(2030,0,1)+cloud.nextId).toISOString(), updated_at:"2030-01-01T00:00:00.000Z", ...value }));
         cloud[table === "adigun_cloud_projects" ? "projects" : "versions"].push(...rows);
       }
       for (const [key, value] of query.filters) rows = rows.filter((row) => row[key] === value);
+      for(const [key,value] of query.contains)rows=rows.filter(row=>Object.entries(value).every(([k,v])=>row[key]?.[k]===v));
+      if(query.action==="update")for(const row of rows)Object.assign(row,query.values);
       if (query.orderBy) rows = [...rows].sort((a,b) => String(b[query.orderBy] || "").localeCompare(String(a[query.orderBy] || "")));
       if (query.limit != null) rows = rows.slice(0, query.limit);
       return { data:one ? (rows[0] || null) : rows, error:null };
@@ -78,9 +80,10 @@ function cloudClient() {
       update(values) { query.action = "update"; query.values = values; return builder; },
       delete() { query.action = "delete"; return builder; },
       eq(key,value) { query.filters.push([key,value]); return builder; },
+      contains(key,value){query.contains.push([key,value]);return builder;},
       order(key) { query.orderBy = key; return builder; },
       limit(value) { query.limit = value; return builder; },
-      single() { return Promise.resolve(execute(true)); },
+      single() {const result=execute(true);return Promise.resolve(result.data===null?{data:null,error:new Error("Expected one owned row")}:result); },
       maybeSingle() { return Promise.resolve(execute(true)); },
       then(resolve,reject) { return Promise.resolve(execute(false)).then(resolve,reject); },
     };
@@ -141,3 +144,11 @@ assert.equal((await failedAvatarLookup.getProfile(cloudUser)).avatar_url, null, 
 console.log("Password auth, recovery email, guest identity upgrade and authorization boundary checks passed.");
 
 
+
+const native={id:"native-plc-A",name:"Named native PLC",rungs:[],electrical:{components:[],wires:[]}};
+const firstNative=await cloudService.saveCloudProject(cloudUser,native);
+const secondNative=await cloudService.saveCloudProject(cloudUser,{...native,name:"Renamed native PLC"});
+assert.equal(secondNative.id,firstNative.id,"Save retains cloud identity for the same owner/native document");assert.equal(secondNative.version,2);assert.equal(secondNative.title,"Renamed native PLC");assert.equal(cloud.versions.filter(row=>row.project_id===firstNative.id).length,2,"Save appends an actual revision");
+const copyNative=await cloudService.saveCloudProject(cloudUser,{...native,id:"explicit-native-copy"});assert.notEqual(copyNative.id,firstNative.id,"explicit native copy gets a separate cloud project");
+const otherNative=await cloudService.saveCloudProject({...cloudUser,id:"member-B"},native);assert.notEqual(otherNative.id,firstNative.id,"same native ID is scoped to the current owner");await assert.rejects(cloudService.openCloudProject({...cloudUser,id:"member-B"},firstNative.id),/owned row/);
+console.log("Native cloud identity, revision append, separate-copy and owner-filter transport checks passed; not hosted privacy certification.");

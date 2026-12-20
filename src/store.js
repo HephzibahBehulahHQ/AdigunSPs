@@ -1,6 +1,9 @@
-const DB_NAME = "adigunsps-local";
+export function createProjectStore({namespace="guest:"+crypto.randomUUID(),isCurrent=()=>true}={}){
+  if(typeof namespace!=="string"||!namespace)throw new TypeError("Explicit workspace namespace required.");
+  const DB_NAME="adigunsps-local.v2."+encodeURIComponent(namespace);
+
 const DB_VERSION = 1;
-const GUEST_RECOVERY_GRACE_MS = 24 * 60 * 60 * 1000;
+
 
 function db() {
   return new Promise((resolve, reject) => {
@@ -10,17 +13,18 @@ function db() {
       if (!database.objectStoreNames.contains("projects")) database.createObjectStore("projects", { keyPath: "id" });
       if (!database.objectStoreNames.contains("snapshots")) database.createObjectStore("snapshots", { keyPath: "id" });
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {if(!isCurrent()){request.result.close();reject(new Error("Account workspace changed."));return;}resolve(request.result);};
     request.onerror = () => reject(request.error);
   });
 }
 
 async function runTransaction(names, mode, action) {
   const database = await db();
+  if(!isCurrent()){database.close();throw new Error("Account workspace changed.");}
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(names, mode);
     let result, failure;
-    transaction.oncomplete = () => { database.close(); resolve(result); };
+    transaction.oncomplete = () => { database.close(); if(!isCurrent())reject(new Error("Account workspace changed."));else resolve(result); };
     transaction.onabort = () => {
       database.close();
       reject(failure || transaction.error || new Error("Project storage transaction aborted."));
@@ -63,14 +67,8 @@ function putProjectRevision(transaction, project, abort, change = { kind:"save" 
   };
 }
 
-export const store = {
-  all: async () => {
-    const projects = await requestStore("projects", "readonly", (s) => s.getAll());
-    const expired = projects.filter((project) => Number.isFinite(project.__adigunGuestExpiresAt) && Date.now() > project.__adigunGuestExpiresAt + GUEST_RECOVERY_GRACE_MS);
-    await Promise.all(expired.map((project) => store.remove(project.id)));
-    const expiredIds = new Set(expired.map((project) => project.id));
-    return projects.filter((project) => !expiredIds.has(project.id));
-  },
+const store = {
+  all: () => requestStore("projects", "readonly", (s) => s.getAll()),
   get: (id) => requestStore("projects", "readonly", (s) => s.get(id)),
   open: (id, prepareProject) => runTransaction(["projects"], "readwrite", (transaction, setResult, abort) => {
     const projects = transaction.objectStore("projects"), request = projects.get(id);
@@ -147,3 +145,9 @@ export const store = {
   history: async (id) => projectVersions(await requestStore("snapshots", "readonly", (s) => s.getAll()), id),
   recover: async (id) => (await store.history(id))[0] || null,
 };
+
+return store;
+}
+// Unassigned legacy adigunsps-local is never opened or silently adopted.
+export let store=createProjectStore();
+export function selectProjectStoreWorkspace(options){store=createProjectStore(options);return store;}

@@ -165,3 +165,9 @@ body[data-theme="light"] .left-sidebar,body[data-theme="light"] .right-sidebar{b
 .snapshot-diff-columns{margin-top:12px}
 .snapshot-diff-columns pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;background:var(--panel2);border-radius:4px}
 @media(max-width:520px){.snapshot-diff-columns{grid-template-columns:1fr}}
+
+/* Compact product account and native Save dialogs keep Close reachable. */
+#modal.account-form-popup{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#modal.account-form-popup .modal-head,.account-save-dialog .modal-head{position:sticky;top:0;z-index:2;background:var(--panel,#0b1c29)}
+.account-save-dialog .field input:not([type=checkbox]),.account-save-dialog select{width:100%;min-width:0;box-sizing:border-box}
+.account-save-dialog [type=checkbox]{width:auto}

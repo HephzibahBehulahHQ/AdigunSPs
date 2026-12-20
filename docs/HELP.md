@@ -87,11 +87,11 @@ The editor opens an empty project. **Project manager** lists saved projects. Wid
 
 ## Saving your work
 
-**What you'll see:** The top bar shows **Saving…**, **Saved locally**, or **Unsaved changes**; the footer says **Project saved on this device** when local storage is available.
+Status distinguishes unsaved work, recovery and confirmed manual saves.
 
-1. For signed-in users, autosave is enabled by default and stores changes in this browser. Guest autosave keeps only a temporary draft in the current tab. To change autosave, open **Settings** (⚙), adjust the preference, and select **Done**.
-2. After signing in, choose **Save** or **File → Save locally (JSON)** and save the downloaded project file. **Save as** creates a named copy; in **Account**, enter **Cloud project name** and select **Save to Cloud** (new copy). Guests must authenticate before permanently saving or exporting a project file.
-3. If autosave is off, select **Save** before closing. With unsaved edits, the browser asks before leaving; if storage is unavailable, export a JSON copy.
+1. Autosave preserves owner-scoped browser recovery. Guest drafts belong only to the current document. **Settings** controls autosave.
+2. Signed-in **Save** asks for a name and explicit browser/cloud/file destination. **Save on this device…** opens a supported computer Save As picker; otherwise **Download a file** follows browser settings. Cancel never downloads. Rename keeps identity; **Save as** explicitly copies it.
+3. Logout clears private views. **Projects** offers only your recovery and explicitly bound guest import; neither uploads automatically. Unassigned records remain quarantined. [Details](user-guide.md#explicit-saving-and-account-recovery). Unsaved work warns before leaving.
 4. In **Project manager**, review snapshot history, compare changed lines, or restore a snapshot. PLCopen XML preserves one cyclic task assigned to the imported program. **File → Import** accepts supported PLCopen LD, ST, and FBD. Wire a counter’s CV port to a numeric FBD input. Imported wires retain their tag types. Invalid typed initializers are rejected.
 
 ## Using commands
@@ -215,3 +215,5 @@ Language/theme persist. Guide opens references; Contact expands links. FBD outli
 
 
 `?cinema=1`: native hold/latch lesson, predictions/reset, film/preferences/credits; Escape closes panels.
+
+Guest transfer needs consent before sign-in and confirmation afterward. Export a file first if needed.

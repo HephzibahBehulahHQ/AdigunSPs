@@ -4,7 +4,9 @@ import { executeProgramTasks, programUnitUsesTag, renameProgramUnitTag } from ".
 import { cyclicTaskEditor, readCyclicTaskRows } from "./cyclic-task-ui.js";
 import { validateCyclicTasks } from "./cyclic-tasks.js";
 import { scan, scanFBD, scanSFC, getSfcInitialStep, fbdWrittenTags, defaultProject, emptyProject, makeProjectFromExample, runExampleChecks, getTaskCycleMs } from "./engine.js";
-import { store } from "./store.js";
+import { store,selectProjectStoreWorkspace } from "./store.js";
+import { createAccountProjectScope } from "./workspace-ownership.js";
+import { openManualSave } from "./manual-save.js";
 import { validateProject, validateMixedProgramUnits } from "./validation.js";
 import { compileStructuredText, executeStructuredText, renameStructuredTextIdentifier, countStructuredTextReferences } from "./structured-text.js";
 import { structuredTextFunctionLibrary, structuredTextProgramLibrary, structuredTextBlockLibrary, structuredTextLineOffset } from "./st-function-library.js";
@@ -63,6 +65,10 @@ import { createProtocolMemory, simulateModbusTcp } from "./protocol-sim.js";
 import { electricalSignalDisplay, renderElectricalWorkspace } from "./electrical-ui.js";
 import { allocateIoAddresses, ioHardwareProfiles, validateIoAllocation } from "./io-allocator.js";
 const $ = (s) => document.querySelector(s);
+const workspaceScope=createAccountProjectScope();
+const scopedStore=()=>selectProjectStoreWorkspace({namespace:workspaceScope.recentDatabase,isCurrent:workspaceScope.capture()});
+scopedStore();
+let identityRevision=0;
 
 const tour = {
   en: { title:"Quick tour", steps:[["Welcome to your PLC workspace", "Build and inspect control logic on the ladder canvas."], ["The toolbox", "Open Components to add supported generic device models, or choose Examples to explore 1,000 simulation-checked learning projects."], ["Wire it up", "In Components, choose Connect terminals, then select two terminals. Run the model to see energized paths update."], ["Meet Adigun BOT", "Ask Adigun BOT about PLC concepts or supported project prompts. Review any generated draft before importing it."], ["Run a scan", "Select Run for continuous scans or Step for one scan. Watch active logic and modeled devices respond in the simulation HUD."], ["Explore hardware models", "Configure generic component models in the electrical workspace. This build does not connect to physical hardware."]], previous:"Back", next:"Next", finish:"Finish", start:"Start quick tour", continue:"Continue", welcome:"Design PLC logic, explore 1,000 learning projects, and test supported device models in the built-in simulator." },
@@ -82,6 +88,7 @@ let workspaceView = localStorage.getItem("adigun-workspace-view") || "logic";
 let panelLayout = (() => { try { return { left:true, right:true, ...JSON.parse(localStorage.getItem("adigun-panel-layout") || "{}") }; } catch { return { left:true, right:true }; } })();
 const preferences = (() => { try { return { autosave:true, speed:"normal", contrast:false, dyslexia:false, snap:true, trendRetention:60, theme:"system", ...JSON.parse(localStorage.getItem("adigun-preferences") || "{}") }; } catch { return { autosave:true, speed:"normal", contrast:false, dyslexia:false, snap:true, trendRetention:60, theme:"system" }; } })();
 let project;
+let lastSaveDestination="recovery";
 let hasUnsavedChanges = false;
 let sim = { outputs: {}, timers: {}, energized: {}, values: {} };
 let soundEnabled = false, soundContext = null, motorHumOscillator = null, motorHumGain = null, narratorEntries = [], priorNarratorOutputs = {}, priorNarratorInputs = {}, priorFaultSignature = "", priorElectricalFaultSignature = "";
@@ -92,7 +99,7 @@ const accountService = createAccountService(supabaseClient);
 const productAccountEnabled = globalThis.ADIGUN_RUNTIME_CONFIG?.productAccount === true;
 // OTP form selection does not change established cached/offline session access.
 const productAccountFormEnabled = productAccountEnabled || globalThis.ADIGUN_RUNTIME_CONFIG?.productAccountForm === true;
-let productAccountCodePending = false, productAccountRecovery = false;
+let productAccountCodePending = false, productAccountRecovery = false, nativeAuthTransition=false, guestImportConsent=null, suppressedAccountClose=false;
 let productAccountEmail = "";
 let accountUser = null, accountAccess = "checking", guestTimer = null, guestDeadline = 0, guestDraftStorageKey = null, accountAvatarRequestId = 0, accountGuestSignInMode = false;
 const guestUpgradeStorageKey = "adigunsps-guest-upgrade-email";
@@ -118,7 +125,8 @@ const hmiHistory = {};
 const t = (key) => ui[language]?.[key] || ui.en[key] || key;
 
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove("show"), 1900); }
-function setUnsavedChanges(value) { hasUnsavedChanges = Boolean(value); const status = $("#saveState"); if (!status) return; status.textContent = hasUnsavedChanges ? "Unsaved changes" : accountAccess === "guest" ? (guestSessionCopy[language]?.temporary || guestSessionCopy.en.temporary) : accountAccess === "guest-expired" ? "Account required" : accountAccess === "member" ? "Saved locally" : t("saved"); }
+function setUnsavedChanges(value) {hasUnsavedChanges=Boolean(value);const status=$("#saveState");if(!status)return;const labels={en:{recovery:"Recovery draft",browser:"Saved in this browser",cloud:"Saved in my cloud",file:"Native file saved",unsaved:"Unsaved changes"},de:{recovery:"Wiederherstellungsentwurf",browser:"In diesem Browser gespeichert",cloud:"In meiner Cloud gespeichert",file:"Native Datei gespeichert",unsaved:"Ungespeicherte Änderungen"},yo:{recovery:"Àkọ́pamọ́ ìgbàpadà",browser:"A fi pamọ́ nínú aṣàwákiri yìí",cloud:"A fi pamọ́ sínú awọsánmà mi",file:"A fi fáìlì gidi pamọ́",unsaved:"Àyípadà tí a kò fi pamọ́"},pcm:{recovery:"Recovery draft",browser:"Saved inside this browser",cloud:"Saved for my cloud",file:"Native file don save",unsaved:"Changes never save"}}[language];status.textContent=labels[hasUnsavedChanges?"unsaved":lastSaveDestination]||labels.recovery;}
+
 window.addEventListener("beforeunload", (event) => { if (!hasUnsavedChanges) return; event.preventDefault(); event.returnValue = ""; });
 function logEvent(type, message, detail = {}) { eventLog.unshift({ time:new Date().toISOString(), scan:scans, type, message, ...detail }); if (eventLog.length > 500) eventLog.length = 500; }
 function projectRungs(p) { return p.rungs.map((r) => ({ ...r, branches: r.branches?.length ? r.branches : [r.contacts || []] })); }
@@ -146,6 +154,7 @@ function compileSTSource(source, tags) {
 }
 function pushHistory() { history.push(structuredClone(project)); if (history.length > 60) history.shift(); future = []; }
 async function persist(show = false, force = false, options = {}) {
+  const isCurrent=workspaceScope.capture();
   if (adigunBotCanvasPreview) return false;
   if (!project) return false;
   if (options.markDirty !== false) setUnsavedChanges(true);
@@ -161,10 +170,11 @@ async function persist(show = false, force = false, options = {}) {
       return true;
     }
     await store.save(storedProject);
+    if(!isCurrent())return false;
     if (options.markSaved) setUnsavedChanges(false); else $("#saveState").textContent = t("saved");
     if (show) toast(t("savedToast"));
     return true;
-  } catch { $("#saveState").textContent = "Storage unavailable"; toast("Project storage unavailable"); return false; }
+  } catch { if(!isCurrent())return false; $("#saveState").textContent = "Storage unavailable"; toast("Project storage unavailable"); return false; }
 }
 function inferTags() {
   const roles = new Map((project.tags || []).map((tag) => [tag.name, tag.role]));
@@ -985,11 +995,11 @@ function recipeApprovalCopy() { return ({
 function recipeSnapshotTable(values) { const copy = recipeApprovalCopy(); return `<div style="overflow:auto"><table><caption>${copy.snapshot}</caption><thead><tr><th>${recipeUiCopy().tag}</th><th>${recipeUiCopy().after}</th></tr></thead><tbody>${Object.entries(values || {}).map(([tag,value]) => `<tr><td>${escapeHtml(tag)}</td><td>${escapeHtml(String(value))}</td></tr>`).join("")}</tbody></table></div>`; }
 async function showRecipeApprovals() {
  if (accountAccess !== "member" || !accountService) return showAccount();
- const copy = recipeApprovalCopy(), requestedUser = accountUser.id;
+ const isCurrent=workspaceScope.capture(),copy = recipeApprovalCopy(), requestedUser = accountUser.id;
  modal(copy.title, `<div class="modal-body"><p>${copy.loading}</p></div>`); $("#modal").dataset.view = "recipe-approvals";
  try {
   const rows = await accountService.listRecipeApprovals(accountUser);
-  if (!$("#modal").open || $("#modal").dataset.view !== "recipe-approvals" || accountUser?.id !== requestedUser) return;
+  if (!isCurrent() || !$("#modal").open || $("#modal").dataset.view !== "recipe-approvals" || accountUser?.id !== requestedUser) return;
   const admin = accountService.isAdministrator(accountUser);
   const content = rows.map(row => { const decision = Array.isArray(row.adigun_recipe_decisions) ? row.adigun_recipe_decisions[0] : row.adigun_recipe_decisions, status = decision?.decision || "pending"; return `<div class="project-row"><div class="project-open"><b>${escapeHtml(row.project_name)} · ${escapeHtml(row.recipe_name)} · v${row.recipe_version}</b><small>${copy[status]} · ${formatLocaleDateTime(row.submitted_at,language)}</small><details><summary>${copy.snapshot}</summary>${recipeSnapshotTable(row.recipe_values)}</details>${decision?.comment ? `<p>${escapeHtml(decision.comment)}</p>` : ""}</div>${!decision && admin && row.user_id !== requestedUser ? `<button data-recipe-decision="approved" data-submission="${escapeAttr(row.id)}">${copy.approve}</button><button data-recipe-decision="rejected" data-submission="${escapeAttr(row.id)}">${copy.reject}</button>` : ""}${status === "approved" ? `<button data-recipe-import="${escapeAttr(row.id)}">${copy.importCopy}</button>` : ""}</div>`; }).join("");
   modal(copy.title, `<div class="modal-body"><p class="safety-copy">${copy.scope}</p><div class="project-list">${content || `<p>${copy.empty}</p>`}</div></div>`); $("#modal").dataset.view = "recipe-approvals";
@@ -998,7 +1008,7 @@ async function showRecipeApprovals() {
    const targetProject = project; button.disabled = true;
    try {
     const approved = await accountService.getApprovedRecipe(accountUser,button.dataset.recipeImport);
-    if (project !== targetProject || accountUser?.id !== requestedUser || !$("#modal").open || $("#modal").dataset.view !== "recipe-approvals") return;
+    if (!isCurrent() || project !== targetProject || accountUser?.id !== requestedUser || !$("#modal").open || $("#modal").dataset.view !== "recipe-approvals") return;
     const inputs = new Set(inferTags().inputs); if (Object.keys(approved.values).some(tag => !inputs.has(tag))) throw Error(copy.mismatch);
     captureRecipeInputs(Object.keys(approved.values),project.tags,approved.values);
     pushHistory(); project.hmi = saveRecipe(hmiModel(),approved.name,approved.values); project.hmi.recipes.at(-1).sourceApproval = { submissionId:approved.id,...approved.approval };
@@ -1306,7 +1316,7 @@ function updateMotorHum() { const running = Object.values(project.electrical?.si
 function runSimulation() { if (runTimer) return; logEvent(traceReplay ? "replay" : "run", traceReplay ? "Trace replay started" : "Simulation started"); addNarratorEntry("PLC scan started; outputs follow the current logic state."); window.adigunPaused = false; const delay = preferences.speed === "slow" ? 1000 : preferences.speed === "fast" ? 100 : 500; runTimer = setInterval(() => doScan(), delay); updateSimulationHud(); updateStatus(); }
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch])); }
 function escapeAttr(value) { return escapeHtml(value).replace(/`/g, "&#96;"); }
-function modal(title, content, options = {}) { const botPanel = $("#adigunBotWindow"); if (botPanel && title === adigunAiLabels(language).title) { $("#adigunBotWindowTitle").textContent = title; botPanel.querySelector("[data-window-content]").innerHTML = DOMPurify.sanitize(content, {USE_PROFILES:{html:true}}); if (adigunBotWindow) { if (options.reveal !== false) adigunBotWindow.open(); } else if (options.reveal !== false) botPanel.hidden = false; return; } $("#modal").dataset.view = ""; $("#modalContent").innerHTML = DOMPurify.sanitize(`<div class="modal-head"><h2 id="workspaceDialogTitle">${title}</h2><button class="modal-close" aria-label="${ui[language].closeDialog}">×</button></div>${content}`, {USE_PROFILES:{html:true}}); if (!$("#modal").open) $("#modal").showModal(); $(".modal-close").onclick = () => $("#modal").close(); }
+function modal(title, content, options = {}) { const botPanel = $("#adigunBotWindow"); if (botPanel && title === adigunAiLabels(language).title) { $("#adigunBotWindowTitle").textContent = title; botPanel.querySelector("[data-window-content]").innerHTML = DOMPurify.sanitize(content, {USE_PROFILES:{html:true}}); if (adigunBotWindow) { if (options.reveal !== false) adigunBotWindow.open(); } else if (options.reveal !== false) botPanel.hidden = false; return; } $("#modal").classList.remove("account-form-popup");$("#modal").dataset.view = ""; $("#modalContent").innerHTML = DOMPurify.sanitize(`<div class="modal-head"><h2 id="workspaceDialogTitle">${title}</h2><button class="modal-close" aria-label="${ui[language].closeDialog}">×</button></div>${content}`, {USE_PROFILES:{html:true}}); if (!$("#modal").open) $("#modal").showModal(); $(".modal-close").onclick = () => $("#modal").close(); }
 function confirmProjectChange() {
   if (!hasUnsavedChanges) return Promise.resolve(true);
   return new Promise((resolve) => {
@@ -1321,6 +1331,7 @@ function confirmProjectChange() {
     dialog.querySelector("[data-change-continue]").onclick = () => finish(true);
     dialog.querySelector("[data-change-save]").onclick = async () => { if (await saveProject()) finish(true); };
     dialog.addEventListener("cancel", (event) => { event.preventDefault(); finish(false); });
+    dialog.addEventListener("close",()=>finish(false),{once:true});
     dialog.showModal();
   });
 }
@@ -1349,7 +1360,7 @@ async function showExamples(initialSearch = "") {
   $("#examplesMore").onclick = () => { visibleCount += 50; const current = $("#exampleList").innerHTML; $("#exampleList").innerHTML = current + filtered.slice(visibleCount - 50, visibleCount).map((e) => `<button class="example-row" data-example="${e.id}"><span class="example-id">${e.id}</span><span><b>${escapeHtml(e.title[language])}</b><small>${escapeHtml(e.description[language])}<br><strong>How to test:</strong> ${escapeHtml(e.howToTest?.[language] || "Open the project and follow its test sequence.")}</small></span><span class="example-diff">${escapeHtml(e.difficulty[language])}</span></button>`).join(""); $("#examplesMore").hidden = filtered.length <= visibleCount; bindRows(); };
   $("#exampleSearch").oninput = draw; $("#categoryFilter").onchange = draw; draw();
 }
-async function openExample(example) { if (!example || !(await confirmProjectChange())) return false; pushHistory(); project = makeProjectFromExample(example); separateElectricalComponentOverlaps(project.electrical); project.name = example.title[language]; project.lastOpenedAt = Date.now(); sim = { outputs:{}, timers:{}, energized:{}, values:{ ...project.initialState } }; scans = 0; if ($("#modal").open) $("#modal").close(); adigunBotWindow?.close(); render(); await persist(false, true, { markDirty:false, markSaved:true }); const checks = runExampleChecks(example); toast(`${example.id}: ${checks.filter((x) => x.pass).length}/${checks.length} ${t("checks")}`); return true; }
+async function openExample(example) { if (!example || !(await confirmProjectChange())) return false; pushHistory(); project = makeProjectFromExample(example);lastSaveDestination="recovery"; separateElectricalComponentOverlaps(project.electrical); project.name = example.title[language]; project.lastOpenedAt = Date.now(); sim = { outputs:{}, timers:{}, energized:{}, values:{ ...project.initialState } }; scans = 0; if ($("#modal").open) $("#modal").close(); adigunBotWindow?.close(); render(); await persist(false, true, { markDirty:false, markSaved:true }); const checks = runExampleChecks(example); toast(`${example.id}: ${checks.filter((x) => x.pass).length}/${checks.length} ${t("checks")}`); return true; }
 async function exportExampleTestReport() {
   const examples = await loadExamples();
   const presentation = brandPresentation(language, currentBrandTheme());
@@ -1359,7 +1370,8 @@ async function exportExampleTestReport() {
   const link = document.createElement("a"); link.href = URL.createObjectURL(file); link.download = "adigunsps-example-test-report.csv"; link.click(); URL.revokeObjectURL(link.href); toast(t("exported"));
 }
 async function openSavedProject(id) {
-  if (!(await confirmProjectChange())) return;
+  const isCurrent=workspaceScope.capture();
+  if (!(await confirmProjectChange()) || !isCurrent()) return;
   let next;
   try {
     next = await store.open(id, ({ electrical }) => separateElectricalComponentOverlaps(electrical));
@@ -1367,9 +1379,10 @@ async function openSavedProject(id) {
     toast(error.message || t("projectUnavailable"));
     return;
   }
+  if (!isCurrent())return;
   if (!next) { toast(t("projectUnavailable")); return; }
   project = next;
-  setUnsavedChanges(false);
+  lastSaveDestination="browser";setUnsavedChanges(false);
   selection = null;
   $("#modal").close();
   stopSimulation();
@@ -1397,12 +1410,16 @@ async function saveProjectMetadata(id, fields, properties = {}) {
 }
 
 async function showProjects() {
+  const isCurrent=workspaceScope.capture();
   if (accountAccess !== "member") { showAccount(); return; }
-  const projects = sortProjectsByRecent(await store.all()), recentLabel = ({en:"Recent projects · last opened",de:"Zuletzt geöffnete Projekte",yo:"Àwọn iṣẹ́ tí a ṣí kẹ́yìn",pcm:"Projects wey person open last"})[language];
-  modal(t("titleProjects"), `<div class="modal-body"><p class="safety-copy">${recentLabel}</p><div class="project-list">${projects.map((p) => `<div class="project-row"><button class="project-open" data-open="${p.id}"><b>${escapeHtml(p.name)}</b><small>${formatLocaleDateTime(p.lastOpenedAt || p.updatedAt,language)}</small></button><button data-properties="${p.id}" title="${({en:"Project properties",de:"Projekteigenschaften",yo:"Àwọn ànímọ́ iṣẹ́",pcm:"Project properties"})[language]}">⚙</button><button data-recover="${p.id}" title="Recover an earlier snapshot">↶</button><button data-duplicate="${p.id}" title="${t("duplicate")}">⧉</button><button data-rename="${p.id}" title="${t("rename")}">✎</button><button data-delete="${p.id}" title="${t("delete")}">×</button></div>`).join("")}</div><div class="modal-actions"><button class="primary" id="newProject">＋ ${t("new")}</button></div></div>`);
+  let projects;try{projects=sortProjectsByRecent(await store.all());}catch(error){if(isCurrent())toast(error.message);return;}
+  const recentLabel = ({en:"Recent projects · last opened",de:"Zuletzt geöffnete Projekte",yo:"Àwọn iṣẹ́ tí a ṣí kẹ́yìn",pcm:"Projects wey person open last"})[language];
+  if(!isCurrent())return;
+  modal(t("titleProjects"), `<div class="modal-body"><p class="safety-copy">${recentLabel}</p><div class="modal-actions">${workspaceScope.readDraft()?`<button id="recoverOwnedDraft">${({en:"Open my recovery draft",de:"Eigenen Wiederherstellungsentwurf öffnen",yo:"Ṣí àkọ́pamọ́ ìgbàpadà mi",pcm:"Open my recovery draft"})[language]}</button>`:""}${workspaceScope.owner!=="guest"&&workspaceScope.readDraft({guestImport:true})?`<button id="importOwnedGuestDraft">${({en:"Import my pending guest draft",de:"Meinen zugeordneten Gastentwurf importieren",yo:"Kó àkọ́pamọ́ àlejò mi wọlé",pcm:"Import my pending guest draft"})[language]}</button>`:""}</div><div class="project-list">${projects.map((p) => `<div class="project-row"><button class="project-open" data-open="${p.id}"><b>${escapeHtml(p.name)}</b><small>${formatLocaleDateTime(p.lastOpenedAt || p.updatedAt,language)}</small></button><button data-properties="${p.id}" title="${({en:"Project properties",de:"Projekteigenschaften",yo:"Àwọn ànímọ́ iṣẹ́",pcm:"Project properties"})[language]}">⚙</button><button data-recover="${p.id}" title="Recover an earlier snapshot">↶</button><button data-duplicate="${p.id}" title="${t("duplicate")}">⧉</button><button data-rename="${p.id}" title="${t("rename")}">✎</button><button data-delete="${p.id}" title="${t("delete")}">×</button></div>`).join("")}</div><div class="modal-actions"><button class="primary" id="newProject">＋ ${t("new")}</button></div></div>`);
   document.querySelectorAll("[data-open]").forEach((button) => button.onclick = () => openSavedProject(button.dataset.open));
   document.querySelectorAll("[data-properties]").forEach((b) => b.onclick = async () => showProjectProperties(b.dataset.properties));
   document.querySelectorAll("[data-recover]").forEach((b) => b.onclick = async () => showRecovery(b.dataset.recover));
+  $("#recoverOwnedDraft")?.addEventListener("click",()=>openOwnedRecovery());$("#importOwnedGuestDraft")?.addEventListener("click",()=>openOwnedRecovery(true));
   document.querySelectorAll("[data-duplicate]").forEach((b) => b.onclick = async () => { const source = await store.get(b.dataset.duplicate), copy = structuredClone(source); copy.id = crypto.randomUUID(); copy.name += " copy"; copy.lastOpenedAt = Date.now(); await store.save(copy); showProjects(); });
   document.querySelectorAll("[data-rename]").forEach((button) => button.onclick = async () => {
     const id = button.dataset.rename, saved = await store.get(id);
@@ -1411,7 +1428,7 @@ async function showProjects() {
     if (name && name !== saved.name) await saveProjectMetadata(id, { name });
   });
   document.querySelectorAll("[data-delete]").forEach((b) => b.onclick = async () => { if (project.id === b.dataset.delete && !(await confirmProjectChange())) return; if (confirm(t("confirmDelete"))) { await store.remove(b.dataset.delete); if (project.id === b.dataset.delete) { project = defaultProject(); await persist(false, true, { markDirty:false, markSaved:true }); render(); } showProjects(); } });
-  $("#newProject").onclick = async () => { if (!(await confirmProjectChange())) return; project = emptyProject(); project.lastOpenedAt = Date.now(); sim = { outputs: {}, timers: {}, energized: {}, values: {} }; await persist(false, true, { markDirty:false, markSaved:true }); $("#modal").close(); render(); };
+  $("#newProject").onclick = async () => { if (!(await confirmProjectChange())) return; project = emptyProject();lastSaveDestination="recovery"; project.lastOpenedAt = Date.now(); sim = { outputs: {}, timers: {}, energized: {}, values: {} }; await persist(false, true, { markDirty:false, markSaved:true }); $("#modal").close(); render(); };
 }
 async function showProjectProperties(projectId) {
   const target = await store.get(projectId); if (!target) return;
@@ -1553,25 +1570,35 @@ async function showRecovery(projectId, focusSnapshot) {
     toast(asCopy ? copy.copied : copy.restored);
   });
 }
-function exportProject(projectToExport = serializeProject()) { if (accountAccess !== "member") { showAccount(); return false; } const identity = brandPresentation(language, currentBrandTheme()); const data = new Blob([JSON.stringify({ ...projectToExport, branding:{ product:identity.productName, company:identity.companyName, attribution:identity.attribution } }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = `${projectToExport.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.adigun.json`; a.click(); URL.revokeObjectURL(a.href); setUnsavedChanges(false); toast(t("exported")); return true; }
-async function saveProject() { if (accountAccess !== "member") { showAccount(); return false; } const name = prompt("Project name", project.name); if (!name?.trim()) return false; const projectToSave = { ...serializeProject(), name:name.trim() }; try { await accountService.saveCloudProject(accountUser, projectToSave); setUnsavedChanges(false); toast(accountText("saved")); return true; } catch (error) { toast(`${accountText("error")}: ${error.message}`); return false; } }
+function manualProjectSave(snapshot,preferred="",separateCopy=false) {
+  const isCurrent=workspaceScope.capture(),targetStore=store,user={...accountUser},identity=brandPresentation(language,currentBrandTheme()),expiredGuestExport=accountAccess==="guest-expired";
+  return openManualSave({document,window,project:structuredClone(snapshot),locale:language,ownerEmail:accountAccess==="member"?user.email||"":({en:"Guest workspace",de:"Gast-Arbeitsbereich",yo:"Ibi iṣẹ́ àlejò",pcm:"Guest workspace"})[language],fileOnly:accountAccess!=="member",preferred,separateCopy,branding:{product:identity.productName,company:identity.companyName,attribution:identity.attribution},isCurrent,
+    saveBrowser:async candidate=>{if(!isCurrent())throw Error("Account changed.");await targetStore.save(candidate);return{durable:true};},
+    saveCloud:async candidate=>{if(!isCurrent())throw Error("Account changed.");const saved=await accountService.saveCloudProject(user,candidate,{isCurrent});if(!saved?.id||saved.title!==candidate.name)throw Error("Unconfirmed save.");return{durable:true};},
+    onCommit:(candidate,{destination,durable})=>{if(!isCurrent()||expiredGuestExport)return;project=candidate;lastSaveDestination=destination;setUnsavedChanges(!durable);render();}
+  });
+}
+function exportProject(projectToExport = serializeProject()) { if (!["member","guest","guest-expired"].includes(accountAccess)) { showAccount(); return false; } if(accountAccess==="guest-expired"){const draft=workspaceScope.readDraft();if(!draft){toast(({en:"No guest draft is available to export.",de:"Kein Gastentwurf zum Exportieren vorhanden.",yo:"Kò sí àkọ́pamọ́ àlejò láti gbé jáde.",pcm:"No guest draft dey to export."})[language]);return false;}try{projectToExport=normalizeImportedProject(JSON.parse(draft));}catch{toast(t("invalidFile"));return false;}} return manualProjectSave(projectToExport,"file"); }
+async function saveProject() { if (accountAccess !== "member") { showAccount(); return false; } return manualProjectSave(serializeProject()); }
 function exportPlcopenProject() { try { const data = new Blob([createPlcopenXml(serializeProject())], { type:"application/xml;charset=utf-8" }), link = document.createElement("a"); link.href = URL.createObjectURL(data); link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.plcopen.xml`; link.click(); URL.revokeObjectURL(link.href); toast(t("exported")); } catch (error) { toast(error.message); } }
 function importProject() { $("#fileInput").click(); }
-$("#fileInput").addEventListener("change", async (event) => { const file = event.target.files[0]; event.target.value = ""; if (!file) return; try { assertProjectFileSize(file.size); const source = await file.text(), parsed = /\.xml$/i.test(file.name) || source.trimStart().startsWith("<") ? parsePlcopenXml(source) : JSON.parse(source), p = normalizeImportedProject(parsed); if (!(await confirmProjectChange())) return; separateElectricalComponentOverlaps(p.electrical); p.id = crypto.randomUUID(); p.lastOpenedAt = Date.now(); pushHistory(); project = p; sim = { outputs: {}, timers: {}, energized: {}, values: { ...(p.initialState || {}) } }; await persist(false, true, { markDirty:false, markSaved:true }); render(); toast(t("imported")); } catch (error) { toast(error.message || t("invalidFile")); } });
+$("#fileInput").addEventListener("change", async (event) => { const file = event.target.files[0]; event.target.value = ""; if (!file) return; const isCurrent=workspaceScope.capture();try { assertProjectFileSize(file.size); const source = await file.text(), parsed = /\.xml$/i.test(file.name) || source.trimStart().startsWith("<") ? parsePlcopenXml(source) : JSON.parse(source), p = normalizeImportedProject(parsed); if (!isCurrent() || !(await confirmProjectChange()) || !isCurrent()) return; const collision=p.id?await store.get(p.id):null;if(!isCurrent())return;if(!p.id||collision)p.id=crypto.randomUUID();for(const field of ["cloudProjectId","cloud_project_id","cloudOwnerId","cloud_owner_id","cloudRevision","cloud_revision"])delete p[field];separateElectricalComponentOverlaps(p.electrical); p.lastOpenedAt = Date.now(); pushHistory(); project = p; lastSaveDestination="recovery";sim = { outputs: {}, timers: {}, energized: {}, values: { ...(p.initialState || {}) } }; await persist(false, true, { markDirty:false, markSaved:true }); render(); toast(t("imported")); } catch (error) { toast(error.message || t("invalidFile")); } });
 async function showPalette() {
+  const isCurrent=workspaceScope.capture();
   const commands = [{label:t("new"),action:"new"},{label:t("titleProjects"),action:"projects"},{label:t("titleExamples"),action:"examples"},{label:t("import"),action:"import"},{label:t("export"),action:"export"},{label:t("addRung"),action:"add-rung"},{label:t("addContact"),action:"add-contact"},{label:t("run"),action:"run"},{label:t("step"),action:"step"},{label:t("reset"),action:"stop"},{label:t("titleTags"),action:"tags"},{label:({ en:"Fault injection", de:"Fehlerinjektion", yo:"Fifi àṣìṣe", pcm:"Fault injection" })[language],action:"faults"},{label:"Find / Replace",action:"find"},{label:"Copy rung",action:"copy"},{label:"Paste rung",action:"paste"},{label:t("titleHelp"),action:"help"}];
   commands.push({ label:({ en:"Run scripted scenario", de:"Szenario ausführen", yo:"Ṣe ìtẹ̀lé ìdánwò", pcm:"Run scripted scenario" })[language], action:"scenario" });
   for (const entry of Object.values(createApplicationMenuEntries(language)).flat()) if (!commands.some(command => command.action === entry.action)) commands.push(entry);
-  const projects = await store.all(), prefixes = { en:{project:"Project",tag:"Tag",example:"Example"}, de:{project:"Projekt",tag:"Tag",example:"Beispiel"}, yo:{project:"Iṣẹ́ akanṣe",tag:"Àmì",example:"Àpẹẹrẹ"}, pcm:{project:"Project",tag:"Tag",example:"Example"} }[language] || {project:"Project",tag:"Tag",example:"Example"};
+  let projects;try{projects=await store.all();}catch(error){if(isCurrent())toast(error.message);return;}if(!isCurrent())return;const prefixes = { en:{project:"Project",tag:"Tag",example:"Example"}, de:{project:"Projekt",tag:"Tag",example:"Beispiel"}, yo:{project:"Iṣẹ́ akanṣe",tag:"Àmì",example:"Àpẹẹrẹ"}, pcm:{project:"Project",tag:"Tag",example:"Example"} }[language] || {project:"Project",tag:"Tag",example:"Example"};
   modal(t("titlePalette"), `<div class="modal-body"><input id="paletteSearch" class="palette-input" placeholder="${t("search")}" autofocus><div class="palette-commands" id="paletteResults"></div></div>`);
   const score = (query, candidate) => { let cursor = -1, gaps = 0; for (const char of query) { const found = candidate.indexOf(char, cursor + 1); if (found < 0) return Infinity; gaps += found - cursor - 1; cursor = found; } return gaps; };
   const renderMatches = async () => {
+    if(!isCurrent()||!$("#paletteSearch"))return;
     const query = $("#paletteSearch").value.trim().toLocaleLowerCase(), entries = commands.map((item) => ({ ...item, type:"command" }));
     if (query) {
       projects.forEach((item) => entries.push({ label:`${prefixes.project} · ${item.name}`, type:"project", id:item.id }));
       (project.tags || []).forEach((item) => entries.push({ label:`${prefixes.tag} · ${item.name} ${item.address || ""}`, type:"tag" }));
       const examples = await loadExamples();
-      if ($("#paletteSearch")?.value.trim().toLocaleLowerCase() !== query) return;
+      if (!isCurrent() || $("#paletteSearch")?.value.trim().toLocaleLowerCase() !== query) return;
       examples.forEach((item) => entries.push({ label:`${prefixes.example} · ${item.title[language]} · ${item.id}`, type:"example", id:item.id, search:`${item.title[language]} ${item.id}` }));
     }
     const matches = entries.map((entry) => ({ entry, rank:query ? score(query, `${entry.label} ${entry.search || ""}`.toLocaleLowerCase()) : 0 })).filter((item) => item.rank < Infinity).sort((a, b) => a.rank - b.rank || a.entry.label.localeCompare(b.entry.label)).slice(0, 40);
@@ -1822,10 +1849,38 @@ async function updateAccountAvatar(user, avatarUrl) {
   image.src = url;
   if (image.complete && image.naturalWidth > 0) showAvatar();
 }
-function setAccountAccess(state, guestSession = null) {
+function applyWorkspaceAuthority(state, consent=null) {
+  if((state==="checking"&&!nativeAuthTransition)||["account-required","unavailable","unconfigured"].includes(state)){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;}
+  const snapshot=project && (hasUnsavedChanges || project.rungs?.length || project.electrical?.components?.length || project.name!=="Untitled project")?JSON.stringify(serializeProject()):null;
+  const status=state==="member"?"signed-in":state==="guest"?"guest":state==="guest-expired"?"guest-expired":state==="checking"?"loading":"account-required";
+  const change=workspaceScope.transition({status,user:accountUser,event:state==="checking"?"ACCOUNT_SWITCH_CHECK":"ACCOUNT_STATE",guestConsent:consent},snapshot);
+  if(!change.changed)return;
+  scopedStore();guestDraftStorageKey=null;accountAvatarRequestId++;if(!nativeAuthTransition){productAccountCodePending=false;productAccountEmail="";productAccountRecovery=false;}
+  if(!project)return;
+  if(adigunAiRequest){adigunAiRequest.closed=true;adigunAiRequest.controller.abort();adigunAiRequest=null;}
+  adigunAiMessages=[];adigunBotDraft=null;adigunBotCanvasPreview=null;try{adigunBotRecognition?.stop?.();}catch{}adigunBotWindow?.close();
+  document.querySelector("#adigunBotWindow [data-window-content]")?.replaceChildren();
+  protocolMemory=createProtocolMemory();protocolTraffic=[];compiledST=null;compiledSTSignature="";ladderRungHeights.clear();fbdBlockHeights.clear();
+  copilotGoal="";copilotGoalPending=false;copilotFirstSeen.clear();copilotActiveState={active:null,lastShownAt:0,dismissed:new Set()};clearGuestUpgradeEmail();hideContextMenu();
+  stCompilerWorker?.terminate();stCompilerWorker=null;for(const pending of pendingSTCompiles.values())clearTimeout(pending.timeout);pendingSTCompiles.clear();
+  for(const dialog of document.querySelectorAll("dialog[open]")){if(dialog.id==="modal")suppressedAccountClose=true;dialog.close();}
+  $("#modalContent").replaceChildren();
+  project=emptyProject();lastSaveDestination="recovery";selection=null;selectedHmiWidgetId=null;viewProjectId=null;copiedRung=null;copiedFbdBlocks=null;selectedContacts.clear();fbdSelection.clear();breakpoints.clear();eventLog.length=0;
+  resetProjectSimulation(true);setUnsavedChanges(false);render();
+}
+function openOwnedRecovery(guestImport=false){
+  const isCurrent=workspaceScope.capture(),saved=workspaceScope.readDraft({guestImport});
+  if(!saved || !isCurrent())return;
+  if(guestImport&&!confirm(({en:"Import the guest draft from this sign-in into this verified account? This does not save to cloud.",de:"Den diesem verifizierten Konto zugeordneten Gastentwurf importieren? Keine Cloud-Speicherung.",yo:"Ṣé kí a kó àkọ́pamọ́ àlejò tí a so mọ́ àkọọ́lẹ̀ yìí wọlé? Kì í ṣe ìfipamọ́ awọsánmà.",pcm:"Import guest draft wey belong to this verified account? E no save for cloud."})[language])){workspaceScope.cancelGuestImportConsent();return;}
+  if(!isCurrent())return;
+  if(guestImport&&!workspaceScope.confirmGuestImport())return;
+  try{const next=normalizeImportedProject(JSON.parse(saved));if(!isCurrent())return;project=next;lastSaveDestination="recovery";resetProjectSimulation(true);setUnsavedChanges(true);$("#modal").close();render();}catch{toast(t("invalidFile"));}
+}
+function setAccountAccess(state, guestSession = null, consent=null) {
   accountAccess = state;
-  const locked = !["guest", "guest-expired", "member"].includes(state);
-  if (["guest", "guest-expired"].includes(state) && accountUser?.id) guestDraftStorageKey ||= `adigunsps-guest-draft-${accountUser.id}`;
+  applyWorkspaceAuthority(state,consent);
+  const locked = !["guest", "member"].includes(state);
+  if (["guest", "guest-expired"].includes(state) && accountUser?.id) guestDraftStorageKey ||= `adigunsps-guest-draft-v2-${workspaceScope.recentDatabase}`;
   if (state !== "guest" && runTimer) { clearInterval(runTimer); runTimer = null; updateStatus(); }
   for (const selector of [".toolbar", ".app-menus", ".workspace", "#globalQuickCommands"]) { const element = document.querySelector(selector); if (element) element.inert = locked; }
   const button = $("#accountButton"), status = $("#guestSessionStatus"), notice = $("#guestExpiryNotice");
@@ -1857,7 +1912,7 @@ function setAccountAccess(state, guestSession = null) {
     clearInterval(guestTimer); guestDeadline = 0;
     if (status) status.hidden = true;
     if (notice) notice.hidden = true;
-    $("#saveState").textContent = state === "member" ? "Saved locally" : accountText("authDisabled");
+    $("#saveState").textContent = state === "member" ? ({en:"Choose a Save destination",de:"Speicherziel wählen",yo:"Yan ibi ìfipamọ́",pcm:"Choose where to save"})[language] : accountText("authDisabled");
   }
 }
 function startGuestTrialPrompt(guestSession) {
@@ -1884,20 +1939,24 @@ function restoreGuestDraft() {
   } catch { sessionStorage.removeItem(guestDraftStorageKey); return false; }
 }
 async function initializeAccountAccess() {
+  const revision=++identityRevision;
   if (!accountService) { setAccountAccess("unconfigured"); return; }
   try {
     const { data, error } = await supabaseClient.auth.getSession(); if (error) throw error;
     const user = data?.session?.user;
+    if(revision!==identityRevision)return;
     if (new URLSearchParams(location.search).get("account") === "sign-in" && !user) { accountUser = null; setAccountAccess("account-required"); return; }
     if (user?.is_anonymous) { accountUser = user; const session = await accountService.ensureGuestSession(user); setAccountAccess(session.remainingMs > 0 ? "guest" : "guest-expired", session); delete project.__adigunGuestExpiresAt; return; }
     if (user) {
-      if (productAccountEnabled && !await accountService.hasVerifiedProductSession()) {
+      if (!await accountService.hasVerifiedProductSession()) {
         await supabaseClient.auth.signOut({ scope:"local" });
         accountUser = null;
         setAccountAccess("account-required");
         return;
       }
-      accountUser = user; setAccountAccess("member"); delete project.__adigunGuestExpiresAt; return;
+      if(revision!==identityRevision)return;
+      const verifiedUser=await supabaseClient.auth.getUser();if(revision!==identityRevision)return;if(verifiedUser.error||verifiedUser.data?.user?.id!==user.id||verifiedUser.data.user.is_anonymous===true)throw Error("Account changed.");
+      accountUser = verifiedUser.data.user; setAccountAccess("member"); delete project.__adigunGuestExpiresAt; return;
     }
     if (new URLSearchParams(location.search).get("account") === "sign-in") { accountUser = null; setAccountAccess("account-required"); return; }
     const session = await accountService.startGuestSession();
@@ -1908,16 +1967,19 @@ async function initializeAccountAccess() {
     setAccountAccess("account-required");
   }
 }
-async function updateAccountAfterAuth(user) {
-  if (user?.is_anonymous) { const session = await accountService.ensureGuestSession(user); accountUser = user; setAccountAccess(session.remainingMs > 0 ? "guest" : "guest-expired", session); }
-  else if (user) { const draftKey = guestDraftStorageKey; accountUser = user; setAccountAccess("member"); delete project.__adigunGuestExpiresAt; const saved = await persist(true, true); if (saved && draftKey) { sessionStorage.removeItem(draftKey); guestDraftStorageKey = null; } if (!localStorage.getItem("adigun-safety-seen")) showWelcome(); }
+async function updateAccountAfterAuth(user, consent=null) {
+  const revision=++identityRevision;
+  if(user?.is_anonymous){const session=await accountService.ensureGuestSession(user);if(revision!==identityRevision)return;accountUser=user;setAccountAccess(session.remainingMs>0?"guest":"guest-expired",session);}
+  else if(user){if(!await accountService.hasVerifiedProductSession() || revision!==identityRevision)throw new Error("Verified product sign-in required.");const verified=await supabaseClient.auth.getUser();if(revision!==identityRevision||verified.error||verified.data?.user?.id!==user.id||verified.data.user.is_anonymous===true)throw Error("Account changed.");accountUser=verified.data.user;setAccountAccess("member",null,consent);}
 }
 async function loadCloudProjectList() {
-  const rows = await accountService.listCloudProjects(accountUser);
+  const isCurrent=workspaceScope.capture(),user=accountUser;
+  const rows = await accountService.listCloudProjects(user);
+  if(!isCurrent()||!$("#cloudProjectList"))return;
   const html = rows.map((row) => { const latest = [...(row.adigun_cloud_project_versions || [])].sort((a,b) => b.version - a.version)[0]; return `<div class="project-row"><span><b>${escapeHtml(row.title)}</b><small>${Number.isInteger(latest?.version) && latest.version > 0 ? `v${latest.version} · ` : ""}${escapeHtml(row.updated_at)}</small></span><button type="button" data-cloud-open="${escapeAttr(row.id)}">${accountText("open")}</button></div>`; }).join("") || `<p class="safety-copy">${language === "de" ? "Noch keine Cloud-Projekte." : language === "yo" ? "Kò sí iṣẹ́ Cloud síbẹ̀." : "No cloud projects yet."}</p>`;
   $("#cloudProjectList").innerHTML = html;
   $("#cloudProjectList").querySelectorAll("[data-cloud-open]").forEach((button) => button.addEventListener("click", async () => {
-    try { const record = await accountService.openCloudProject(accountUser, button.dataset.cloudOpen); const next = normalizeImportedProject(structuredClone(record.payload)); const issues = validateProject(next).filter((issue) => issue.level === "error"); if (issues.length) throw new Error(issues.map((issue) => issue.message).join(" ")); if (!(await confirmProjectChange())) return; project = next; resetProjectSimulation(true); await persist(false, true, { markDirty:false, markSaved:true }); render(); $("#modal").close(); }
+    try { if(!isCurrent())return;const record = await accountService.openCloudProject(user, button.dataset.cloudOpen);if(!isCurrent())return; const next = normalizeImportedProject(structuredClone(record.payload)); const issues = validateProject(next).filter((issue) => issue.level === "error"); if (issues.length) throw new Error(issues.map((issue) => issue.message).join(" ")); if (!(await confirmProjectChange()) || !isCurrent()) return; lastSaveDestination="cloud";project = next; resetProjectSimulation(true); await persist(false, true, { markDirty:false, markSaved:true }); render(); $("#modal").close(); }
     catch (error) { toast(`${accountText("error")}: ${error.message}`); }
   }));
 }
@@ -1930,7 +1992,9 @@ function productAccountLabels() {
   })[language];
 }
 
+function guestReloadWarning(){return ({en:"Reloading or closing this tab starts a new guest workspace. Export your project before leaving.",de:"Neuladen oder Schließen dieses Tabs startet einen neuen Gast-Arbeitsbereich. Projekt vorher exportieren.",yo:"Títún taabu yìí ṣí tàbí pípa á dé máa bẹ̀rẹ̀ ibi iṣẹ́ àlejò tuntun. Gbe iṣẹ́ rẹ jáde kí o tó lọ.",pcm:"Reload or close this tab go start new guest workspace. Export your project before you leave."})[language];}
 function showAccount() {
+  const accountViewCurrent=workspaceScope.capture();
   const presentation = brandPresentation(language, currentBrandTheme());
   const signedIn = accountUser && !accountUser.is_anonymous;
   const lockedText = accountService ? accountText("authDisabled") : accountText("config");
@@ -1944,15 +2008,24 @@ function showAccount() {
     : `<button class="primary" id="accountProductSignIn" type="submit">${accountText("signIn")}</button><button class="secondary" id="accountProductRegister" type="submit">${accountText("register")}</button><button class="text-link" id="accountRecoveryStart" type="button">${accountAuthText("forgotPassword")}</button>`;
   const productForm = productAccountCodePending
     ? `<form class="account-form" id="accountForm"><label class="field">${productLabels.code}<input id="accountOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label><div class="modal-actions"><button class="primary" id="accountVerifyOtp" type="submit">${productLabels.verify}</button><button class="secondary" id="accountRestart" type="button">${productLabels.restart}</button></div></form>`
-    : `<form class="account-form" id="accountForm"><label class="field">${accountText("email")}<input id="accountEmail" type="email" autocomplete="email" value="${escapeAttr(productAccountEmail)}" required></label><label class="field">${accountAuthText(productAccountRecovery ? "newPassword" : "password")}<input id="accountPassword" type="password" autocomplete="${productAccountRecovery ? "new-password" : "current-password"}" minlength="12" maxlength="256" required></label><div class="modal-actions">${productButtons}</div></form>`;
+    : `<form class="account-form" id="accountForm"><label class="field">${accountText("email")}<input id="accountEmail" type="email" autocomplete="email" value="${escapeAttr(productAccountEmail)}" required></label><label class="field">${accountAuthText(productAccountRecovery ? "newPassword" : "password")}<input id="accountPassword" type="password" autocomplete="${productAccountRecovery ? "new-password" : "current-password"}" minlength="12" maxlength="256" required></label><button type="button" id="productPasswordToggle" aria-pressed="false">${({en:"Show password",de:"Passwort anzeigen",yo:"Fi ọ̀rọ̀ aṣínà hàn",pcm:"Show password"})[language]}</button><div class="modal-actions">${productButtons}</div></form>`;
   const authForm = productAccountFormEnabled ? productForm : isGuest && !guestSignInMode && guestUpgradeReady ? `<form class="account-form" id="accountForm"><p class="safety-copy">${escapeHtml(accountUser.email)} · ${accountAuthText("guestUpgradeWaiting")}</p><label class="field">${accountAuthText("newPassword")}<input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" required></label><div class="modal-actions"><button class="primary" id="accountFinishGuestUpgrade" type="button">${accountAuthText("finishAccount")}</button></div></form>` : isGuest && !guestSignInMode && pendingGuestEmail ? `<form class="account-form" id="accountForm"><p class="safety-copy">${accountAuthText("guestUpgradeWaiting")}</p><label class="field">${accountText("email")}<input id="accountEmail" type="email" autocomplete="email" value="${escapeAttr(pendingGuestEmail)}" readonly required></label><div class="modal-actions"><button class="primary" id="accountResendGuestConfirmation" type="button">${accountAuthText("resendConfirmation")}</button><button class="secondary" id="accountChangeGuestEmail" type="button">${accountAuthText("changeEmail")}</button></div></form>` : isGuest && !guestSignInMode ? `<form class="account-form" id="accountForm"><label class="field">${accountText("email")}<input id="accountEmail" type="email" autocomplete="email" required></label><p class="safety-copy">${accountAuthText("guestUpgradeIntro")}</p><div class="modal-actions"><button class="primary" id="accountRegister" type="button">${accountText("preserveProject")}</button><button class="secondary" id="accountGuestSignIn" type="button">${accountText("signIn")}</button></div></form>` : `<form class="account-form" id="accountForm"><label class="field">${accountText("email")}<input id="accountEmail" type="email" autocomplete="email" required></label><label class="field">${accountAuthText("password")}<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required></label><button class="text-link" id="accountSendReset" type="button">${accountAuthText("forgotPassword")}</button>${!isGuest ? `<label class="field">${accountText("name")}<input id="accountName" maxlength="120" autocomplete="name"></label>` : ""}<div class="modal-actions"><button class="primary" id="accountSignIn" type="button">${accountText("signIn")}</button><button class="secondary" id="accountRegister" type="button">${accountText("register")}</button>${guestSignInMode ? `<button class="secondary" id="accountBackToGuestCreate" type="button">${accountText("preserveProject")}</button>` : ""}</div></form>`;
-  const memberContent = signedIn ? `<p class="safety-copy">${accountText("member")}: ${escapeHtml(accountUser.email || "")}</p><label class="field">${accountText("name")}<input id="accountName" maxlength="120" value="${escapeAttr(accountUser.user_metadata?.display_name || "")}"></label><label class="field">${accountText("avatar")}<input id="accountAvatar" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="field">${({en:"Cloud project name",de:"Name des Cloud-Projekts",yo:"Orúkọ iṣẹ́ lórí awọsánmà",pcm:"Cloud project name"})[language]}<input id="accountCloudProjectName" maxlength="120" required value="${escapeAttr(project.name)}"></label><div class="modal-actions"><button class="secondary" id="accountProfileSave">${accountText("saveProfile")}</button><button class="primary" id="accountCloudSave">${accountText("saveCloud")}</button><button class="secondary" id="accountCloudRefresh">${accountText("refresh")}</button>${accountService.isAdministrator(accountUser) ? `<button class="secondary" id="accountAdminShow">${accountText("admin")}</button>` : ""}<button class="secondary" id="accountSignOut">${accountText("signOut")}</button></div><div id="cloudProjectList" class="project-list"></div><div id="accountAdminList" class="project-list"></div>` : authForm;
-  const guestMessage = !signedIn && isGuest ? `<p class="safety-copy">${accountText("guestInfo")}</p>` : "";
+  const memberContent = signedIn ? `<p class="safety-copy">${accountText("member")}: ${escapeHtml(accountUser.email || "")}</p><label class="field">${accountText("name")}<input id="accountName" maxlength="120" value="${escapeAttr(accountUser.user_metadata?.display_name || "")}"></label><label class="field">${accountText("avatar")}<input id="accountAvatar" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="modal-actions"><button class="secondary" id="accountProfileSave">${accountText("saveProfile")}</button><button class="primary" id="accountCloudSave">${accountText("saveCloud")}</button><button class="secondary" id="accountCloudRefresh">${accountText("refresh")}</button>${accountService.isAdministrator(accountUser) ? `<button class="secondary" id="accountAdminShow">${accountText("admin")}</button>` : ""}<button class="secondary" id="accountSignOut">${accountText("signOut")}</button></div><div id="cloudProjectList" class="project-list"></div><div id="accountAdminList" class="project-list"></div>` : authForm;
+  const guestMessage = !signedIn && isGuest ? `<p class="safety-copy">${accountText("guestInfo")}</p><p class="safety-copy" data-guest-reload-warning>${guestReloadWarning()}</p>` : "";
   modal(`${presentation.productName} · ${accountText("account")}`, `<div class="modal-body"><section class="about-brand"><div class="about-brand-logos"><img src="${presentation.companyLogo}" alt="${presentation.companyName} official corporate logo"><div class="about-product-wordmark">${presentation.productName}<small>${presentation.divisionLabel}</small></div></div><p class="brand-attribution">${presentation.attribution}</p></section>${accountService ? "" : `<p class="safety-copy" role="alert">${lockedText}</p>`}${memberContent}${guestMessage}${!signedIn && accountService ? `<p class="safety-copy" id="accountFeedback" role="status">${accountAccess === "guest-expired" ? (guestSessionCopy[language]?.expired || guestSessionCopy.en.expired) : accountAccess === "guest" ? accountText("guest") : lockedText}</p>${accountAccess !== "guest-expired" ? `<button class="secondary" id="accountStartGuest">${accountText("guestStart")}</button>` : ""}` : ""}<div class="modal-actions"><button class="primary" id="accountClose">${accountCopy[language]?.close || (language === "de" ? "Schließen" : language === "yo" ? "Pade" : "Close")}</button></div></div>`);
   if (!productAccountFormEnabled && !signedIn && !isGuest) $("#accountForm")?.insertAdjacentHTML("beforeend", `<div class="modal-actions"><button class="secondary" id="accountResendSignup" type="button">${accountAuthText("resendSignupConfirmation")}</button></div>`);
+  $("#modal").classList.add("account-form-popup");
   $("#accountClose").onclick = () => $("#modal").close();
+  const guestConsentCopy=({en:["Offer this tab's guest draft after this sign-in (confirmation required).","Export guest project before signing in"],de:["Gastentwurf dieses Tabs nach dieser Anmeldung anbieten (Bestätigung erforderlich).","Gastprojekt vor der Anmeldung exportieren"],yo:["Pèsè àkọ́pamọ́ àlejò taabu yìí lẹ́yìn ìwọlé yìí (ìmúdájú ṣe pàtàkì).","Gbe iṣẹ́ àlejò jáde kí o tó wọlé"],pcm:["Offer this tab guest draft after this sign-in (you must confirm again).","Export guest project before sign-in"]})[language];
+  if(!signedIn&&workspaceScope.owner==="guest"&&!productAccountCodePending){
+    const form=$("#accountForm");if(form){const label=document.createElement("label");label.className="field";const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.id="accountGuestConsent";label.append(checkbox,document.createTextNode(guestConsentCopy[0]));form.prepend(label);}
+    const exportButton=document.createElement("button");exportButton.type="button";exportButton.id="accountGuestExport";exportButton.textContent=guestConsentCopy[1];exportButton.onclick=()=>exportProject();$("#modalContent .modal-body")?.append(exportButton);
+  }
+  $("#modal").onclose=()=>{if(suppressedAccountClose){suppressedAccountClose=false;return;}workspaceScope.cancelGuestImportConsent();guestImportConsent=null;};
+
   $("#accountGuestSignIn")?.addEventListener("click", () => { accountGuestSignInMode = true; showAccount(); $("#accountEmail")?.focus(); });
   $("#accountBackToGuestCreate")?.addEventListener("click", () => { accountGuestSignInMode = false; showAccount(); });
+  $("#productPasswordToggle")?.addEventListener("click",()=>{const field=$("#accountPassword"),button=$("#productPasswordToggle"),visible=field.type==="password";field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.textContent=({en:visible?"Hide password":"Show password",de:visible?"Passwort verbergen":"Passwort anzeigen",yo:visible?"Fi ọ̀rọ̀ aṣínà pamọ́":"Fi ọ̀rọ̀ aṣínà hàn",pcm:visible?"Hide password":"Show password"})[language];});
   const setFeedback = (message) => { const target = $("#accountFeedback"); if (target) target.textContent = message; };
   if (productAccountFormEnabled && !signedIn) {
     const errors = {
@@ -1972,6 +2045,7 @@ function showAccount() {
       showAccount();
     });
     $("#accountRestart")?.addEventListener("click", () => {
+      workspaceScope.cancelGuestImportConsent();guestImportConsent=null;
       productAccountCodePending = false;
       showAccount();
     });
@@ -1984,7 +2058,7 @@ function showAccount() {
       buttons.forEach(button => { button.disabled = true; });
       try {
         if (productAccountCodePending) {
-          const result = await accountService.verifyProductAccount($("#accountOtp").value);
+          let result;nativeAuthTransition=true;try{result=await accountService.verifyProductAccount($("#accountOtp").value);}finally{nativeAuthTransition=false;}
           productAccountCodePending = false;
           if (result.step === "registered" || result.step === "password-reset") {
             productAccountRecovery = false;
@@ -1995,13 +2069,14 @@ function showAccount() {
           if (!result.user || result.user.is_anonymous || !await accountService.hasVerifiedProductSession()) {
             throw new Error("The account service did not grant access.");
           }
-          await updateAccountAfterAuth(result.user);
+          await updateAccountAfterAuth(result.user,guestImportConsent);guestImportConsent=null;if(workspaceScope.readDraft({guestImport:true}))openOwnedRecovery(true);
           if (new URLSearchParams(location.search).has("account")) history.replaceState(null, "", location.pathname + (location.hash.startsWith("#studio") ? location.hash : "#studio"));
           $("#modal").close();
         } else {
           const mode = productAccountRecovery ? "reset-password"
             : submitter.id === "accountProductRegister" ? "register" : "sign-in";
           const pendingEmail = $("#accountEmail").value.trim();
+          workspaceScope.cancelGuestImportConsent();guestImportConsent=mode==="sign-in"&&$("#accountGuestConsent")?.checked?workspaceScope.beginGuestImportConsent():null;
           await accountService.beginProductAccount(mode, pendingEmail, $("#accountPassword").value);
           productAccountEmail = pendingEmail;
           productAccountCodePending = true;
@@ -2009,6 +2084,7 @@ function showAccount() {
           $("#accountOtp")?.focus();
         }
       } catch (error) {
+        workspaceScope.cancelGuestImportConsent();guestImportConsent=null;
         if (error.code === "email-code-request-required") {
           productAccountCodePending = false;
           showAccount();
@@ -2040,19 +2116,19 @@ function showAccount() {
   $("#accountResendGuestConfirmation")?.addEventListener("click", async () => { try { const { error } = await accountService.resendGuestUpgradeEmail(pendingGuestEmail, emailRedirectTo); if (error) throw error; setFeedback(accountAuthText("guestUpgradeSent")); } catch (error) { setFeedback(`${accountText("error")}: ${error.message}`); } });
   $("#accountChangeGuestEmail")?.addEventListener("click", () => { clearGuestUpgradeEmail(); showAccount(); $("#accountEmail")?.focus(); });
   $("#accountStartGuest")?.addEventListener("click", async () => { try { const guestSession = await accountService.startGuestSession(); const current = await supabaseClient.auth.getUser(); accountUser = current.data?.user || null; setAccountAccess(guestSession.remainingMs > 0 ? "guest" : "guest-expired", guestSession); $("#modal").close(); } catch (error) { $("#accountFeedback").textContent = `${accountText("authDisabled")} ${error.message}`; } });
-  $("#accountProfileSave")?.addEventListener("click", async () => { try { await accountService.updateProfile(accountUser, $("#accountName").value); const file = $("#accountAvatar").files?.[0]; if (file) { const profile = await accountService.uploadAvatar(accountUser, file); await updateAccountAvatar(accountUser, profile.avatar_url); } toast(accountText("profileSaved")); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
-  $("#accountCloudSave")?.addEventListener("click", async () => { const field = $("#accountCloudProjectName"), name = field.value.trim(); field.setCustomValidity(name ? "" : ({en:"Enter a project name.",de:"Geben Sie einen Projektnamen ein.",yo:"Tẹ orúkọ iṣẹ́ sílẹ̀.",pcm:"Enter project name."})[language]); if (!field.reportValidity()) return; try { await accountService.saveCloudProject(accountUser, { ...serializeProject(), name:name.trim() }); setUnsavedChanges(false); toast(accountText("saved")); await loadCloudProjectList(); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
+  $("#accountProfileSave")?.addEventListener("click",async()=>{const user={...accountUser},name=$("#accountName").value,file=$("#accountAvatar").files?.[0];try{if(!accountViewCurrent())return;await accountService.updateProfile(user,name);if(!accountViewCurrent())return;if(file){const profile=await accountService.uploadAvatar(user,file);if(!accountViewCurrent())return;await updateAccountAvatar(user,profile.avatar_url);}if(accountViewCurrent())toast(accountText("profileSaved"));}catch(error){if(accountViewCurrent())toast(`${accountText("error")}: ${error.message}`);}});
+  $("#accountCloudSave")?.addEventListener("click",async()=>{await manualProjectSave(serializeProject(),"cloud");});
   $("#accountCloudRefresh")?.addEventListener("click", async () => { try { await loadCloudProjectList(); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
-  $("#accountAdminShow")?.addEventListener("click", async () => { try { const profiles = await accountService.listProfilesForAdministrator(accountUser); $("#accountAdminList").innerHTML = `<h3>${accountText("admin")}</h3>${profiles.map((profile) => `<div class="project-row"><span><b>${escapeHtml(profile.display_name || profile.user_id)}</b><small>${escapeHtml(profile.created_at)}</small></span></div>`).join("") || `<p class="safety-copy">0</p>`}`; } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
-  $("#accountSignOut")?.addEventListener("click", async () => { try { const { error } = await accountService.signOut(); if (error) throw error; accountUser = null; await initializeAccountAccess(); showAccount(); } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
-  if (signedIn) loadCloudProjectList().catch((error) => { const list = $("#cloudProjectList"); if (list) list.textContent = `${accountText("error")}: ${error.message}`; });
+  $("#accountAdminShow")?.addEventListener("click", async () => { try { const profiles = await accountService.listProfilesForAdministrator(accountUser);if(!accountViewCurrent()||!$("#accountAdminList"))return; $("#accountAdminList").innerHTML = `<h3>${accountText("admin")}</h3>${profiles.map((profile) => `<div class="project-row"><span><b>${escapeHtml(profile.display_name || profile.user_id)}</b><small>${escapeHtml(profile.created_at)}</small></span></div>`).join("") || `<p class="safety-copy">0</p>`}`; } catch (error) { toast(`${accountText("error")}: ${error.message}`); } });
+  $("#accountSignOut")?.addEventListener("click", async () => { workspaceScope.cancelGuestImportConsent();guestImportConsent=null; identityRevision++;accountUser=null;setAccountAccess("account-required");productAccountCodePending=false;productAccountEmail="";try{const {error}=await accountService.signOut();if(error)throw error;showAccount();}catch(error){toast(`${accountText("error")}: ${error.message}`);} });
+  if (signedIn) loadCloudProjectList().catch((error) => { if(!accountViewCurrent())return;const list = $("#cloudProjectList"); if (list) list.textContent = `${accountText("error")}: ${error.message}`; });
 }
 document.addEventListener("keydown", (event) => {
   if ($("#studioView").hidden || event.target.closest?.("dialog")) return;
   if (accountAccess === "guest-expired") { event.preventDefault(); event.stopImmediatePropagation(); showAccount(); return; }
   if (accountAccess !== "guest" && accountAccess !== "member") { event.preventDefault(); event.stopImmediatePropagation(); }
 }, true);
-function showWelcome() { const presentation = brandPresentation(language, currentBrandTheme()); modal(presentation.productName, `<div class="modal-body"><div class="welcome-brand-lockup"><img class="welcome-company-logo" src="${presentation.companyLogo}" alt="${presentation.companyName} official corporate logo"><div class="welcome-product-wordmark">${presentation.productName}<small>${presentation.divisionLabel}</small></div></div><p class="brand-attribution">${presentation.attribution}</p><p class="safety-copy">${tour[language].welcome}</p><div class="modal-actions"><button class="secondary" id="welcomeTour">${tour[language].start}</button><button class="primary" id="welcomeContinue">${tour[language].continue}</button></div></div>`); $("#welcomeContinue").onclick = () => { localStorage.setItem("adigun-safety-seen", "yes"); $("#modal").close(); }; $("#welcomeTour").onclick = () => { localStorage.setItem("adigun-safety-seen", "yes"); showTutorial(0); }; }
+function showWelcome() { const presentation = brandPresentation(language, currentBrandTheme()); modal(presentation.productName, `<div class="modal-body"><div class="welcome-brand-lockup"><img class="welcome-company-logo" src="${presentation.companyLogo}" alt="${presentation.companyName} official corporate logo"><div class="welcome-product-wordmark">${presentation.productName}<small>${presentation.divisionLabel}</small></div></div><p class="brand-attribution">${presentation.attribution}</p><p class="safety-copy">${tour[language].welcome}</p>${workspaceScope.owner==="guest"?`<p class="safety-copy" data-guest-reload-warning>${guestReloadWarning()}</p>`:""}<div class="modal-actions"><button class="secondary" id="welcomeTour">${tour[language].start}</button><button class="primary" id="welcomeContinue">${tour[language].continue}</button></div></div>`); $("#welcomeContinue").onclick = () => { localStorage.setItem("adigun-safety-seen", "yes"); $("#modal").close(); }; $("#welcomeTour").onclick = () => { localStorage.setItem("adigun-safety-seen", "yes"); showTutorial(0); }; }
 function showTutorial(stepIndex = 0) { const steps = tour[language].steps, step = steps[stepIndex]; modal(`${tour[language].title} · ${stepIndex + 1}/${steps.length}`, `<div class="modal-body"><h3 class="tour-step-title">${step[0]}</h3><p class="safety-copy">${step[1]}</p><div class="modal-actions">${stepIndex ? `<button class="secondary" id="tourBack">${tour[language].previous}</button>` : ""}${stepIndex < steps.length - 1 ? `<button class="primary" id="tourNext">${tour[language].next}</button>` : `<button class="primary" id="tourFinish">${tour[language].finish}</button>`}</div></div>`); $("#tourBack")?.addEventListener("click", () => showTutorial(stepIndex - 1)); $("#tourNext")?.addEventListener("click", () => showTutorial(stepIndex + 1)); $("#tourFinish")?.addEventListener("click", () => $("#modal").close()); }
 function showFindReplace() {
   modal("Find and replace", `<div class="modal-body"><div class="find-fields"><label>Find<input id="findText" autofocus></label><label>Replace<input id="replaceText"></label></div><div class="modal-actions"><button class="secondary" id="findNext">Find</button><button class="primary" id="replaceAll">Replace all</button></div><div id="findResults" class="validation-list"></div><p class="safety-copy">Structured Text replaces text. Other editors replace an exact tag name and keep all references linked.</p></div>`);
@@ -2507,7 +2583,7 @@ function action(name) {
   if (name === "save") { void saveProject(); return; }
   if (name === "save-local") { exportProject(); return; }
   if (name === "open-local") { importProject(); return; }
-  if (name === "save-as") { if (accountAccess !== "member") { showAccount(); return; } const copyName = prompt(t("saveAs"), `${project.name} copy`); if (copyName?.trim()) { project = { ...structuredClone(project), id: crypto.randomUUID(), name: copyName.trim(), lastOpenedAt:Date.now() }; void persist(true, true, { markDirty:false, markSaved:true }).then(() => render()); } return; }
+  if (name === "save-as"){if(accountAccess!=="member"){showAccount();return;}void manualProjectSave(serializeProject(),"",true);return;}
   if (name === "new") { void (async () => { if (!(await confirmProjectChange())) return; project = emptyProject(); project.lastOpenedAt = Date.now(); stopSimulation(); await persist(false, true, { markDirty:false, markSaved:true }); render(); })(); } else if (name === "examples") showExamples(); else if (name === "import") importProject(); else if (name === "export") exportProject(); else if (name === "add-rung") addRung(); else if (name === "add-contact") { if (selection?.rung != null) rungAction("add", selection.rung); else addRung(); } else if (name === "undo") undo(); else if (name === "redo") redo(); else if (name === "run") runSimulation(); else if (name === "pause") { if (runTimer) { clearInterval(runTimer); runTimer = null; logEvent("pause", "Simulation paused"); addNarratorEntry("Simulation paused; outputs retain their current simulated state."); window.adigunPaused = true; updateSimulationHud(); updateStatus(); } } else if (name === "step") { if (runTimer) return; addNarratorEntry("Single PLC scan requested."); doScan(); } else if (name === "stop") { stopSimulation(); toast(t("resetDone")); } else if (name === "sound") { soundEnabled = !soundEnabled; const button = $("#soundToggle"); button.setAttribute("aria-pressed", String(soundEnabled)); button.textContent = soundEnabled ? "♫ Sound on" : "♫ Sound off"; if (soundEnabled) { playSimulationTone("click"); button.title = "Turn simulation sounds off"; } else button.title = "Turn simulation sounds on"; updateMotorHum(); } else if (name === "zoom-in") setZoom(zoom + 10); else if (name === "zoom-out") setZoom(zoom - 10); else if (name === "grid") { grid = !grid; $("#canvasWrap").classList.toggle("no-grid", !grid); $("#gridToggle").classList.toggle("active", grid); } else if (name === "projects") showProjects(); else if (name === "tags") showTags(); else if (name === "help") showHelp();
 }
 function applyLocale() {
@@ -2801,3 +2877,14 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 
 
 
+
+if(supabaseClient){supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="INITIAL_SESSION"||(event==="TOKEN_REFRESHED"&&session?.user?.id===accountUser?.id))return;if(!nativeAuthTransition){workspaceScope.cancelGuestImportConsent();guestImportConsent=null;accountService?.invalidateAuthority();}identityRevision++;if(event==="SIGNED_OUT"||session?.user?.id!==accountUser?.id){accountUser=null;setAccountAccess("checking");}if(nativeAuthTransition)return;setTimeout(()=>{if(event==="SIGNED_OUT")setAccountAccess("account-required");else void initializeAccountAccess();},0);});}
+const revalidateWorkspace=async(suspend=false)=>{
+ if(accountAccess!=="member")return;const expected=accountUser?.id,revision=++identityRevision;
+ if(suspend)setAccountAccess("checking");
+ try{const {data,error}=await supabaseClient.auth.getSession();if(revision!==identityRevision)return;const user=data?.session?.user;if(error||user?.id!==expected||!await accountService.hasVerifiedProductSession()){if(revision!==identityRevision)return;accountUser=null;setAccountAccess("account-required");return;}if(revision!==identityRevision)return;if(suspend){accountUser=user;setAccountAccess("member");}}
+ catch{if(revision===identityRevision){accountUser=null;setAccountAccess("account-required");}}
+};
+window.addEventListener("pageshow",event=>{if(event.persisted)void revalidateWorkspace(true);});
+window.addEventListener("focus",()=>void revalidateWorkspace());
+window.addEventListener("pagehide",()=>{if(project)workspaceScope.checkpoint(JSON.stringify(serializeProject()));if(accountAccess==="member"){identityRevision++;setAccountAccess("checking");}});

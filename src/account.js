@@ -30,6 +30,7 @@ function requirePermanentUser(user) {
 export function createAccountService(client) {
   if (!client?.auth || typeof client.from !== "function") return null;
 
+  let authorityRevision=0;
   async function requestProductAccount(body) {
     const response = await fetch("/api/account", {
       method:"POST", headers:{ "Content-Type":"application/json" },
@@ -41,11 +42,15 @@ export function createAccountService(client) {
   }
 
   return {
+    invalidateAuthority(){authorityRevision++;},
     beginProductAccount(mode, email, password) {
+      authorityRevision++;
       return requestProductAccount({ step:"begin", mode, email, password });
     },
     async verifyProductAccount(code) {
+      const revision=authorityRevision;
       const result = await requestProductAccount({ step:"verify", code });
+      if(revision!==authorityRevision)throw new AccountError("account-changed","The account changed during verification.");
       if (["registered", "password-reset"].includes(result.step)) return result;
       if (result.step !== "signed-in" || !result.session?.access_token || !result.session?.refresh_token) {
         throw new AccountError("account-unavailable", "The account service did not return a verified session.");
@@ -72,7 +77,7 @@ export function createAccountService(client) {
       requirePermanentUser(user);
       return client.auth.updateUser({ password });
     },
-    signOut() { return client.auth.signOut(); },
+    signOut() { authorityRevision++;return client.auth.signOut({scope:"local"}); },
     async beginGuestUpgradeEmail(user, email, emailRedirectTo) {
       if (!user?.id || !user.is_anonymous) throw new AccountError("guest-upgrade-not-guest", "Only a guest session can be upgraded.");
       const result = await client.auth.updateUser({ email:email.trim(), ...(emailRedirectTo ? { options:{ emailRedirectTo } } : {}) });
@@ -147,11 +152,23 @@ export function createAccountService(client) {
       const member = requirePermanentUser(user);
       return requireResult(await client.from("adigun_cloud_projects").select("id,title,created_at,updated_at").eq("user_id", member.id).order("updated_at", { ascending:false }));
     },
-    async saveCloudProject(user, project) {
+    async saveCloudProject(user, project, {isCurrent:callerCurrent=()=>true}={}) {
+      const ticket=authorityRevision;const ensureCurrent=()=>{if(ticket!==authorityRevision||!callerCurrent())throw new AccountError("account-changed","The account changed during this save.");};ensureCurrent();
       const member = requirePermanentUser(user);
       if (!project || typeof project !== "object" || Array.isArray(project)) throw new AccountError("invalid-project", "A valid AdigunSPs project is required.");
-      const title = String(project.name || project.title || "Untitled project").trim().slice(0, 160) || "Untitled project";
+      const title=String(project.name||project.title||"").trim();if(!title||title.length>160)throw new AccountError("invalid-name","Enter a project name containing 1–160 characters.");
+      const existing=typeof project.id==="string"&&project.id?requireResult(await client.from("adigun_cloud_project_versions").select("project_id,version").eq("user_id",member.id).contains("payload",{id:project.id}).order("created_at",{ascending:false}).limit(1).maybeSingle()):null;
+      ensureCurrent();
+      if(existing){
+        if(!Number.isSafeInteger(existing.version)||existing.version<1)throw new AccountError("invalid-version","Refresh your cloud project before saving.");
+        const version=existing.version+1;
+        requireResult(await client.from("adigun_cloud_project_versions").insert({project_id:existing.project_id,user_id:member.id,version,payload:project}));
+        ensureCurrent();
+        const row=requireResult(await client.from("adigun_cloud_projects").update({title,updated_at:new Date().toISOString()}).eq("id",existing.project_id).eq("user_id",member.id).select("id,title,created_at,updated_at").single());
+        return {...row,version,payload:project};
+      }
       const row = requireResult(await client.from("adigun_cloud_projects").insert({ user_id:member.id, title }).select("id,title,created_at,updated_at").single());
+      ensureCurrent();
       const saved = await client.from("adigun_cloud_project_versions").insert({ project_id:row.id, user_id:member.id, version:1, payload:project });
       if (saved.error) {
         await client.from("adigun_cloud_projects").delete().eq("id", row.id).eq("user_id", member.id);

@@ -1,3 +1,4 @@
+import {createAccountProjectScope} from "../src/workspace-ownership.js";
 import { saveRecipe, captureRecipeInputs } from "../src/hmi.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -47,6 +48,7 @@ const listSource=app.slice(app.indexOf("async function showRecipeApprovals("),ap
 const uiRoot={dataset:{},open:true}; let uiHtml="",accountOpened=0,listCalls=0;
 const uiRows=[{id:"own",user_id:"owner",project_name:"Own",recipe_name:"Own pending",recipe_version:1,recipe_values:{Speed:3},submitted_at:"now",adigun_recipe_decisions:null},{id:"other",user_id:"other",project_name:"Other",recipe_name:"Other pending",recipe_version:1,recipe_values:{Speed:4},submitted_at:"now",adigun_recipe_decisions:null},{id:"approved",user_id:"owner",project_name:"Own",recipe_name:"Approved",recipe_version:1,recipe_values:{Speed:5},submitted_at:"now",adigun_recipe_decisions:{decision:"approved"}}];
 const uiContext={accountAccess:"member",accountUser:{id:"owner"},language:"en",accountService:{listRecipeApprovals:async()=>{listCalls++;return uiRows;},isAdministrator:()=>true},recipeApprovalCopy:()=>english,recipeSnapshotTable:()=>"snapshot",formatLocaleDateTime:String,escapeHtml:String,escapeAttr:String,modal:(_title,html)=>{uiHtml=html;uiRoot.open=true;uiRoot.dataset.view="";},$:()=>uiRoot,document:{querySelectorAll:()=>[]},showAccount:()=>accountOpened++};
+uiContext.workspaceScope=createAccountProjectScope({storage:null,sessionStorage:null});uiContext.workspaceScope.transition({status:"signed-in",user:{id:"owner"}});
 await runInNewContext(listSource+"showRecipeApprovals();",uiContext);
 assert.ok(uiHtml.includes('data-submission="other"')); assert.ok(!uiHtml.includes('data-submission="own"'),"self review controls are absent"); assert.ok(uiHtml.includes('data-recipe-import="approved"'));
 uiContext.accountService.isAdministrator=()=>false; await runInNewContext(listSource+"showRecipeApprovals();",uiContext); assert.ok(!uiHtml.includes("data-recipe-decision"),"ordinary users get no decision controls");
