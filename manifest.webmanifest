@@ -1,35 +1,23 @@
 {
-  "name": "AdigunSPs — a product of HEPHZIBAH BEHULAH | HB Elektroniker",
+  "name": "AdigunSPs — HB Elektroniker",
   "short_name": "AdigunSPs",
-  "description": "AdigunSPs — HB Elektroniker, a product of HEPHZIBAH BEHULAH. Offline-first PLC learning and simulation.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "Offline-first PLC learning and simulation with documented project tools.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0B1220",
   "theme_color": "#0B1220",
   "icons": [
     {
-      "src": "assets/brand/adigunsps-icon-light-192.svg",
+      "src": "./app-icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/brand/adigunsps-icon-dark-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/brand/adigunsps-icon-light-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/brand/adigunsps-icon-dark-512.svg",
+      "src": "./app-icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ],
@@ -46,5 +34,6 @@
       "type": "image/svg+xml",
       "form_factor": "narrow"
     }
-  ]
+  ],
+  "id": "/"
 }
