@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adigunsps.hephzibahbehulah.com/sitemap.xml
