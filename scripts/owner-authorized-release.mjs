@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {inspectReleaseGate} from './product-release-gate.mjs';
+import {inspectPublicMetadataRelease,publicMetadataRecordPath} from './public-metadata-release.mjs';
 const receipt='development/owner-authorized-release.json';
 const legacyDigest='71a57e044a933664f06d1501bb8fe2238f3689d8118cb6780f4c4853af271eab';
 export function inspectOwnerAuthorizedRelease(record,gate,{root=process.cwd()}={}){
@@ -25,6 +26,8 @@ export function inspectOwnerAuthorizedRelease(record,gate,{root=process.cwd()}={
   }
   allowed=result.errors.length===0&&record.product==='AdigunSPs'&&gate.product==='AdigunSPs'&&(legacy||fresh)&&record.sourceDigest===sourceDigest&&JSON.stringify(pending)===JSON.stringify([...record.acceptedPendingGates].sort());
  }catch{allowed=false;}
- return {scopedOwnerReleaseAllowed:allowed,normalReleaseGatePassed:result.releaseAllowed,pendingEvidenceStillUnverified:pending,scope:'Exact reviewed bounded account/native-saving source only; no hosted privacy/profile or translation certification'};
+ let metadataAllowed=false;
+ try{const metadata=JSON.parse(readFileSync(resolve(root,publicMetadataRecordPath),'utf8'));metadataAllowed=inspectPublicMetadataRelease(metadata,gate,{root}).scopedPublicMetadataAllowed;}catch{metadataAllowed=false;}
+ return {scopedOwnerReleaseAllowed:allowed||metadataAllowed,ownerApprovedSourceAllowed:allowed,publicMetadataSourceAuthorized:metadataAllowed,normalReleaseGatePassed:result.releaseAllowed,pendingEvidenceStillUnverified:pending,scope:metadataAllowed?'Exact public search and Chrome install metadata only; full product/account/privacy gates remain unverified':'Exact reviewed bounded account/native-saving source only; no hosted privacy/profile or translation certification'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const result=inspectOwnerAuthorizedRelease(JSON.parse(readFileSync(receipt)),JSON.parse(readFileSync('development/release-gate.json')));console.log(JSON.stringify(result,null,2));if(!result.scopedOwnerReleaseAllowed)process.exitCode=1;}catch(error){console.error(error.message);process.exitCode=1;}}
