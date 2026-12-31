@@ -76,7 +76,7 @@ export function inspectPublicMetadataRelease(record,gate,{root=process.cwd(),lin
    const current=git(root,["rev-parse","HEAD:"+path]);
    if(!/^[a-f0-9]{40}$/.test(record.sourceBlobs?.[path]??"")||current!==record.sourceBlobs[path])errors.push("Reviewed public metadata changed: "+path);
   }
-  if(!same(pending,[...requiredGates].sort())||record?.canonicalReleaseGatePassed!==false||record?.allOriginalRequiredCIStillRequired!==true)errors.push("Product gates must remain pending and unchanged");
+  if(!same(pending,[...requiredGates].sort())||!same(record?.pendingCanonicalGates??[],pending)||record?.canonicalReleaseGatePassed!==false||record?.allOriginalRequiredCIStillRequired!==true)errors.push("Product gates must remain pending and unchanged");
  }catch(error){errors.push(error.message);}
  return {product:lineage.product,scopedPublicMetadataAllowed:errors.length===0,canonicalReleaseGatePassed:false,pendingCanonicalGates:pending,errors,limit:"Only pinned public search and Chrome install metadata is authorized; full product, account, privacy and backend gates remain unverified."};
 }
